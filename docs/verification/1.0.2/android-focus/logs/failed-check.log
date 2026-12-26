@@ -1,0 +1,1 @@
+First launch after install. Android EditText active, input text 88 -> expected 88, actual empty. See 03-editing.png and interaction.log.

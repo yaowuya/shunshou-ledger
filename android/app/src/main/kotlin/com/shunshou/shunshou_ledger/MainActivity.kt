@@ -5,8 +5,10 @@ import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.view.View
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -17,6 +19,13 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
     private val createDocument = 7124
     private var pending: Pair<File, MethodChannel.Result>? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // TextInputType.none does not ask the IME to focus FlutterView. Route
+        // hardware keys there even when the amount is the first field opened.
+        findViewById<View>(FlutterActivity.FLUTTER_VIEW_ID)?.requestFocus()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

@@ -1,0 +1,7 @@
+2026-12-26T23:59:40+08:00  flutter test --no-pub -r expanded docs/用户体验验收/04-自动化验收脚本/files_test.dart --plain-name 合并时阻止主账本写入
+00:00 +0: loading ./docs/用户体验验收/04-自动化验收脚本/files_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 合并时阻止主账本写入，重开核对数据与保护快照
+00:02 +1: (tearDownAll)
+00:02 +1: All tests passed!
+2026-12-26T23:59:50+08:00  EXIT 0

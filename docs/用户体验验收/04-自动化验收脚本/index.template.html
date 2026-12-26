@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'">
+<title>顺手记 · 验收索引</title>
+<style>
+:root{color-scheme:light;--ink:#142e28;--muted:#4b625b;--paper:#fcfbf6;--rule:#d4dcd5;--accent:#9e3417}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font:15px/1.72 'Microsoft YaHei','PingFang SC',sans-serif;margin:0 auto;max-width:1060px;padding:0 4% 80px}
+header{padding:30px 0 16px;border-top:6px solid var(--ink)}.eyebrow,summary b,output{font:600 14px/1.5 Consolas,monospace;letter-spacing:.02em}.eyebrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font:700 clamp(32px,5vw,54px)/1.28 'Songti SC',SimSun,serif;letter-spacing:.03em;margin:25px 0 12px}p{margin:0}a{color:#15564a;text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:var(--accent)}form{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:var(--paper);padding:12px 0;z-index:1;border-bottom:2px solid var(--ink)}
+input,select,button{border:1px solid #8e9e95;border-radius:5px;min-height:43px;padding:7px 12px;background:#fff;color:var(--ink);font:inherit}input{min-width:170px;flex:1}button{cursor:pointer;color:white;background:var(--ink)}:focus-visible{outline:3px solid #c28438;outline-offset:2px}output{display:block;padding:15px 0 9px;color:var(--muted)}
+details{border-bottom:1px solid var(--rule);scroll-margin:120px}summary{display:grid;grid-template-columns:65px 1fr 65px 18px;gap:10px;align-items:center;cursor:pointer;padding:14px 0;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';text-align:center}details[open]>summary:after{content:'−'}summary:hover,details[open]>summary{background:#eff2e9}strong{font-weight:600}summary b{color:var(--muted)}summary em{font:600 13px/1.7 'Microsoft YaHei',sans-serif;color:var(--muted);text-align:right}details[data-state="失败"] em{color:var(--accent)}details[data-state="通过"] em{color:#047453}dl{margin:0 0 16px;padding:10px 0 8px 75px;display:grid;grid-template-columns:92px 1fr;gap:9px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}dd a{margin-right:5px}small{display:block;color:var(--muted)}[hidden]{display:none!important}@media(max-width:680px){header{padding-top:15px}input{flex-basis:100%}select,button{font-size:13px;flex:auto;padding:6px}summary{grid-template-columns:44px 1fr 45px 15px;gap:6px}dl{padding-left:0;grid-template-columns:68px 1fr;font-size:14px}details{scroll-margin:165px}form{gap:4px}.eyebrow{font-size:12px}}
+</style>
+<header><div class="eyebrow"><span>顺手记　/　用户体验验收</span><span id="date"></span></div><h1>验收用例索引</h1><p id="summary"></p><small>点开任务查看前提、操作和证据。数据检查、模拟界面与设备走查的适用范围见验收报告。</small></header>
+<form id="filters"><input type="search" aria-label="搜索用例" placeholder="搜索编号、任务、操作或预期" id="query"><select aria-label="模块" id="area"><option value="">全部模块</option></select><select aria-label="结果" id="state"><option value="">全部结果</option><option>失败</option><option>未验证</option><option>通过</option></select><button type="reset">重置</button></form>
+<output id="count" aria-live="polite"></output><main id="results"></main>
+<script type="application/json" id="data">__UAT_DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent);
+const el=id=>document.getElementById(id);
+function text(tag,value){const node=document.createElement(tag);node.textContent=value;return node}
+el('date').textContent=data.date;el('summary').textContent=data.summary;
+for(const label of new Set(data.rows.map(r=>r[1])))el('area').add(new Option(label,label));
+function render(){
+ const needle=el('query').value.trim().toLowerCase(),area=el('area').value,filter=el('state').value;
+ const list=document.createDocumentFragment();let n=0;
+ for(const [key,group,state,task,given,steps,expected,binding,evidence] of data.rows){
+  if((area&&area!==group)||(filter&&filter!==state)||![key,task,given,steps,expected,binding,evidence].join(' ').toLowerCase().includes(needle))continue;
+  n++;
+  const wrap=document.createElement('details'),summary=document.createElement('summary');
+  wrap.id=key;wrap.dataset.state=state;summary.append(text('b',key),text('strong',task),text('em',state));wrap.append(summary);
+  wrap.addEventListener('toggle',()=>{
+   if(!wrap.open||wrap.children.length>1)return;
+   const body=document.createElement('dl');
+   for(const [name,value] of [['模块',group],['前提',given],['操作',steps],['通过条件',expected],['检查方式',binding],['本轮证据',evidence]]){
+    const detail=document.createElement('dd');
+    if(name==='本轮证据'){
+     let last=0;
+     for(const hit of value.matchAll(/\[([^\]]+)\]\((\.\.\/\.\.\/07-[^\)]+|测试索引\.md#t\d+)\)/g)){
+      detail.append(value.slice(last,hit.index));const test=data.tests[hit[1]];
+      if(test)detail.append(text('div',hit[1]+' · '+test));
+      else{const link=text('a',hit[1]);link.href=hit[2];link.target='_blank';link.rel='noopener';detail.append(link)}
+      last=hit.index+hit[0].length;
+     }
+     detail.append(value.slice(last));
+    }else detail.textContent=value;
+    body.append(text('dt',name),detail);
+   }
+   wrap.append(body);
+  });
+  list.append(wrap);
+ }
+ el('results').replaceChildren(list);el('count').textContent=n?'显示 '+n+' / '+data.rows.length+' 项':'没有匹配项，请修改关键词或重置筛选';
+}
+el('filters').addEventListener('input',render);el('filters').addEventListener('reset',()=>setTimeout(render));el('filters').addEventListener('submit',e=>e.preventDefault());render();
+const requested=el(location.hash.slice(1));if(requested?.tagName==='DETAILS'){requested.open=true;requested.scrollIntoView()}
+</script>
+</html>

@@ -1,0 +1,5 @@
+00:00 +0: loading D:/01-code/shunshou-ledger/build/qa102-cross-page_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 窄屏从统计查看分类，收起筛选并返回，切换账本不串条件
+00:07 +1: (tearDownAll)
+00:08 +1: All tests passed!

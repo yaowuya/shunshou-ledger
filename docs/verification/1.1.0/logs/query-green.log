@@ -1,0 +1,27 @@
+2026-12-26T23:32:16+08:00  flutter test --no-pub -r expanded test/query_reuse_test.dart test/theme_test.dart test/entry_input_test.dart test/filter_test.dart
+00:00 +0: loading ./test/query_reuse_test.dart
+00:00 +0: ./test/theme_test.dart: (setUpAll)
+00:00 +0: ./test/query_reuse_test.dart: 同本复用只读时间排序，原始导出顺序不变，替换流水后独立计算
+00:00 +1: ./test/theme_test.dart: 默认跟随系统，明暗切换不改变原版首页布局和底栏
+00:00 +2: ./test/theme_test.dart: 默认跟随系统，明暗切换不改变原版首页布局和底栏
+00:00 +3: ./test/theme_test.dart: 默认跟随系统，明暗切换不改变原版首页布局和底栏
+00:00 +4: ./test/theme_test.dart: 默认跟随系统，明暗切换不改变原版首页布局和底栏
+00:00 +5: ./test/theme_test.dart: 默认跟随系统，明暗切换不改变原版首页布局和底栏
+00:00 +6: ./test/theme_test.dart: 默认跟随系统，明暗切换不改变原版首页布局和底栏
+00:01 +7: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:03 +8: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:03 +9: ./test/theme_test.dart: 设置可选卡通版，不受系统明暗影响，切回跟随系统立即生效
+00:03 +10: ./test/entry_input_test.dart: 冷启动首个金额框可用硬件键，编辑备注后不重复输入
+00:04 +11: ./test/entry_input_test.dart: 冷启动首个金额框可用硬件键，编辑备注后不重复输入
+00:04 +12: ./test/entry_input_test.dart: 冷启动首个金额框可用硬件键，编辑备注后不重复输入
+00:04 +13: ./test/theme_test.dart: 已打开的记账页与备注弹窗随系统更新，保留金额、选区和草稿
+00:05 +14: ./test/theme_test.dart: 已打开的记账页与备注弹窗随系统更新，保留金额、选区和草稿
+00:06 +15: ./test/theme_test.dart: 已打开的记账页与备注弹窗随系统更新，保留金额、选区和草稿
+00:06 +16: ./test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+00:06 +17: ./test/entry_input_test.dart: 最长金额算式在窄屏仍沿单行排版
+00:06 +18: ./test/entry_input_test.dart: 零开头切换运算符后仍须求值，不得保存正数
+00:06 +19: ./test/entry_input_test.dart: 直接零减五求值不产生账单
+00:07 +20: ./test/entry_input_test.dart: 备注弹窗在屏幕及键盘以上的可见区域居中，取消不改变原金额和备注
+00:07 +21: ./test/entry_input_test.dart: (tearDownAll)
+00:07 +21: All tests passed!
+2026-12-26T23:32:32+08:00  EXIT 0

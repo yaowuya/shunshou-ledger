@@ -1,0 +1,6 @@
+00:00 +0: loading D:/01-code/shunshou-ledger/build/qa102-roundtrip_test.dart
+00:00 +0: DailyQA 3 笔在独立临时目录跨账本、重启、合并旧 JSON、覆盖及恢复前快照
+PASS 0 new transactions, 3 duplicate, 1 added category, budget unchanged
+PASS CSV dedup, JSON replace and restart: 6000.00 budget, 889.00 net
+PASS restore earlier configuration; other book untouched on disk
+00:01 +1: All tests passed!

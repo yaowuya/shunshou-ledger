@@ -1,0 +1,37 @@
+2026-12-26T23:51:51+08:00  python -I -X utf8 docs/用户体验验收/04-自动化验收脚本/accept.py --run release-110-final
+experience_test.dart 联查中餐的新增修改复制取消删除与确认删除 通过
+experience_test.dart 首屏五次点击记录中餐 320 通过
+experience_test.dart 首屏五次点击记录中餐 360 通过
+experience_test.dart 首屏五次点击记录中餐 390 通过
+experience_test.dart 统计触控区域和误触间隔 通过 记一笔 Size(95.2, 42.0)
+1 Size(76.3, 36.0)
++ Size(35.1, 36.0)
+− Size(35.1, 36.0)
+保存 Size(76.3, 79.0)
+备注 Size(66.7, 34.0)
+中餐 Size(71.0, 66.3)
+加减间距 6.0
+experience_test.dart 确认备注后返回防止无提示丢失草稿 通过
+experience_test.dart 同名的大类与汇总筛选应可区分 通过
+
+files_test.dart 合并时阻止主账本写入，重开核对数据与保护快照 失败 当前页面 (账本与设置, 本地存储, 当前账本 · 点击切换或新建 ›, 家庭账本, 2521 天, 总账单, 1 笔, 子分类数, 4 项, ..., 统计, 设置)
+内存流水 (old)，磁盘流水 [{id: old, categoryId: b, income: false, cents: 1000, date: 2026-12-01T08:15:00.000, note: 本地}, {id: pay, categoryId: s, income: true, cents: 10000, date: 2026-12-01T08:15:00.000, note: }]
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "已导入 1 笔新记录，新增 0 个分类": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      _Flow.wait (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart:235:5)
+<asynchronous suspension>
+#5      _Flow.toast
+
+
+
+Flutter 983 通过 982　失败 1　未验证 0
+用例 1207 通过 1124　失败 1　未验证 82
+ .\docs\用户体验验收\05-验收执行记录\release-110-final
+
+Flutter 未全通过，退出码 1，见测试索引
+2026-12-26T23:57:40+08:00  EXIT 1

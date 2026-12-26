@@ -1,0 +1,37 @@
+[qa102-filters-baseline]
+Expected: exactly 2 matching candidates
+Actual: _TextWidgetFinder:<Found 0 widgets with text "晚餐": []>
+00:04 +1 -1: test/entry_layout_test.dart: 进入记一笔按当地时段预选三餐，常用已满也能看到选中项，手选后不跳回 [E]
+Expected: no matching candidates
+Actual: _TypeWidgetFinder:<Found 1 widget with type "TextField": [
+00:05 +1 -2: test/journey_test.dart: 明细默认只露出分类，展开搜索和时间后可收起并保留条件 [E]
+Expected: no matching candidates
+Actual: _TypeWidgetFinder:<Found 1 widget with type "TextField": [
+00:07 +2 -3: test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类 [E]
+Expected: at least one matching candidate
+Actual: _HitTestableWidgetFinder:<Found 0 widgets with text "筛选" (considering only hit-testable
+00:09 +3 -4: test/journey_test.dart: 按金额排序搜索时，日期不会挤掉命中的短备注 [E]
+00:18 +11 -4: Some tests failed.
+[qa102-key-cases-before]
+Expected: '3.50'
+Actual: '30.50'
+00:11 +1 -1: test/entry_input_test.dart: 冷启动首个金额框可用硬件键，编辑备注后不重复输入 [E]
+Expected: exactly one matching candidate
+Actual: _TextWidgetFinder:<Found 0 widgets with text "删除后无法撤销。": []>
+00:11 +1 -2: test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类 [E]
+Expected: '12-3'
+Actual: '15.00-'
+00:13 +1 -3: test/entry_input_test.dart: 修改选中的运算符时保留左右金额，按等号才计算 [E]
+Expected: no matching candidates
+Actual: _TypeWidgetFinder:<Found 1 widget with type "TextField": [
+00:18 +2 -4: test/journey_test.dart: 明细默认只露出分类，展开搜索和时间后可收起并保留条件 [E]
+Expected: no matching candidates
+Actual: _TypeWidgetFinder:<Found 1 widget with type "TextField": [
+00:20 +3 -5: test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类 [E]
+Expected: at least one matching candidate
+Actual: _HitTestableWidgetFinder:<Found 0 widgets with text "筛选" (considering only hit-testable
+00:22 +3 -6: test/journey_test.dart: 按金额排序搜索时，日期不会挤掉命中的短备注 [E]
+Expected: exactly one matching candidate
+Actual: _TextWidgetFinder:<Found 0 widgets with text "子分类数": []>
+00:27 +6 -7: test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV [E]
+00:27 +6 -7: Some tests failed.

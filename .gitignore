@@ -2,8 +2,8 @@
 *.class
 *.log
 # Keep the sanitized Flutter and MuMu validation evidence with the docs.
-!/docs/verification/logs/*.log
-/docs/verification/logs/*-red.log
+!/docs/verification/**/logs/*.log
+/docs/verification/**/logs/*-red.log
 *.pyc
 *.swp
 .DS_Store

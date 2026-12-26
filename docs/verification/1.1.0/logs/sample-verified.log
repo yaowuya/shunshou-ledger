@@ -1,0 +1,9 @@
+2026-12-27T00:02:44+08:00  dart --packages=.dart_tool/package_config.json tool/check_ledger_sample.dart
+原表不能直接预览，以下仅验证内存映射后的七列
+原表 9043 条，零金额 2 条，正金额 9041 条
+PASS 保留零金额时拒绝整批，原账本为空
+PASS 映射后首次预览 448 ms
+PASS 合并与覆盖逐笔核对编号、时间、方向、分、两级分类和备注
+PASS 2379 个记账日，82 个有流水月份，全量核对 160 ms
+PASS 重复导入新增 0 条，CSV 和 JSON 往返字段一致
+2026-12-27T00:02:49+08:00  EXIT 0

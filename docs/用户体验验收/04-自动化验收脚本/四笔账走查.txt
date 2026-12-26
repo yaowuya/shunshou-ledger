@@ -1,0 +1,136 @@
+# 仅限新装独立 uat 包，360×640 逻辑像素，默认字号，硬件键盘模式。
+# 起点：新空账本。终点：四笔合成数据、预算 100。不会重置应用或操作系统文件。
+launch
+expect=0 笔 ›
+expect=设置月度预算
+shot=01-home
+swipe=209,505,206,268
+expect=记录第一笔
+shot=02-first
+point=104,596
+expect=记录第一笔
+shot=03-empty-bills
+point=313,596
+expect=本地存储
+shot=04-settings
+swipe=243,490,238,159
+shot=05-history
+point=256,598
+shot=06-stats
+point=180,593
+expect=常用 · 12
+shot=07-entry
+# 已确认备注后误返回，回看草稿。不自动将当前行为判为通过。
+point=138,237
+point=55,484
+point=136,571
+point=307,439
+input=Lunch
+shot=08-note
+tap=完成
+expect=已备注
+shot=09-draft
+back
+shot=10-lost
+expect=统计分析
+point=180,596
+shot=11-reopen
+# 仅在草稿未恢复、仍显示返回键时继续，避免错误入账。
+expect=清零
+point=308,483
+point=63,234
+point=139,570
+point=302,595
+wait=1.8
+expect=已记 1 笔
+shot=12-saved
+point=55,486
+point=138,484
+shot=13-incomplete
+errors
+restart
+expect=8.00
+shot=14-restart
+point=103,596
+expect=早餐
+shot=15-bills
+point=180,595
+shot=16-new
+# 连续记买菜 10、超市购物 10 和工资 200。
+point=64,302
+point=51,486
+point=135,615
+point=306,590
+wait=1.6
+expect=买菜
+shot=17-grocery
+point=220,376
+point=52,486
+point=132,611
+point=304,596
+point=210,52
+shot=18-income
+point=132,487
+point=140,614
+point=136,616
+point=313,590
+wait=1.8
+shot=19-queue
+point=310,593
+expect=共 4 笔
+expect=28.00
+expect=200.00
+shot=20-sum
+point=43,598
+tap=设置月度预算
+shot=21-budget
+point=157,295
+input=100
+tap=保存预算
+expect=72.00
+shot=22-home
+# 同名汇总和大类；仅取消删除，不确认。
+point=145,221
+expect=20.00
+shot=23-group
+swipe=216,132,66,132
+shot=24-labels
+point=107,136
+expect=共 1 笔
+expect=10.00
+shot=25-label-change
+point=123,295
+expect=账单详情
+shot=26b-detail
+tap=删除账单
+shot=27-confirm
+tap=取消
+shot=28-cancel
+back
+back
+# 四视角与返回，最后搜 10.00。
+point=257,598
+point=45,170
+shot=29-structure
+point=142,116
+expect=172.00
+shot=30-flow
+tap=期间总支出
+expect=共 3 笔
+shot=31-drill
+back
+expect=172.00
+shot=32-return
+point=218,114
+shot=33-income
+point=304,116
+shot=34-insight
+point=101,594
+point=306,107
+point=119,156
+input=10.00
+shot=35-search
+point=307,137
+expect=共 2 笔
+shot=36-collapsed
+errors

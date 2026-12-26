@@ -1,0 +1,7 @@
+MuMu 7 / 127.0.0.1:16608, install -r, DailyQA 3 rows, prior budget 15000
+Performing Streamed Install
+Success: streamed 54081542 bytes
+Success
+APK 1.0.2+3  d700def3778f21ed941f55d84f52c335284b9db82f276dafb9bafaccc0d3eb5d
+Installed APK  d700def3778f21ed941f55d84f52c335284b9db82f276dafb9bafaccc0d3eb5d
+PASS installed hash matches

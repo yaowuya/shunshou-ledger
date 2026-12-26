@@ -1,0 +1,37 @@
+version 1.1.0+4
+2026-12-26T23:21:18+08:00
+fingerprint 5264c19dc152e168220eddfb8b007139bbaca580d212ec7200acf6e90022eb79
+exit code 0
+00:00 +0: loading ./test/entry_input_test.dart
+00:00 +0: ./test/entry_input_test.dart: (setUpAll)
+00:00 +0: ./test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+00:01 +1: ./test/entry_input_test.dart: 零开头切换运算符后仍须求值，不得保存正数
+00:02 +2: ./test/entry_input_test.dart: (tearDownAll)
+00:02 +2: loading ./test/keypad_test.dart
+00:02 +2: ./test/keypad_test.dart: 第二项还未输入时反复更换符号保留零和运算方向
+00:02 +3: loading ./test/backup_test.dart
+00:03 +3: ./test/backup_test.dart: (setUpAll)
+00:03 +3: ./test/backup_test.dart: CSV 覆盖恢复后重导同号冲突不重复入账，异号同内容仍保留
+00:03 +4: ./test/backup_test.dart: (tearDownAll)
+00:03 +4: loading ./test/settings_test.dart
+00:06 +4: ./test/settings_test.dart: (setUpAll)
+00:06 +4: ./test/settings_test.dart: 预算写入期间输入和快捷金额都不能改掉本次提交值
+00:07 +5: ./test/settings_test.dart: 预算弹窗退场时第二次点击不会触发下层操作
+00:07 +6: ./test/settings_test.dart: 预算写入返回前手动关闭弹窗，完成时不再退出原页
+00:08 +7: ./test/settings_test.dart: 预算键盘完成与保存同时触发时只提交一次并留在设置页
+00:08 +8: ./test/settings_test.dart: (tearDownAll)
+00:08 +8: loading ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart
+00:10 +8: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: (setUpAll)
+00:10 +8: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 冲突账单经CSV恢复后重导原文件
+00:10 +9: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+00:11 +10: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: (tearDownAll)
+00:11 +10: loading ./docs/用户体验验收/04-自动化验收脚本/files_test.dart
+00:12 +10: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: (setUpAll)
+00:12 +10: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: 冲突 CSV 经设置页导出覆盖和重开后，合并旧来源仍为十七元
+00:15 +11: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: 无来源列的旧 CSV 覆盖前提示重复记账风险，取消不改账
+00:16 +12: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: (tearDownAll)
+00:16 +12: loading ./docs/用户体验验收/04-自动化验收脚本/books_test.dart
+00:16 +12: ./docs/用户体验验收/04-自动化验收脚本/books_test.dart: (setUpAll)
+00:16 +12: ./docs/用户体验验收/04-自动化验收脚本/books_test.dart: E196 预算写盘未完成时连点保存只关闭一次并能重开
+00:19 +13: ./docs/用户体验验收/04-自动化验收脚本/books_test.dart: (tearDownAll)
+00:19 +13: All tests passed!

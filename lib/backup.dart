@@ -12,10 +12,15 @@ class ImportPlan {
     required this.replaced,
     required this.added,
     required this.duplicates,
+    required this.addedCategories,
+    required this.includesSettings,
   });
 
   final Book merged, replaced;
-  final int added, duplicates;
+  final int added, duplicates, addedCategories;
+
+  /// 预览以实际解析格式为准。只有完整 JSON 结构会替换预算和分类配置。
+  final bool includesSettings;
 }
 
 class Backup {
@@ -238,12 +243,16 @@ class Backup {
       replaced: replaced,
       added: added,
       duplicates: source.rows.length - added,
+      addedCategories: catalog.all.length - current.categories.length,
+      includesSettings: json,
     );
   }
 }
 
 class _Csv {
   static const header = ['交易类型', '日期', '分类', '子分类', '金额', '备注', '流水编号'];
+  static const originColumn = '冲突来源编号';
+  static const conflictHeader = [...header, originColumn];
 
   // CSV quoting alone doesn't prevent spreadsheet formula evaluation. Escape
   // literal leading apostrophes too so our own exports are reversible.
@@ -252,8 +261,10 @@ class _Csv {
       _prefix.hasMatch(text) ? "'$text" : text;
 
   static Uint8List encode(Book book) {
+    // 普通账本仍导出七列；冲突副本需保留来源，才能在恢复后识别原文件。
+    final withOrigins = book.rows.any((t) => t.conflictOf != null);
     final text = const ListToCsvConverter().convert([
-      header,
+      withOrigins ? conflictHeader : header,
       for (final t in book.rows)
         [
           t.income ? '收入' : '支出',
@@ -263,6 +274,7 @@ class _Csv {
           decimal(t.cents),
           _protect(t.note),
           _protect(t.id),
+          if (withOrigins) _protect(t.conflictOf ?? ''),
         ],
     ]);
     return utf8.encode('\uFEFF$text');
@@ -309,14 +321,15 @@ class _Csv {
     final columns = <String, int>{};
     for (final (index, value) in labels.indexed) {
       final name = aliases[value.trim()] ?? value.trim();
-      if (!header.contains(name)) continue;
+      if (!conflictHeader.contains(name)) continue;
       if (columns.containsKey(name)) throw FormatException('CSV 表头中「$name」重复');
       columns[name] = index;
     }
     for (final name in ['交易类型', '日期', '分类', '金额']) {
       if (!columns.containsKey(name)) throw FormatException('CSV 表头缺少「$name」');
     }
-    final ownFormat = labels.join(',') == header.join(',');
+    final layout = columns.containsKey(originColumn) ? conflictHeader : header;
+    final ownFormat = labels.join(',') == layout.join(',');
     final catalog = _Categories(current.categories);
     // Only flat files omit the parent/child distinction. With two columns,
     // the first column always names the parent, even when a child is blank.
@@ -374,9 +387,15 @@ class _Csv {
           parent: parent,
         );
       }
+      final id = value('流水编号');
+      final origin = value(originColumn);
+      if (origin.isNotEmpty && (id.isEmpty || origin == id)) {
+        invalid('冲突来源编号需要不同的流水编号');
+      }
       rows.add(
         Tx(
-          id: columns.containsKey('流水编号') ? value('流水编号') : uid(),
+          id: columns.containsKey('流水编号') ? id : uid(),
+          conflictOf: origin.isEmpty ? null : origin,
           income: income,
           date: date,
           categoryId: category,

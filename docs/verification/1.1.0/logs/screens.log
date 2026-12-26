@@ -1,0 +1,8 @@
+PASS 33 MuMu 1080x1920 PNG files match capture time SHA-256 values
+Foreground checks enabled, error-marker checks: 9
+All comparisons below exclude the system status and navigation bars (crop y=96..1779).
+09 vs 33: 0 changed pixels; bounds=None
+10 vs 31: 0 changed pixels; bounds=None
+19 vs 20: 0 changed pixels; bounds=None
+19 vs 21: 0 changed pixels; bounds=None
+31 vs 32: 0 changed pixels; bounds=None

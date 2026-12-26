@@ -17,6 +17,33 @@ void main() {
       expect(k.cents, cents);
     }
   });
+  test('第二项还未输入时反复更换符号保留零和运算方向', () {
+    for (final zero in ['0', '0.0', '0.00']) {
+      final k = Keypad();
+      addTearDown(k.dispose);
+      for (final key in '$zero+-+5'.split('')) {
+        k.press(key);
+      }
+      expect(k.pending, isTrue);
+      k.press('=');
+      expect(k.cents, 500);
+      k.clear();
+      for (final key in '$zero-+-5'.split('')) {
+        k.press(key);
+      }
+      expect(k.pending, isTrue);
+      k.press('=');
+      expect(k.text, isEmpty);
+    }
+  });
+  test('零开头换减号后退格，与直接输入再退格一致', () {
+    final k = Keypad();
+    addTearDown(k.dispose);
+    for (final key in ['0', '+', '-', 'back', '5']) {
+      k.press(key);
+    }
+    expect(k.text, '5');
+  });
   test('逐分加减和连续求值没有浮点舍入', () {
     final k = Keypad();
     for (final key in '0.1+0.2-0.04='.split('')) {

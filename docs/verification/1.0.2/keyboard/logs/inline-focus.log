@@ -1,0 +1,4 @@
+2026-12-26T20:28:39.364061 MuMu 7 focus, text, hint = [('true', '', '金额输入\n0.00')]
+2026-12-26T20:28:39.709654 MuMu 7 system keyboard mInputShown false
+2026-12-26T20:28:42.999149 MuMu 7 adb keyevent KEYCODE_8 [('true', '', '金额输入\n0.00')]
+2026-12-26T20:28:46.168536 MuMu 7 adb keyevent KEYCODE_8 [('true', '', '金额输入\n0.00')]

@@ -46,6 +46,32 @@ void main() {
     () => Catalog.load(File('assets/categories.json').readAsStringSync()),
   );
 
+  test('合并预览说明流水与分类的不同变动，覆盖 JSON 会明确预算和分类范围', () {
+    final local = book(budget: 1500000);
+    final source = local.copyWith(
+      budget: 600000,
+      categories: [
+        ...local.categories,
+        Category(
+          id: 'new',
+          name: '通勤',
+          icon: Catalog.icons.keys.first,
+          income: false,
+        ),
+      ],
+    );
+    final plan = Backup.preview(local, Backup.encode(source, csv: false));
+    expect(plan.added, 0);
+    expect(plan.addedCategories, 1);
+    expect(plan.includesSettings, true);
+    final csv = Backup.preview(
+      local,
+      Backup.encode(book(rows: [expense('new')]), csv: true),
+    );
+    expect(csv.includesSettings, false);
+    expect(csv.addedCategories, 0);
+  });
+
   test('空文件、未知版本与损坏的 JSON 会给出中文提示，没有部分导入', () {
     final local = book(rows: [expense('old')]);
     final before = local.toJson();
@@ -289,6 +315,69 @@ void main() {
     final again = Backup.preview(first.merged, bytes);
     expect((again.added, again.duplicates), (0, 3));
     expect(again.merged.toJson(), first.merged.toJson());
+  });
+
+  test('CSV 覆盖恢复后重导同号冲突不重复入账，异号同内容仍保留', () {
+    Uint8List legacy(int yuan, String id) => utf8.encode(
+      '交易类型,日期,分类,子分类,金额,备注,流水编号\r\n'
+      '支出,2026-01-02 07:30:00.000,一日三餐,早餐,$yuan.00,,$id',
+    );
+    final local = Backup.preview(book(), legacy(8, "'+001")).replaced;
+    final source = legacy(9, "'+001");
+    final merged = Backup.preview(local, source).merged;
+    final copy = merged.rows.singleWhere((t) => t.cents == 900);
+    expect(copy.conflictOf, '+001');
+    expect(Backup.preview(merged, source).added, 0);
+
+    final bytes = Backup.encode(merged, csv: true);
+    expect(utf8.decode(bytes), isNot(contains(RegExp(r'(^|[,\n])"?\+001'))));
+    final restored = Backup.preview(book(id: 'new'), bytes).replaced;
+    expect(
+      restored.rows.map((t) => (t.id, t.cents)),
+      unorderedEquals([('+001', 800), (copy.id, 900)]),
+    );
+    final other = Backup.preview(restored, legacy(9, '002'));
+    expect((other.added, other.duplicates), (1, 0));
+    final again = Backup.preview(restored, source);
+    final restoredCopy = restored.rows.singleWhere((t) => t.id == copy.id);
+    expect(
+      (
+        restoredCopy.conflictOf,
+        again.added,
+        again.duplicates,
+        again.merged.rows.total(false),
+      ),
+      ('+001', 0, 1, 1700),
+    );
+  });
+
+  test('CSV 仅在存在冲突时增加来源列，原流水已删除也能还原来源和特殊字符', () {
+    const originalId = "=编号,\"A\"";
+    final row = expense('new', note: "'原样备注");
+    final copy = Tx.fromJson({...row.toJson(), 'conflictOf': originalId});
+    final normal = expense('distinct', note: '+两份');
+    final bytes = Backup.encode(book(rows: [copy, normal]), csv: true);
+    expect(
+      utf8.decode(bytes),
+      startsWith('交易类型,日期,分类,子分类,金额,备注,流水编号,冲突来源编号\r\n'),
+    );
+    final restored = Backup.preview(book(), bytes).replaced;
+    expect(restored.rows.map((r) => r.toJson()), [
+      copy.toJson(),
+      normal.toJson(),
+    ]);
+    expect(Backup.preview(restored, bytes).added, 0);
+  });
+
+  test('CSV 拒绝没有流水编号或指向自己的冲突来源', () {
+    for (final (header, ids) in [
+      ('冲突来源编号', 'old'),
+      ('流水编号,冲突来源编号', 'same,same'),
+      ('流水编号,冲突来源编号,冲突来源编号', 'new,old,old'),
+    ]) {
+      final csv = utf8.encode('交易类型,日期,分类,金额,$header\n支出,2026-01-02,早餐,9,$ids');
+      expect(() => Backup.preview(book(), csv), invalidFile);
+    }
   });
 
   test('CSV 用 UTF-8、CRLF 和中文表头，按年导出，保留备注、流水编号和精确时间', () {

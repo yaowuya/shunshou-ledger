@@ -1,0 +1,69 @@
+修复前的定向测试节选。各轮用例有重叠，不作为全量统计。
+
+[Entry]
+Expected: exactly one matching candidate
+Actual: _DescendantWidgetFinder:<Found 0 widgets with type "TextField" descending from widgets
+00:02 +0 -1: test/entry_input_test.dart: 点击金额直接显示光标，光标和选区同时作用于内置键盘 [E]
+Expected: no matching candidates
+Actual: _TypeWidgetFinder:<Found 1 widget with type "BottomSheet": [
+00:02 +0 -2: test/entry_test.dart: 点金额直接输入、写备注、补记昨天、队列回填及确认删除 [E]
+Expected: exactly one matching candidate
+Actual: _DescendantWidgetFinder:<Found 0 widgets with type "TextField" descending from widgets
+00:03 +0 -3: test/entry_input_test.dart: 直接输入支持两位小数、加减和粘贴，非法内容不能覆盖有效金额 [E]
+Expected: no matching candidates
+Actual: _TypeWidgetFinder:<Found 1 widget with type "BottomSheet": [
+00:04 +0 -4: test/entry_input_test.dart: 备注弹窗在屏幕及键盘以上的可见区域居中，取消不改变原金额和备注 [E]
+00:04 +0 -4: Some tests failed.
+
+[Journey]
+Expected: true
+Actual: <false>
+00:04 +0 -1: test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类 [E]
+Expected: exactly one matching candidate
+Actual: _TextWidgetFinder:<Found 0 widgets with text "统计分析": []>
+00:06 +0 -2: test/journey_test.dart: 从统计进入明细后系统返回到相同的统计视角与期间 [E]
+Expected: no matching candidates
+Actual: _TextWidgetFinder:<Found 1 widget with text "重置筛选": [
+00:07 +0 -3: test/journey_test.dart: 没有流水时明细明确引导新增并允许直接进入记账 [E]
+Expected: exactly one matching candidate
+Actual: _TextWidgetFinder:<Found 0 widgets with text "+13": []>
+00:07 +0 -4: test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV [E]
+Expected: exactly one matching candidate
+Actual: _TextWidgetFinder:<Found 0 widgets with text "开始日期": []>
+00:13 +0 -5: test/dates_test.dart: 按日选满整月后重开仍保留按日期模式，切换模式可返回原选择 [E]
+00:13 +1 -5: Some tests failed.
+
+[Tab and calendar]
+Expected: exactly one matching candidate
+Actual: _TextWidgetFinder:<Found 0 widgets with text "期间总收入": []>
+00:09 +1 -1: test/journey_test.dart: 从首页本月收入进入明细，点底栏统计也保留收入来源和月份 [E]
+Expected: DateTime:<2026-03-31 00:00:00.000>
+Actual: DateTime:<2026-03-01 00:00:00.000>
+00:23 +5 -2: test/dates_test.dart: 选完月份细化到日期时，包含结束月份的最后一天 [E]
+00:24 +6 -2: Some tests failed.
+
+[Layout and tab]
+Expected: a numeric value within <1> of <12>
+Actual: <43.25>
+00:08 +0 -1: test/entry_test.dart: 点金额直接输入、写备注、补记昨天、队列回填及确认删除 [E]
+Expected: <14>
+Actual: <12.0>
+00:17 +0 -2: test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类 [E]
+Expected: false
+Actual: <true>
+00:24 +1 -3: test/journey_test.dart: 按金额排序搜索时，日期不会挤掉命中的短备注 [E]
+Expected: exactly one matching candidate
+Actual: _TextWidgetFinder:<Found 0 widgets with text "期间总收入": []>
+00:26 +1 -4: test/journey_test.dart: 从首页本月收入进入明细，点底栏统计也保留收入来源和月份 [E]
+00:28 +4 -4: Some tests failed.
+
+[Two lines still truncated the note]
+Expected: false
+Actual: <true>
+00:31 +3 -1: test/journey_test.dart: 按金额排序搜索时，日期不会挤掉命中的短备注 [E]
+00:36 +7 -1: Some tests failed.
+
+[Android hardware keyboard on first entry]
+Expected: '88'
+Actual: ''
+00:14 +0 -1: 冷启动首个金额框可用硬件键，编辑备注后不重复输入 [E]

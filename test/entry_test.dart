@@ -22,11 +22,29 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await tap('0.00');
-    expect(find.text('输入金额'), findsOneWidget);
-    await t.enterText(find.byType(TextField).last, '580.12');
-    await tap('确定');
-    await t.enterText(find.byType(TextField).first, '备注：早餐');
+    await t.tap(
+      find.descendant(of: find.byType(GridView), matching: find.text('早餐')),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('entry-amount')));
+    await t.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+    final amount = find.descendant(
+      of: find.byType(EntryPage),
+      matching: find.byType(TextField),
+    );
+    expect(amount, findsOneWidget);
+    await t.enterText(amount, '580.12');
+    await t.pumpAndSettle();
+    expect(find.text('保存').hitTestable(), findsOneWidget);
+    await tap('备注');
+    final noteField = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextField),
+    );
+    await t.enterText(noteField, '备注：早餐');
+    await tap('完成');
     await t.pumpAndSettle();
     await tap('昨天');
     await tap('保存');
@@ -38,12 +56,32 @@ void main() {
     await tap('¥580.12');
     await tap('9');
     await tap('保存');
-    expect(store.book.rows.length, 7);
+    expect(store.book.rows.single.note, '备注：早餐');
     expect(store.book.rows.first.cents, 900);
     await t.tap(find.byTooltip('删除早餐'));
     await t.pumpAndSettle();
+    final confirmation = find.byType(Dialog);
+    expect(confirmation, findsOneWidget);
+    expect(
+      find.descendant(of: confirmation, matching: find.textContaining('早餐')),
+      findsWidgets,
+    );
+    final price = find.descendant(
+      of: confirmation,
+      matching: find.text('¥9.00'),
+    );
+    expect(price, findsOneWidget);
+    // 金额与下方主按钮的右边缘相差明细卡的内边距。
+    final action = find
+        .ancestor(of: find.text('确认删除'), matching: find.byType(InkWell))
+        .first;
+    expect(t.getTopRight(action).dx - t.getTopRight(price).dx, closeTo(12, 1));
+    await tap('取消');
+    expect(store.book.rows.single.cents, 900);
+    await t.tap(find.byTooltip('删除早餐'));
+    await t.pumpAndSettle();
     await tap('确认删除');
-    expect(store.book.rows.length, 6);
+    expect(store.book.rows, isEmpty);
     await t.pump(const Duration(seconds: 2));
   });
 }

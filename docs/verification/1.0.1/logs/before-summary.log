@@ -1,0 +1,12 @@
+1.0.0 regression baseline (filtered)
+00:00 +0 -1: test/first_launch_test.dart: 首次安装及重启只创建一个空账本，分类可用，未设置预算 [E]
+00:00 +0 -2: test/first_launch_test.dart: 旧版跨年安装的六笔默认流水升级后不再出现 [E]
+00:00 +0 -3: test/first_launch_test.dart: 升级保护混合账本的用户流水、改过的示例、分类顺序、预算和其他账本 [E]
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "常用 · 12": []>
+00:03 +1 -4: test/entry_layout_test.dart: 360 宽设备四列三排常用均可点，首次和连续录入不需要翻页 [E]
+  Actual: <204.0>
+00:04 +1 -5: test/entry_layout_test.dart: 键盘在小屏不超过 170 高，分类空间优先且保留数字键位置 [E]
+00:04 +1 -6: test/entry_layout_test.dart: 备注默认隐藏，关闭不改已填备注，完成、编辑和清空正确 [E]
+00:05 +1 -7: test/entry_layout_test.dart: 常用随当前账本实际使用频次更新，不影响收入与完整分类 [E]
+00:05 +1 -8: test/entry_layout_test.dart: 常用不足 12 个时不重复补齐，窄屏仍能操作 [E]
+00:06 +1 -8: Some tests failed.

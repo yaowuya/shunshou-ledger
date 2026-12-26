@@ -1,0 +1,12 @@
+00:00 +0: loading D:/01-code/shunshou-ledger/build/qa102-sizes_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 明细分类横滑、展开、收起与滚动位置，宽度 320.0
+width 320.0   collapsed 219.0   expanded 313.0   difference 94.0
+00:05 +1: 明细分类横滑、展开、收起与滚动位置，宽度 360.0
+width 360.0   collapsed 217.0   expanded 311.0   difference 94.0
+00:06 +2: 明细分类横滑、展开、收起与滚动位置，宽度 390.0
+width 390.0   collapsed 217.0   expanded 311.0   difference 94.0
+00:07 +3: 明细分类横滑、展开、收起与滚动位置，宽度 430.0
+width 430.0   collapsed 217.0   expanded 311.0   difference 94.0
+00:08 +4: (tearDownAll)
+00:08 +4: All tests passed!

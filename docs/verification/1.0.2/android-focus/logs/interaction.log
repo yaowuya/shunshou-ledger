@@ -1,0 +1,10 @@
+2026-12-26T20:48:03+08:00 PASS hour 20 category displayed in header and grid 晚餐 ['[51,237][1029,444]', '[75,823][294,1004]']
+2026-12-26T20:48:26+08:00 PASS exact amount  Android EditText [157,255][642,369] focused true no amount dialog
+2026-12-26T20:48:50.927887 Android input keyevent 8 -> amount ''
+2026-12-26T20:48:54.387708 Android input keyevent KEYCODE_NUMPAD_8 -> amount ''
+2026-12-26T20:48:57.647387 Android input keyevent KEYCODE_8 -> amount '8'
+2026-12-26T20:49:00.294770 Android input keyevent KEYCODE_DEL -> amount ''
+2026-12-26T20:49:02.888537 Android input keyevent KEYCODE_3 -> amount '3'
+2026-12-26T20:49:43.415444 after dpad []
+2026-12-26T20:50:31.377521 fresh activity []
+2026-12-26T20:50:34.719577 after 88 []

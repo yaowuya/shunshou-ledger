@@ -1,0 +1,320 @@
+fingerprint 06f1196a76cfc15ec11b82e5dfb726fee1ecf872799069dc2fbc45cfe3a63ae6
+exit code 1
+00:00 +0: loading ./test/entry_input_test.dart
+00:00 +0: ./test/entry_input_test.dart: (setUpAll)
+00:00 +0: ./test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+00:02 +0 -1: ./test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+00:02 +0 -1: ./test/keypad_test.dart: 第二项还未输入时反复更换符号保留零和运算方向 [E]
+  Expected: true
+    Actual: <false>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\keypad_test.dart 27:7                          main.<fn>
+
+00:03 +0 -1: ./test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+00:04 +0 -2: ./test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+00:04 +0 -2: ./test/backup_test.dart: CSV 覆盖恢复后重导同号冲突不重复入账，异号同内容仍保留 [E]
+  Expected: (String, int, int, int):<(+001, 0, 1, 1700)>
+    Actual: (Null, int, int, int):<(null, 1, 0, 2600)>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\backup_test.dart 343:5                         main.<fn>
+
+00:04 +0 -2: ./test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: TextEditingValue:<TextEditingValue(text: ┤18.50├, selection: TextSelection(baseOffset: 0,
+extentOffset: 2, isDirectional: false), composing: TextRange(start: -1, end: -1))>
+  Actual: TextEditingValue:<TextEditingValue(text: ┤1234.50├, selection:
+TextSelection.collapsed(offset: 4, affinity: TextAffinity.downstream, isDirectional: false),
+composing: TextRange(start: -1, end: -1))>
+拒绝整次粘贴，不得拼接、截断或移动光标
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./test/entry_input_test.dart:176:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./test/entry_input_test.dart line 176
+The test description was:
+  金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +0 -3: ./test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换 [E]
+  Test failed. See exception logs above.
+  The test description was: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+
+00:09 +0 -3: ./test/entry_input_test.dart: 零开头切换运算符后仍须求值，不得保存正数
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: match '^0(?:\.00)?-5$'
+  Actual: '5'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./test/entry_input_test.dart:208:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./test/entry_input_test.dart line 208
+The test description was:
+  零开头切换运算符后仍须求值，不得保存正数
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:15 +0 -4: ./test/entry_input_test.dart: 零开头切换运算符后仍须求值，不得保存正数 [E]
+  Test failed. See exception logs above.
+  The test description was: 零开头切换运算符后仍须求值，不得保存正数
+
+00:15 +0 -4: ./test/entry_input_test.dart: (tearDownAll)
+00:16 +0 -4: ./test/settings_test.dart: (setUpAll)
+00:16 +0 -4: ./test/settings_test.dart: 预算写入期间输入和快捷金额都不能改掉本次提交值
+00:19 +0 -5: ./test/settings_test.dart: 预算写入期间输入和快捷金额都不能改掉本次提交值
+00:19 +0 -5: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 冲突账单经CSV恢复后重导原文件 [E]
+  Expected: [0, 1, 1700]
+    Actual: [1, 0, 2600]
+     Which: at location [0] is <1> instead of <0>
+  同一份 9 元源文件再次合并，不应把 17 元变为 26 元
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  docs\用户体验验收\04-自动化验收脚本\boundary_test.dart 56:7      main.<fn>
+
+00:19 +0 -5: ./test/settings_test.dart: 预算写入期间输入和快捷金额都不能改掉本次提交值
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: (String, bool):<(8000, true)>
+  Actual: (String, bool):<(10000, false)>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./test/settings_test.dart:104:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./test/settings_test.dart line 104
+The test description was:
+  预算写入期间输入和快捷金额都不能改掉本次提交值
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:25 +0 -6: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+00:25 +0 -6: ./test/settings_test.dart: 预算写入期间输入和快捷金额都不能改掉本次提交值 [E]
+  Test failed. See exception logs above.
+  The test description was: 预算写入期间输入和快捷金额都不能改掉本次提交值
+
+00:25 +0 -6: ./test/settings_test.dart: 预算弹窗退场时第二次点击不会触发下层操作
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <0>
+  Actual: <1>
+弹窗淡出时不能点到下面的导入按钮
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./test/settings_test.dart:133:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./test/settings_test.dart line 133
+The test description was:
+  预算弹窗退场时第二次点击不会触发下层操作
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:25 +0 -7: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+00:25 +0 -7: ./test/settings_test.dart: 预算弹窗退场时第二次点击不会触发下层操作 [E]
+  Test failed. See exception logs above.
+  The test description was: 预算弹窗退场时第二次点击不会触发下层操作
+
+00:27 +0 -7: ./test/settings_test.dart: 预算写入返回前手动关闭弹窗，完成时不再退出原页
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "账本与设置": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./test/settings_test.dart:157:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./test/settings_test.dart line 157
+The test description was:
+  预算写入返回前手动关闭弹窗，完成时不再退出原页
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:27 +0 -8: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+00:27 +0 -8: ./test/settings_test.dart: 预算写入返回前手动关闭弹窗，完成时不再退出原页 [E]
+  Test failed. See exception logs above.
+  The test description was: 预算写入返回前手动关闭弹窗，完成时不再退出原页
+
+00:28 +0 -8: ./test/settings_test.dart: 预算键盘完成与保存同时触发时只提交一次并留在设置页
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: ({bool onSettings, int writes}):<(onSettings: true, writes: 1)>
+  Actual: ({bool onSettings, int writes}):<(onSettings: false, writes: 2)>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./test/settings_test.dart:191:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./test/settings_test.dart line 191
+The test description was:
+  预算键盘完成与保存同时触发时只提交一次并留在设置页
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:28 +0 -9: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+00:28 +0 -9: ./test/settings_test.dart: 预算键盘完成与保存同时触发时只提交一次并留在设置页 [E]
+  Test failed. See exception logs above.
+  The test description was: 预算键盘完成与保存同时触发时只提交一次并留在设置页
+
+00:28 +0 -9: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+00:29 +0 -9: ./docs/用户体验验收/04-自动化验收脚本/books_test.dart: E196 预算写盘未完成时连点保存只关闭一次并能重开
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <2>
+写入未完成时连点保存，只应提交一次预算
+
+When the exception was thrown, this was the stack:
+#4      _storageTests.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/books_test.dart:1226:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/books_test.dart line 1226
+The test description was:
+  E196 预算写盘未完成时连点保存只关闭一次并能重开
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:29 +0 -10: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+00:29 +0 -10: ./docs/用户体验验收/04-自动化验收脚本/books_test.dart: E196 预算写盘未完成时连点保存只关闭一次并能重开 [E]
+  Test failed. See exception logs above.
+  The test description was: E196 预算写盘未完成时连点保存只关闭一次并能重开
+
+00:29 +0 -10: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: '1234'
+粘贴两行不同金额应拒绝，不应静默拼接成 1234
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/boundary_test.dart:103:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/boundary_test.dart line 103
+The test description was:
+  两行数字不能拼成另一笔金额
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:30 +0 -11: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: 冲突 CSV 经设置页导出覆盖和重开后，合并旧来源仍为十七元
+00:30 +0 -11: ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额 [E]
+  Test failed. See exception logs above.
+  The test description was: 两行数字不能拼成另一笔金额
+
+00:30 +0 -11: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: 冲突 CSV 经设置页导出覆盖和重开后，合并旧来源仍为十七元
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "识别到 0 笔新记录 · 跳过 1 笔重复": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _Flow.numbers (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart:346:5)
+#5      _Flow.merge (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart:355:5)
+#6      _merges.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart:1440:13)
+<asynchronous suspension>
+#7      _case.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart:486:5)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart line 346
+The test description was:
+  冲突 CSV 经设置页导出覆盖和重开后，合并旧来源仍为十七元
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:34 +0 -12: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: 冲突 CSV 经设置页导出覆盖和重开后，合并旧来源仍为十七元 [E]
+  Test failed. See exception logs above.
+  The test description was: 冲突 CSV 经设置页导出覆盖和重开后，合并旧来源仍为十七元
+
+00:34 +0 -12: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: 无来源列的旧 CSV 覆盖前提示重复记账风险，取消不改账
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextContainingWidgetFinder:<Found 0 widgets with text containing 旧版 CSV: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _merges.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart:1451:5)
+<asynchronous suspension>
+#5      _case.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart:486:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/files_test.dart line 1451
+The test description was:
+  无来源列的旧 CSV 覆盖前提示重复记账风险，取消不改账
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:37 +0 -13: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: 无来源列的旧 CSV 覆盖前提示重复记账风险，取消不改账 [E]
+  Test failed. See exception logs above.
+  The test description was: 无来源列的旧 CSV 覆盖前提示重复记账风险，取消不改账
+
+00:37 +0 -13: ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: (tearDownAll)
+00:38 +0 -13: Some tests failed.
+
+Failing tests:
+  ./docs/用户体验验收/04-自动化验收脚本/books_test.dart: E196 预算写盘未完成时连点保存只关闭一次并能重开
+  ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+  ./docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 冲突账单经CSV恢复后重导原文件
+  ./docs/用户体验验收/04-自动化验收脚本/files_test.dart: 冲突 CSV 经设置页导出覆盖和重开后，合并旧来源仍为十七元
+  ... and 9 more

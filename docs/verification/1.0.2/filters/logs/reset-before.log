@@ -1,0 +1,9 @@
+Android UI hierarchy (DailyQA, income, collapsed):
+[48,126][1032,675] heading and reset combined, center inside the category strip.
+[522,369][741,465] category tapped instead of reset.
+Direct tap at dp (313,98) reset the filter correctly.
+Flutter widget check before the fix:
+Expected: has semantics with label: 重置筛选 with actions: [tap]  with flags: isButton
+  Actual: SemanticsNode:<SemanticsNode#59(Rect.fromLTRB(265.0, 47.5, 328.0, 74.5), actions: [focus,
+tap], flags: [isFocusable], label: "重置筛选", textDirection: ltr)>
+   Which: missing flags: isButton unexpected flags:

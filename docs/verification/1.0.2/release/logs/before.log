@@ -1,0 +1,29 @@
+Expected: same instance as FocusNode:<FocusNode#01fe2(context: StatefulElement#cec12(DEFUNCT))>
+Actual: FocusNode:<FocusNode#a874b(context: Focus)>
+00:12 +1 -1: 首次输入即无结果，搜索框保留光标并能继续输入或退格 [E]
+Expected: no matching candidates
+Actual: _TextWidgetFinder:<Found 1 widget with text "记一笔": [
+00:15 +1 -2: 搜索键盘弹出时底栏让位，关闭后恢复明细和关键词 [E]
+00:23 +7 -2: Some tests failed.
+Expected: at least one matching candidate
+Actual: _HitTestableWidgetFinder:<Found 0 widgets with text "记录第一笔" (considering only hit-testable
+00:03 +0 -1: 小屏空概览能直接点到记录第一笔 [E]
+Expected: no matching candidates
+Actual: _TextWidgetFinder:<Found 1 widget with text "早餐": [
+00:08 +0 -2: 无收入子类时不显示常用支出，切回支出仍可选择 [E]
+Expected: exactly one matching candidate
+Actual: _TextWidgetFinder:<Found 0 widgets with text "生活＋购物": []>
+00:11 +0 -3: 合并的生活与购物支出和单一生活开支标签可区分 [E]
+Expected: exactly one matching candidate
+Actual: _TypeWidgetFinder:<Found 0 widgets with type "Dialog": []>
+00:15 +0 -4: 确认备注后返回可继续填写或放弃，只在明确保存时入账 [E]
+Expected: [
+Actual: MappedListIterable<Tx, String>:[]
+00:21 +0 -5: 按可见字符计数的备注可以保存并在账单中读回 [E]
+A RenderFlex overflowed by 7.3 pixels on the right.
+A RenderFlex overflowed by 3.5 pixels on the right.
+A RenderFlex overflowed by 3.5 pixels on the right.
+Expected: null
+Actual: 'Multiple exceptions (3) were detected during the running of the current test, and at
+00:23 +0 -6: 280 宽的设置页仍可打开备份并选择格式 [E]
+00:23 +0 -6: Some tests failed.

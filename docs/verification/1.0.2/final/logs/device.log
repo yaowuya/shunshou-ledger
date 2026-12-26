@@ -1,0 +1,7 @@
+MuMu 7, 127.0.0.1:16608
+date +%Y-%m-%dT%H:%M:%S%z => 2026-12-26T21:40:29+0800
+getprop ro.build.version.release => 15
+getprop ro.build.version.sdk => 35
+wm size => Physical size: 1080x1920
+wm density => Physical density: 480
+getprop ro.product.cpu.abi => x86_64

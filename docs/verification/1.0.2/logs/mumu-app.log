@@ -1,0 +1,4 @@
+2026-12-26T19:43:56.902921 pid=2007
+--------- beginning of main
+
+12-26 19:43:40.775  2007  2051 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).

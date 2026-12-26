@@ -1,0 +1,64 @@
+00:00 +0: loading <PROJECT>/test/first_launch_test.dart
+00:00 +0: <PROJECT>/test/first_launch_test.dart: (setUpAll)
+00:00 +0: <PROJECT>/test/first_launch_test.dart: 首次安装及重启只创建一个空账本，分类可用，未设置预算
+00:00 +1: <PROJECT>/test/first_launch_test.dart: 旧版跨年安装的六笔默认流水升级后不再出现
+00:00 +2: <PROJECT>/test/first_launch_test.dart: 升级保护混合账本的用户流水、改过的示例、分类顺序、预算和其他账本
+00:00 +3: <PROJECT>/test/first_launch_test.dart: 未识别的版本不能覆盖原账本
+00:00 +4: <PROJECT>/test/first_launch_test.dart: (tearDownAll)
+00:00 +4: loading <PROJECT>/test/ledger_test.dart
+00:01 +4: <PROJECT>/test/ledger_test.dart: (setUpAll)
+00:01 +4: <PROJECT>/test/ledger_test.dart: 图标库与旧版参考数据的日期分组
+00:01 +5: <PROJECT>/test/ledger_test.dart: 日历时间按原始年月日保存，拒绝无效日，不受时区偏移影响
+00:01 +6: <PROJECT>/test/ledger_test.dart: 精确分、格式和非法输入
+00:01 +7: <PROJECT>/test/ledger_test.dart: 新增编辑删除、分类引用、重启与账本隔离
+00:01 +8: <PROJECT>/test/ledger_test.dart: 拒绝零金额、分类不匹配和同一层重名
+00:01 +9: <PROJECT>/test/ledger_test.dart: 并发写入按顺序处理，失败的保存不改变当前数据
+00:01 +10: <PROJECT>/test/ledger_test.dart: 拒绝覆盖旧预览和切换前发起的跨账本编辑
+00:01 +11: <PROJECT>/test/ledger_test.dart: 主文件不可读时不会静默覆盖
+00:01 +12: <PROJECT>/test/ledger_test.dart: (tearDownAll)
+00:01 +12: loading <PROJECT>/test/app_test.dart
+00:09 +12: <PROJECT>/test/app_test.dart: (setUpAll)
+00:09 +12: <PROJECT>/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:16 +13: <PROJECT>/test/app_test.dart: 明细搜索与切换筛选，左滑编辑、日期范围
+00:18 +14: <PROJECT>/test/app_test.dart: 小屏切换导航、统计、预算、分类与空账本
+00:19 +15: <PROJECT>/test/app_test.dart: (tearDownAll)
+00:19 +15: loading <PROJECT>/test/categories_test.dart
+00:20 +15: <PROJECT>/test/categories_test.dart: (setUpAll)
+00:20 +15: <PROJECT>/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:23 +16: <PROJECT>/test/categories_test.dart: (tearDownAll)
+00:23 +16: loading <PROJECT>/test/filter_test.dart
+00:23 +16: <PROJECT>/test/filter_test.dart: (setUpAll)
+00:23 +16: <PROJECT>/test/filter_test.dart: 跨年近七天包含首尾两天，精确忽略下一天零点
+00:23 +17: <PROJECT>/test/filter_test.dart: 大类、子类、范围、收支类型和搜索条件取交集，金额全局降序
+00:23 +18: <PROJECT>/test/filter_test.dart: (tearDownAll)
+00:23 +18: loading <PROJECT>/test/settings_test.dart
+00:24 +18: <PROJECT>/test/settings_test.dart: (setUpAll)
+00:24 +18: <PROJECT>/test/settings_test.dart: 新建账本和预算输入校验，备份格式与范围切换
+00:26 +19: <PROJECT>/test/settings_test.dart: (tearDownAll)
+00:26 +19: loading <PROJECT>/test/backup_test.dart
+00:27 +19: <PROJECT>/test/backup_test.dart: (setUpAll)
+00:27 +19: <PROJECT>/test/backup_test.dart: 空文件、未知版本与损坏的 JSON 会给出中文提示，没有部分导入
+00:27 +20: <PROJECT>/test/backup_test.dart: 跨账本恢复、改分类名后再次合并同一文件不能重复入账
+00:27 +21: <PROJECT>/test/backup_test.dart: 外部 CSV 带波浪号的流水号不视作内部冲突副本
+00:27 +22: <PROJECT>/test/backup_test.dart: 空账本的合法 JSON 可恢复预算和分类
+00:27 +23: <PROJECT>/test/backup_test.dart: 拒绝 JSON 重复字段与空字符，避免改写原金额或生成无效 CSV
+00:27 +24: <PROJECT>/test/backup_test.dart: 分类改名后合并旧备份不重复计入或增加旧分类 csv=false
+00:27 +25: <PROJECT>/test/backup_test.dart: 冲突版本删除中间编号仍能正确去重 csv=false
+00:27 +26: <PROJECT>/test/backup_test.dart: 分类改名后合并旧备份不重复计入或增加旧分类 csv=true
+00:27 +27: <PROJECT>/test/backup_test.dart: 冲突版本删除中间编号仍能正确去重 csv=true
+00:27 +28: <PROJECT>/test/backup_test.dart: JSON 覆盖保留当前账本身份，恢复全部自定义分类、图标、顺序、预算和流水
+00:27 +29: <PROJECT>/test/backup_test.dart: 合并按收支和两级名称归类，分类编号冲突或子类移组时不改变原账本
+00:27 +30: <PROJECT>/test/backup_test.dart: 合并中同编号内容有变则保留两笔，内容相同但编号不同也保留，反复导入幂等
+00:27 +31: <PROJECT>/test/backup_test.dart: CSV 用 UTF-8、CRLF 和中文表头，按年导出，保留备注、流水编号和精确时间
+00:27 +32: <PROJECT>/test/backup_test.dart: 兼容随手记中文表头、LF、BOM、金额千分位、斜杠时间、单层分类和可选备注
+00:27 +33: <PROJECT>/test/backup_test.dart: 单层分类能匹配当前同方向的唯一子类，与本地记录去重
+00:27 +34: <PROJECT>/test/backup_test.dart: 同一表格混合空子类和跨大类同名子类时，重复导入不再新增分类或流水
+00:27 +35: <PROJECT>/test/backup_test.dart: 无流水编号时按收支、所属分类、时间、金额和备注合并去重
+00:27 +36: <PROJECT>/test/backup_test.dart: CSV 保护分类、备注及编号中的公式前缀，并能还原前置单引号与空白
+00:27 +37: <PROJECT>/test/backup_test.dart: CSV 不把转账当收支，不猜测缺失字段，错误行和破损引号使整次导入失败
+00:27 +38: <PROJECT>/test/backup_test.dart: 导出文件名保留可读账本名和范围，过滤路径、控制字符和伪装扩展名
+00:27 +39: <PROJECT>/test/backup_test.dart: 私有快照同名不覆盖，按生成时间倒序，隔离同名账本并忽略临时文件
+00:27 +40: <PROJECT>/test/backup_test.dart: 快照接口拒绝异常文件名与空数据，不写出可见历史
+00:27 +41: <PROJECT>/test/backup_test.dart: JSON 按本地自然年导出，保留未使用分类
+00:27 +42: <PROJECT>/test/backup_test.dart: (tearDownAll)
+00:27 +42: All tests passed!

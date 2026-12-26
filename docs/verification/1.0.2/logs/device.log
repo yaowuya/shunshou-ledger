@@ -1,0 +1,8 @@
+MuMu 7 / 127.0.0.1:16608
+connected to 127.0.0.1:16608
+get-state => device
+shell getprop sys.boot_completed => 1
+shell getprop ro.build.version.release => 15
+shell wm size => Physical size: 1080x1920
+shell wm density => Physical density: 480
+shell pm list packages com.shunshou.shunshou_ledger => package:com.shunshou.shunshou_ledger

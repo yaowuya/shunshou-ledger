@@ -1,7 +1,7 @@
 name: shunshou_ledger
 description: 顺手记 · 离线收支账本
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+4
 
 environment:
   sdk: ^3.13.7
@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  characters: ^1.4.1
   file_picker: ^10.3.10
   flutter_svg: ^2.6.0
   path_provider: ^2.1.6

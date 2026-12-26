@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "顺手记主题预览",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-I", "-m", "http.server", "4177", "--bind", "127.0.0.1", "--directory", "docs/theme-demo"],
+      "port": 4177
+    }
+  ]
+}

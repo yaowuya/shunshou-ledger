@@ -3,13 +3,15 @@ part of 'analytics.dart';
 // Use the original category IDs so renaming or sorting a group keeps its nature.
 // A custom group has no assigned obligation and starts as discretionary spending.
 enum _Nature {
-  fixed('刚性必要', blue),
-  special('阶段专项', orange),
-  flexible('弹性可调', green);
+  fixed('刚性必要', 0),
+  special('阶段专项', 1),
+  flexible('弹性可调', 3);
 
-  const _Nature(this.label, this.color);
+  const _Nature(this.label, this._chartIndex);
   final String label;
-  final Color color;
+  final int _chartIndex;
+
+  Color color(LedgerPalette colors) => colors.chart[_chartIndex];
 
   static _Nature of(String parentId) => switch (parentId) {
     // 三餐、日用、交通、家庭、育儿、金融保险、通讯
@@ -57,8 +59,8 @@ DateSpan _rangeFor(Book book, int period, DateTime today, DateSpan? custom) {
     case 3:
       var start = today, end = today;
       for (final row in book.rows) {
-        if (row.date.isBefore(start)) start = row.date;
-        if (row.date.isAfter(end)) end = row.date;
+        if (compareWall(row.date, start) < 0) start = row.date;
+        if (compareWall(row.date, end) > 0) end = row.date;
       }
       return DateSpan(start, end);
     case 4:
@@ -139,7 +141,7 @@ class _Report {
   late final largest =
       (rows.where((r) => !r.income).toList()..sort(
             (a, b) => a.cents == b.cents
-                ? b.date.compareTo(a.date)
+                ? compareWall(b.date, a.date)
                 : b.cents.compareTo(a.cents),
           ))
           .take(3);

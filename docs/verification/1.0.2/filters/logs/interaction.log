@@ -1,0 +1,20 @@
+2026-12-26T21:18:11+08:00 PASS exact amount 88 Android EditText [157,255][642,369] focused true no amount dialog
+2026-12-26T21:18:12+08:00 PASS hour 21 category displayed in header and grid 晚餐 ['[51,237][1029,444]', '[75,823][294,1004]']
+2026-12-26T21:18:35+08:00 PASS exact amount 88 Android EditText [157,255][642,369] focused true no amount dialog
+2026-12-26T21:18:35+08:00 PASS present 宵夜
+2026-12-26T21:18:35+08:00 PASS present 已备注
+2026-12-26T21:25:46+08:00 PASS closed search fields 0 time strip 0 category (48, 273, 267, 369) toggle (838, 273, 1032, 369) sort (800, 420, 993, 516)
+2026-12-26T21:25:46+08:00 PASS present 买菜
+2026-12-26T21:25:46+08:00 PASS present 工资收入
+2026-12-26T21:25:46+08:00 PASS present 宵夜
+2026-12-26T21:25:52+08:00 PASS opened search fields 1 time strip 1 category (48, 273, 267, 369) toggle (838, 273, 1032, 369) sort (800, 702, 993, 798)
+2026-12-26T21:27:10+08:00 PASS closed search fields 0 time strip 0 category (48, 369, 267, 465) toggle (838, 369, 1032, 465) sort (800, 516, 993, 612)
+2026-12-26T21:27:10+08:00 PASS present NightSnack
+2026-12-26T21:27:10+08:00 PASS present 宵夜
+2026-12-26T21:27:10+08:00 PASS absent 工资收入
+2026-12-26T21:27:10+08:00 PASS absent 买菜
+2026-12-26T21:27:16+08:00 PASS opened search fields 1 time strip 1 category (48, 369, 267, 465) toggle (838, 369, 1032, 465) sort (800, 810, 993, 906)
+2026-12-26T21:27:16+08:00 PASS restored search NightSnack
+2026-12-26T21:27:32+08:00 PASS exact amount 88.00 Android EditText [157,255][642,369] focused false no amount dialog
+2026-12-26T21:27:32+08:00 PASS present 宵夜
+2026-12-26T21:29:30+08:00 PASS closed search fields 0 time strip 0 category (48, 369, 267, 465) toggle (838, 369, 1032, 465) sort (800, 516, 993, 612)

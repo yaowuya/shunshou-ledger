@@ -4,13 +4,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shunshou_ledger/ledger.dart';
 import 'package:shunshou_ledger/store.dart';
 
+import 'legacy_fixture.dart';
+
 void main() {
   final now = DateTime(2026, 10, 11, 21, 32);
   setUpAll(
     () => Catalog.load(File('assets/categories.json').readAsStringSync()),
   );
-  test('完整图标库及六笔可追溯示例', () {
-    final b = Book.demo(now);
+  test('三餐按本地时间在 11 点和 17 点切换，改名或排序保留关联，删除不重建', () {
+    final book = Book.empty('时段');
+    for (final (h, m, name) in [
+      (0, 0, '早餐'),
+      (8, 0, '早餐'),
+      (10, 59, '早餐'),
+      (11, 0, '中餐'),
+      (12, 30, '中餐'),
+      (16, 59, '中餐'),
+      (17, 0, '晚餐'),
+      (19, 30, '晚餐'),
+      (23, 59, '晚餐'),
+    ]) {
+      expect(
+        book.mealAt(DateTime(2026, 12, 26, h, m))?.name,
+        name,
+        reason: '$h:$m',
+      );
+    }
+    final noon = DateTime(2026, 12, 26, 12);
+    final lunch = book.mealAt(noon)!;
+    final others = book.categories.where((c) => c.id != lunch.id).toList();
+    final renamed = book.copyWith(
+      categories: [
+        ...others,
+        Category.fromJson({...lunch.toJson(), 'name': '午餐'}),
+      ],
+    );
+    expect(renamed.mealAt(noon)?.name, '午餐');
+    expect(book.copyWith(categories: others).mealAt(noon), isNull);
+  });
+  test('图标库与旧版参考数据的日期分组', () {
+    final b = legacyBook(now);
     expect(b.groups(false).length, 16);
     expect(b.groups(true).length, 3);
     expect(b.leaves.where((c) => c.income).length, 17);
@@ -31,7 +64,7 @@ void main() {
     expect(DateSpan(DateTime(2024, 2, 1), DateTime(2024, 3, 1)).days, 30);
   });
   test('日历时间按原始年月日保存，拒绝无效日，不受时区偏移影响', () {
-    final sample = Book.demo(now).rows.first;
+    final sample = legacyBook(now).rows.first;
     final gap = Tx(
       id: 'tz',
       categoryId: sample.categoryId,
@@ -65,7 +98,7 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('ledger-test-');
     addTearDown(() => dir.delete(recursive: true));
     final s = await LedgerStore.open(dir, now: now);
-    final demoId = s.book.id;
+    final initialId = s.book.id;
     await s.create('旅行');
     expect(s.book.rows, isEmpty);
     final c = s.book.leaves.firstWhere((c) => c.name == '早餐');
@@ -96,10 +129,10 @@ void main() {
     expect(s.book.cat(c.id).name, '早餐');
     await s.setBudget(250000);
     final other = s.book.id;
-    await s.select(demoId);
-    expect(s.book.rows.length, 6);
+    await s.select(initialId);
+    expect(s.book.rows, isEmpty);
     final after = await LedgerStore.open(dir);
-    expect(after.book.id, demoId);
+    expect(after.book.id, initialId);
     await after.select(other);
     expect(after.book.budget, 250000);
     expect(after.book.rows.single.note, '修改');
@@ -129,29 +162,31 @@ void main() {
       ]),
       throwsFormatException,
     );
-    expect(s.book.rows.length, 6);
+    expect(s.book.rows, isEmpty);
   });
   test('并发写入按顺序处理，失败的保存不改变当前数据', () async {
     final dir = await Directory.systemTemp.createTemp('ledger-test-');
     final s = await LedgerStore.open(dir, now: now);
+    for (final tx in legacyBook(now).rows) {
+      await s.save(tx);
+    }
     final ids = s.book.rows.map((r) => r.id).take(2);
     await Future.wait(ids.map(s.delete));
     expect(s.book.rows.length, 4);
     await dir.delete(recursive: true);
     await expectLater(s.setBudget(450000), throwsA(isA<FileSystemException>()));
-    expect(s.book.budget, 1000000);
+    expect(s.book.budget, 0);
   });
   test('拒绝覆盖旧预览和切换前发起的跨账本编辑', () async {
     final s = LedgerStore.memory(now: now);
     final expected = s.book;
-    final previous = expected.rows.first;
+    final previous = legacyBook(now).rows.first;
     final saving = s.setBudget(88000);
     await expectLater(
       s.replace(expected, expected: expected),
       throwsFormatException,
     );
     await saving;
-    await expectLater(s.resetDemo(expected: expected), throwsFormatException);
     expect(s.book.budget, 88000);
     await s.create('新账本');
     await expectLater(

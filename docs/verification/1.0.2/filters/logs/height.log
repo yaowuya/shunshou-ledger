@@ -1,0 +1,6 @@
+MuMu 7, 1080 x 1920, 480 dpi, scale=3. Same DailyQA data, 3 transactions.
+Top of the first transaction: at x=240 and x=540, first solid white run of at least 180 px. Coordinates from the top including status bar.
+keyboard/screenshots/before-detail.png: y=[1035, 1035] px, 345.0 dp
+final/screenshots/07-detail.png: y=[684, 684] px, 228.0 dp
+final/screenshots/08-expanded.png: y=[966, 966] px, 322.0 dp
+First transaction moved up by 351 px (117.0 dp), expanded vs collapsed delta 282 px (94.0 dp)
