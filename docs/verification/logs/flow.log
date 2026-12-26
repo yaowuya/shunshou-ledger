@@ -1,0 +1,7 @@
+00:00 +0: loading <PROJECT>/test/app_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 原型主流程，连续记账算式、编辑和删除
+00:04 +1: 明细搜索与切换筛选，左滑编辑、日期范围
+00:05 +2: 小屏切换导航、统计、预算、分类与空账本
+00:08 +3: (tearDownAll)
+00:08 +3: All tests passed!

@@ -1,0 +1,5 @@
+00:00 +0: loading <PROJECT>/test/entry_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 点金额直接输入、写备注、补记昨天、队列回填及确认删除
+00:02 +1: (tearDownAll)
+00:02 +1: All tests passed!

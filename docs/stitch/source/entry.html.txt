@@ -1,0 +1,760 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>记一笔 — 顺手记 · 家庭账本</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c5bb04dedaad84ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#047857',
+        'on-income': '#FFFFFF',
+        'income-container': '#E6F7F0',
+        'on-income-container': '#065F46',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFF0E6',
+        'on-expense-container': '#9A3412',
+        'light-primary': '#3B5BDB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#2B44B8',
+        'light-secondary': '#111315',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F3F6',
+        'light-on-secondary-container': '#111315',
+        'light-tertiary': '#C2410C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F7FA',
+        'light-on-background': '#111315',
+        'light-surface': '#F6F7FA',
+        'light-surface-dim': '#E4E7ED',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3F6',
+        'light-surface-container': '#ECEEF2',
+        'light-surface-container-high': '#E4E7ED',
+        'light-surface-container-highest': '#D8DCE3',
+        'light-on-surface': '#111315',
+        'light-surface-variant': '#EEF2FF',
+        'light-on-surface-variant': '#5F6672',
+        'light-outline': '#747B87',
+        'light-outline-variant': '#E4E7ED',
+        'light-inverse-surface': '#111315',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#BAC8FF',
+        'dark-primary': '#BAC8FF',
+        'dark-on-primary': '#192B7A',
+        'dark-primary-container': '#3B5BDB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#E4E7ED',
+        'dark-on-secondary': '#111315',
+        'dark-secondary-container': '#272A2D',
+        'dark-on-secondary-container': '#E4E7ED',
+        'dark-tertiary': '#FDBA74',
+        'dark-on-tertiary': '#5C1900',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101417',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101417',
+        'dark-surface-dim': '#101417',
+        'dark-surface-bright': '#363A3D',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#181C1F',
+        'dark-surface-container': '#1D2023',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#272A2D',
+        'dark-on-surface-variant': '#9CA3AF',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#2E3238',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#111315',
+        'dark-inverse-primary': '#3B5BDB',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Noto Sans SC"', 'sans-serif'],
+        'body': ['"Noto Sans SC"', 'sans-serif'],
+        'label': ['"Noto Sans SC"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .font-mono-num { font-family: "DM Mono", monospace; font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="h-screen w-full flex flex-col items-center bg-light-surface overflow-hidden">
+    <div class="w-full max-w-[390px] h-full flex flex-col px-4 pt-5 pb-6 gap-3 relative">
+
+      <!-- Top Bar: Back + 2-Tab Pill (支出 / 收入) -->
+      <header class="flex items-center justify-between shrink-0">
+        <a href="../home-overview/HomeOverview.html" aria-label="返回概览" class="w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface shadow-sm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+        <div role="tablist" aria-label="记账类型" class="p-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center gap-1 shadow-sm">
+          <button type="button" id="tabExpense" class="px-5 py-1.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-semibold">支出</button>
+          <button type="button" id="tabIncome" class="px-5 py-1.5 rounded-full text-light-on-surface-variant font-body text-[13px] font-medium">收入</button>
+        </div>
+        <span class="w-9 h-9" aria-hidden="true"></span>
+      </header>
+
+      <!-- Entry Workspace -->
+      <div id="entryWorkspace" class="flex-1 min-h-0 flex flex-col gap-3">
+        <!-- Hero Amount Card (Tappable input, no minus sign, no editing badge) -->
+        <section aria-label="金额输入" class="shrink-0 rounded-xl bg-gradient-to-br from-light-surface-container-lowest via-light-surface-container-lowest to-light-surface-variant border border-light-outline-variant px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+          <div class="flex flex-col gap-1 min-w-0 flex-1">
+            <label for="amountInput" class="flex items-center gap-1.5 cursor-text">
+              <span id="amountSign" class="font-display text-[24px] font-bold text-expense shrink-0">¥</span>
+              <input id="amountInput" type="text" inputmode="decimal" value="12.00" placeholder="0.00" aria-label="金额输入" class="w-full min-w-0 font-display text-[36px] leading-none font-extrabold tracking-tight text-light-on-surface tabular-nums bg-transparent border-0 border-b-2 border-transparent focus:border-light-primary p-0 focus:ring-0 placeholder:text-light-on-surface-variant/40">
+            </label>
+            <span id="warmPromptLabel" class="font-body text-[12px] text-light-on-surface-variant truncate">好好吃早饭，开启元气一天 ☀️</span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0 px-3 py-2 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
+            <span id="heroIconWrap" class="w-8 h-8 rounded-sm bg-expense-container text-expense inline-flex items-center justify-center shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 9h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5V9z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"></path><path d="M16 10h2a2.5 2.5 0 010 5h-2" stroke="currentColor" stroke-width="1.8"></path></svg>
+            </span>
+            <div class="flex flex-col">
+              <span id="selectedParentBadge" class="font-body text-[12px] text-light-on-surface-variant leading-tight">一日三餐</span>
+              <span id="selectedSubLabel" class="font-body text-[13px] font-bold text-light-primary leading-tight">早餐</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Compact Single-Row Recorded Entries Strip -->
+        <section id="entryQueue" aria-label="本次已记" class="shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <span id="queueSummary" class="shrink-0 font-body text-[12px] font-medium text-light-on-surface-variant px-2 py-1 rounded-full bg-light-surface-container-low">已记 2 笔</span>
+          <div id="queueChips" class="flex items-center gap-1.5"></div>
+        </section>
+
+        <!-- Two-Level Duotone Icon Chip Picker -->
+        <section aria-label="图标分类选择" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3.5 flex flex-col gap-2.5 flex-1 min-h-0 shadow-sm">
+          <div id="parentBar" class="shrink-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="h-px bg-light-outline-variant shrink-0"></div>
+          <div id="subChipGrid" class="flex-1 min-h-0 grid grid-cols-3 gap-2 overflow-y-auto no-scrollbar content-start"></div>
+        </section>
+
+        <!-- Thumb-Zone Note & Quick Date Card -->
+        <section aria-label="备注与日期" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3.5 py-2.5 flex flex-col gap-2.5 shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-sm bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.5-10.5a2.12 2.12 0 00-3-3L5 17v3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+            </span>
+            <input id="noteInput" type="text" placeholder="写句备注，留住这笔开销的小故事..." class="w-full border-0 bg-transparent p-0 font-body text-[13px] text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          </div>
+
+          <div class="h-px bg-light-outline-variant"></div>
+
+          <!-- Easy Thumb-Zone Date Selector -->
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-date="2026-10-11" data-label="今天 10/11" class="quick-date px-2.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold">今天</button>
+              <button type="button" data-date="2026-10-10" data-label="昨天 10/10" class="quick-date px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium">昨天</button>
+              <button type="button" data-date="2026-10-09" data-label="前天 10/09" class="quick-date px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium">前天</button>
+            </div>
+            <button type="button" id="openCalendarBtn" aria-label="选择更多日期" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-low border border-transparent text-light-on-surface font-mono-num text-[12px] font-medium active:scale-[0.98]">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" class="text-light-primary shrink-0"><rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"></rect><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+              <span id="dateLabel">10/11</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" class="text-light-on-surface-variant shrink-0"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Tactile Keypad (+ / - calculation, 取消 when editing, 返回 when empty) -->
+        <section aria-label="数字键盘" class="grid grid-cols-4 gap-2 mt-auto">
+          <button type="button" data-key="1" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">1</button>
+          <button type="button" data-key="2" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">2</button>
+          <button type="button" data-key="3" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">3</button>
+          <button type="button" id="clearBtn" data-key="clear" class="kp-btn col-start-4 row-start-1 h-12 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-[13px] font-semibold">清零</button>
+          <button type="button" id="cancelEditBtn" hidden class="col-start-4 row-start-1 h-12 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-body text-[13px] font-semibold flex items-center justify-center active:scale-[0.98]">取消</button>
+          <button type="button" data-key="4" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">4</button>
+          <button type="button" data-key="5" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">5</button>
+          <button type="button" data-key="6" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">6</button>
+          <div class="grid grid-cols-2 gap-1.5 h-12">
+            <button type="button" data-key="+" aria-label="加" class="kp-btn h-12 rounded-md bg-light-surface-container-low border border-light-outline-variant font-display text-[20px] font-bold text-light-on-surface">+</button>
+            <button type="button" data-key="-" aria-label="减" class="kp-btn h-12 rounded-md bg-light-surface-container-low border border-light-outline-variant font-display text-[20px] font-bold text-light-on-surface">−</button>
+          </div>
+          <button type="button" data-key="7" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">7</button>
+          <button type="button" data-key="8" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">8</button>
+          <button type="button" data-key="9" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">9</button>
+          <button type="button" id="saveBtn" class="col-start-4 row-start-3 row-span-2 rounded-md bg-light-secondary text-light-on-secondary font-body text-[15px] font-bold flex items-center justify-center shadow-sm active:scale-[0.98]">保存</button>
+          <a href="../home-overview/HomeOverview.html" id="backActionBtn" hidden class="col-start-4 row-start-3 row-span-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-[15px] font-semibold flex items-center justify-center shadow-sm active:scale-[0.98]">返回</a>
+          <button type="button" data-key="." class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">.</button>
+          <button type="button" data-key="0" class="kp-btn h-12 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-display text-[19px] font-bold">0</button>
+          <button type="button" data-key="back" aria-label="删除" class="kp-btn h-12 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center active:scale-[0.98]">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6h10a2 2 0 012 2v8a2 2 0 01-2 2H9l-5-6 5-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M12 10l4 4M16 10l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+          </button>
+        </section>
+      </div>
+
+      <!-- Custom Porcelain Minimalist Date Picker Bottom Sheet -->
+      <div id="dateSheetBackdrop" hidden role="dialog" aria-modal="true" aria-label="选择记账日期" class="fixed inset-0 z-50 bg-black/25 flex items-end justify-center">
+        <div id="dateSheet" class="w-full max-w-[390px] rounded-t-xl bg-light-surface-container-lowest border-t border-light-outline-variant px-4 pt-2.5 pb-6 shadow-xl flex flex-col gap-3">
+          <div class="w-9 h-1 rounded-full bg-light-outline-variant mx-auto"></div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="calPrevBtn" aria-label="上个月" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+              <span id="calMonthTitle" class="font-display text-[15px] font-bold text-light-on-surface px-1 tabular-nums">2026年 10月</span>
+              <button type="button" id="calNextBtn" aria-label="下个月" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="calTodayBtn" class="px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-[12px] font-semibold">回到今天</button>
+              <button type="button" id="closeDateSheetBtn" aria-label="关闭日期选择" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center font-body text-[15px]">×</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-cal-quick="2026-10-11" class="cal-quick shrink-0 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium">今天 10/11</button>
+            <button type="button" data-cal-quick="2026-10-10" class="cal-quick shrink-0 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium">昨天 10/10</button>
+            <button type="button" data-cal-quick="2026-10-09" class="cal-quick shrink-0 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium">前天 10/09</button>
+            <button type="button" data-cal-quick="2026-10-04" class="cal-quick shrink-0 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium">上周日 10/04</button>
+          </div>
+
+          <div class="grid grid-cols-7 text-center font-body text-[12px] text-light-on-surface-variant pt-1">
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          </div>
+          <div id="calGrid" class="grid grid-cols-7 gap-y-1 text-center"></div>
+        </div>
+      </div>
+
+      <div id="warmToast" hidden role="status" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-medium shadow-lg whitespace-nowrap"></div>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = {
+      cup: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 9h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5V9z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M16 10h2a2.5 2.5 0 010 5h-2" stroke="currentColor" stroke-width="1.8"/></svg>',
+      bowl: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 12h16a8 8 0 01-16 0z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      bag: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 8h12l-1 12H7L6 8z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M9 8V6a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.8"/></svg>',
+      basket: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 11h14l-1.5 9h-11L5 11z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/></svg>',
+      car: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l2-5h10l2 5v5H5v-5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/></svg>',
+      medical: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      cart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 6h2l2 10h10l2-7H7" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/></svg>',
+      home: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 11l8-6 8 6v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/></svg>',
+      wallet: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="3" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/></svg>',
+      gift: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="16" rx="2.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/></svg>',
+      tag: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/></svg>'
+    };
+    const TONE = { warm: 'bg-expense-container text-expense', mint: 'bg-income-container text-income', indigo: 'bg-light-surface-variant text-light-primary' };
+
+    const EXPENSE_DATA = [
+      { id: '常用', label: '常用', items: [
+        { parent: '一日三餐', name: '早餐', icon: 'cup', tone: 'warm' },
+        { parent: '一日三餐', name: '中餐', icon: 'bowl', tone: 'warm' },
+        { parent: '一日三餐', name: '晚餐', icon: 'bowl', tone: 'warm' },
+        { parent: '生活开支', name: '日常用品', icon: 'bag', tone: 'indigo' },
+        { parent: '生活开支', name: '买菜', icon: 'basket', tone: 'mint' },
+        { parent: '行车交通', name: '打车', icon: 'car', tone: 'indigo' },
+        { parent: '生活开支', name: '零食', icon: 'cup', tone: 'warm' },
+        { parent: '小时', name: '医疗', icon: 'medical', tone: 'mint' },
+        { parent: '购物消费', name: '超市购物', icon: 'cart', tone: 'indigo' }
+      ]},
+      { id: '一日三餐', label: '一日三餐', icon: 'bowl', tone: 'warm', subs: ['早餐', '中餐', '晚餐', '宵夜'] },
+      { id: '生活开支', label: '生活开支', icon: 'bag', tone: 'indigo', subs: ['日常用品', '买菜', '柴米油盐', '零食', '饮料酒水', '水果', '牛奶', '厨房用品', '外出美食', '理发', '燃气费'] },
+      { id: '行车交通', label: '行车交通', icon: 'car', tone: 'indigo', subs: ['打车', '地铁', '高铁', '公交', '加油', '停车', '充电', '自行车', '驾照', '保险', '飞机', '火车', '维修', '保养', '租车', '违章罚款'] },
+      { id: '购物消费', label: '购物消费', icon: 'cart', tone: 'indigo', subs: ['超市购物', '衣裤鞋帽', '家具家电', '电子数码', '办公用品', '珠宝首饰', '宠物支出', '美妆护肤', '家居饰品', '洗护用品'] },
+      { id: '家庭支出', label: '家庭支出', icon: 'home', tone: 'indigo', subs: ['生活费', '房租', '物业费', '电费', '水费', '快递费', '维修费', '妈妈'] },
+      { id: '小时', label: '小时 & 医疗', icon: 'medical', tone: 'mint', subs: ['医疗', '消费', '转账'] }
+    ];
+    const INCOME_DATA = [
+      { id: '职业收入', label: '职业收入', icon: 'wallet', tone: 'mint', subs: ['工资收入', '奖金收入', '加班收入', '理财收入', '利息收入', '兼职收入'] },
+      { id: '人情收礼', label: '人情收礼', icon: 'gift', tone: 'warm', subs: ['所收红包', '婚嫁收礼', '满月收礼', '寿辰收礼', '乔迁收礼', '升学收礼', '白事收礼'] }
+    ];
+    const WARM_PROMPTS = { '早餐': '好好吃早饭，开启元气一天 ☀️', '买菜': '人间烟火气，最抚凡人心', '医疗': '照顾好身体，比什么都重要 🌿', '工资收入': '辛苦啦，这是认真生活的回馈 ✨' };
+
+    let mode = 'expense', activeTab = 'expense', activeParentId = '常用', selectedParent = '一日三餐', selectedSub = '早餐', activeIcon = 'cup', activeTone = 'warm', rawAmount = '12.00';
+    let selectedDate = '2026-10-11', selectedDateLabel = '今天 10/11', editingId = null, nextId = 3;
+    let entries = [
+      { id: 1, mode: 'expense', parent: '一日三餐', sub: '早餐', icon: 'cup', tone: 'warm', amount: '12.00', date: '2026-10-11', dateLabel: '今天 10/11', note: '豆浆油条' },
+      { id: 2, mode: 'expense', parent: '行车交通', sub: '打车', icon: 'car', tone: 'indigo', amount: '24.50', date: '2026-10-10', dateLabel: '昨天 10/10', note: '加班回家' }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('warmToast');
+      t.textContent = msg;
+      t.hidden = false;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+    }
+
+    function hasPendingOp(str) {
+      return /\d[+-]/.test(str);
+    }
+
+    function evalExpression(str) {
+      const tokens = str.match(/[+-]?\d*\.?\d+/g);
+      if (!tokens) return '0';
+      let sum = 0;
+      for (const t of tokens) {
+        const n = parseFloat(t);
+        if (!isNaN(n)) sum += n;
+      }
+      if (sum <= 0) return '0';
+      return Number(sum.toFixed(2)).toString();
+    }
+
+    function syncActionBtn() {
+      const pending = hasPendingOp(rawAmount);
+      const hasAmount = pending || parseFloat(rawAmount) > 0;
+      const isEditing = editingId !== null;
+      const saveEl = document.getElementById('saveBtn');
+      const backEl = document.getElementById('backActionBtn');
+      const cancelEl = document.getElementById('cancelEditBtn');
+      const clearEl = document.getElementById('clearBtn');
+
+      cancelEl.hidden = !isEditing;
+      clearEl.hidden = isEditing;
+      saveEl.hidden = !hasAmount;
+      backEl.hidden = hasAmount;
+
+      saveEl.textContent = pending ? '=' : '保存';
+      saveEl.className = pending
+        ? 'col-start-4 row-start-3 row-span-2 rounded-md bg-light-primary text-light-on-primary font-display text-[22px] font-bold flex items-center justify-center shadow-sm active:scale-[0.98]'
+        : 'col-start-4 row-start-3 row-span-2 rounded-md bg-light-secondary text-light-on-secondary font-body text-[15px] font-bold flex items-center justify-center shadow-sm active:scale-[0.98]';
+    }
+
+    function formatDateLabel(dateStr) {
+      if (dateStr === '2026-10-11') return '今天 10/11';
+      if (dateStr === '2026-10-10') return '昨天 10/10';
+      if (dateStr === '2026-10-09') return '前天 10/09';
+      const [, m, d] = dateStr.split('-');
+      return `${m}/${d}`;
+    }
+
+    function syncDateUI() {
+      const shortDate = selectedDateLabel.includes(' ') ? selectedDateLabel.split(' ')[1] : selectedDateLabel;
+      document.getElementById('dateLabel').textContent = shortDate;
+      const isQuick = ['2026-10-11', '2026-10-10', '2026-10-09'].includes(selectedDate);
+      document.getElementById('openCalendarBtn').className = isQuick
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-low border border-transparent text-light-on-surface font-mono-num text-[12px] font-medium active:scale-[0.98]'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-variant border border-light-primary text-light-primary font-mono-num text-[12px] font-semibold active:scale-[0.98]';
+      document.querySelectorAll('.quick-date').forEach(b => {
+        b.className = b.dataset.date === selectedDate
+          ? 'quick-date px-2.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold'
+          : 'quick-date px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium';
+      });
+    }
+
+    function setTabUI(nextTab) {
+      activeTab = nextTab;
+      mode = nextTab;
+
+      document.getElementById('tabExpense').className = mode === 'expense'
+        ? 'px-5 py-1.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-semibold'
+        : 'px-5 py-1.5 rounded-full text-light-on-surface-variant font-body text-[13px] font-medium';
+      document.getElementById('tabIncome').className = mode === 'income'
+        ? 'px-5 py-1.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-semibold'
+        : 'px-5 py-1.5 rounded-full text-light-on-surface-variant font-body text-[13px] font-medium';
+
+      if (mode === 'expense') {
+        document.getElementById('amountSign').textContent = '¥';
+        document.getElementById('amountSign').className = 'font-display text-[24px] font-bold text-expense shrink-0';
+      } else {
+        document.getElementById('amountSign').textContent = '+¥';
+        document.getElementById('amountSign').className = 'font-display text-[24px] font-bold text-income shrink-0';
+      }
+    }
+
+    function renderQueue() {
+      const queueEl = document.getElementById('entryQueue');
+      const chipsEl = document.getElementById('queueChips');
+      if (entries.length === 0) {
+        queueEl.hidden = true;
+        return;
+      }
+      queueEl.hidden = false;
+      document.getElementById('queueSummary').textContent = `已记 ${entries.length} 笔`;
+      chipsEl.innerHTML = entries.map(item => {
+        const isEditing = editingId === item.id;
+        const sign = item.mode === 'income' ? '+¥' : '¥';
+        const amtCls = item.mode === 'income' ? 'text-income' : 'text-expense';
+        const datePrefix = item.dateLabel.startsWith('今天') ? '' : `${item.dateLabel.split(' ')[0]}·`;
+        const wrapCls = isEditing
+          ? 'bg-light-surface-variant border-light-primary'
+          : 'bg-light-surface-container-lowest border-light-outline-variant';
+        return `<div class="shrink-0 inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full border ${wrapCls} shadow-sm">
+          <button type="button" data-edit="${item.id}" class="edit-chip inline-flex items-center gap-1 font-body text-[12px] text-light-on-surface">
+            <span class="font-medium">${datePrefix}${item.sub}</span>
+            <span class="font-mono-num font-semibold ${amtCls}">${sign}${item.amount}</span>
+          </button>
+          <button type="button" data-del="${item.id}" aria-label="删除${item.sub}" class="del-chip w-4 h-4 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center text-[12px] leading-none">×</button>
+        </div>`;
+      }).join('');
+
+      chipsEl.querySelectorAll('.edit-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.edit);
+          if (editingId === id) {
+            editingId = null;
+            rawAmount = '0';
+            amountInputEl.value = '';
+            document.getElementById('noteInput').value = '';
+            syncActionBtn();
+            renderQueue();
+            showToast('已取消修改，可继续记新账');
+            return;
+          }
+          const item = entries.find(e => e.id === id);
+          if (!item) return;
+          editingId = item.id;
+          activeParentId = item.parent;
+          selectedParent = item.parent;
+          selectedSub = item.sub;
+          activeIcon = item.icon;
+          activeTone = item.tone;
+          rawAmount = item.amount;
+          selectedDate = item.date;
+          selectedDateLabel = item.dateLabel;
+          amountInputEl.value = rawAmount;
+          document.getElementById('noteInput').value = item.note || '';
+          setTabUI(item.mode);
+          syncDateUI();
+          syncActionBtn();
+          render();
+        });
+      });
+
+      chipsEl.querySelectorAll('.del-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.del);
+          entries = entries.filter(e => e.id !== id);
+          if (editingId === id) {
+            editingId = null;
+            rawAmount = '0';
+            amountInputEl.value = '';
+            document.getElementById('noteInput').value = '';
+            syncActionBtn();
+          }
+          renderQueue();
+          showToast('已移出这一笔');
+        });
+      });
+    }
+
+    function render() {
+      const groups = mode === 'expense' ? EXPENSE_DATA : INCOME_DATA;
+      if (!groups.some(g => g.id === activeParentId)) activeParentId = groups[0].id;
+      document.getElementById('parentBar').innerHTML = groups.map(g => {
+        const active = g.id === activeParentId;
+        const count = g.items ? g.items.length : g.subs.length;
+        const cls = active ? 'bg-light-secondary text-light-on-secondary font-semibold border-light-secondary' : 'bg-light-surface-container-low text-light-on-surface-variant font-medium border-transparent';
+        return `<button type="button" data-p="${g.id}" class="p-chip shrink-0 px-3 py-1.5 rounded-full border font-body text-[12px] ${cls}">${g.label} · ${count}</button>`;
+      }).join('');
+      document.querySelectorAll('.p-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeParentId = btn.dataset.p;
+          const g = groups.find(x => x.id === activeParentId);
+          if (g.items) { selectedParent = g.items[0].parent; selectedSub = g.items[0].name; activeIcon = g.items[0].icon; activeTone = g.items[0].tone; }
+          else { selectedParent = g.label; selectedSub = g.subs[0]; activeIcon = g.icon; activeTone = g.tone; }
+          render();
+        });
+      });
+
+      const group = groups.find(g => g.id === activeParentId);
+      const items = group.items ? group.items : group.subs.map(name => ({ parent: group.label, name, icon: group.icon, tone: group.tone }));
+      document.getElementById('selectedParentBadge').textContent = selectedParent;
+      document.getElementById('selectedSubLabel').textContent = selectedSub;
+      document.getElementById('warmPromptLabel').textContent = WARM_PROMPTS[selectedSub] || '记下这一笔，把日子过得更清晰';
+      const heroWrap = document.getElementById('heroIconWrap');
+      heroWrap.className = `w-8 h-8 rounded-sm ${TONE[activeTone] || TONE.indigo} inline-flex items-center justify-center shrink-0`;
+      heroWrap.innerHTML = ICONS[activeIcon] || ICONS.tag;
+
+      document.getElementById('subChipGrid').innerHTML = items.map(item => {
+        const sel = item.parent === selectedParent && item.name === selectedSub;
+        const cls = sel ? 'bg-light-surface-variant border-light-primary text-light-primary font-semibold' : 'bg-light-surface-container-low border-transparent text-light-on-surface font-medium';
+        return `<button type="button" data-p="${item.parent}" data-s="${item.name}" data-icon="${item.icon}" data-tone="${item.tone}" class="s-chip flex items-center gap-1.5 px-2.5 py-2 rounded-md border ${cls}">
+          <span class="w-6 h-6 rounded-sm ${TONE[item.tone] || TONE.indigo} inline-flex items-center justify-center shrink-0">${ICONS[item.icon] || ICONS.tag}</span>
+          <span class="font-body text-[12px] truncate">${item.name}</span>
+        </button>`;
+      }).join('');
+      document.querySelectorAll('.s-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedParent = btn.dataset.p; selectedSub = btn.dataset.s; activeIcon = btn.dataset.icon; activeTone = btn.dataset.tone;
+          render();
+        });
+      });
+      renderQueue();
+    }
+
+    // Tappable Amount Input 2-way sync (supports + / - calculation)
+    const amountInputEl = document.getElementById('amountInput');
+    amountInputEl.addEventListener('focus', () => {
+      if (amountInputEl.value === '12.00') amountInputEl.select();
+    });
+    amountInputEl.addEventListener('input', () => {
+      let cleaned = amountInputEl.value.replace(/[^0-9.+-]/g, '').replace(/^[+-]+/, '');
+      cleaned = cleaned.replace(/([+-])[+-]+/g, '$1');
+      amountInputEl.value = cleaned;
+      rawAmount = cleaned || '0';
+      syncActionBtn();
+    });
+
+    // Thumb-Zone Date Picker & Custom Calendar Sheet Interactions
+    let calYear = 2026, calMonth = 9; // 0-indexed: 9 = October
+    const TODAY_STR = '2026-10-11';
+    const dateSheetBackdrop = document.getElementById('dateSheetBackdrop');
+
+    function renderCalendar() {
+      document.getElementById('calMonthTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) {
+        cells.push('<span class="h-9"></span>');
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mStr = String(calMonth + 1).padStart(2, '0');
+        const dStr = String(d).padStart(2, '0');
+        const full = `${calYear}-${mStr}-${dStr}`;
+        const isFuture = full > TODAY_STR;
+        const isSel = full === selectedDate;
+        const isToday = full === TODAY_STR;
+        let cls = 'h-9 w-9 mx-auto rounded-full font-mono-num text-[13px] inline-flex items-center justify-center ';
+        if (isFuture) {
+          cls += 'text-light-on-surface-variant/30 pointer-events-none';
+        } else if (isSel) {
+          cls += 'bg-light-secondary text-light-on-secondary font-bold shadow-sm';
+        } else if (isToday) {
+          cls += 'ring-1 ring-light-primary text-light-primary font-semibold bg-light-surface-variant/60';
+        } else {
+          cls += 'text-light-on-surface hover:bg-light-surface-container-low font-medium';
+        }
+        cells.push(`<button type="button" ${isFuture ? 'disabled' : ''} data-cal-day="${full}" class="${cls}">${d}</button>`);
+      }
+      const gridEl = document.getElementById('calGrid');
+      gridEl.innerHTML = cells.join('');
+      gridEl.querySelectorAll('[data-cal-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDate = btn.dataset.calDay;
+          selectedDateLabel = formatDateLabel(selectedDate);
+          syncDateUI();
+          dateSheetBackdrop.hidden = true;
+        });
+      });
+      document.querySelectorAll('.cal-quick').forEach(btn => {
+        const active = btn.dataset.calQuick === selectedDate;
+        btn.className = active
+          ? 'cal-quick shrink-0 px-2.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold'
+          : 'cal-quick shrink-0 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium';
+      });
+    }
+
+    document.querySelectorAll('.quick-date').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedDate = btn.dataset.date;
+        selectedDateLabel = btn.dataset.label;
+        syncDateUI();
+      });
+    });
+    document.getElementById('openCalendarBtn').addEventListener('click', () => {
+      const [y, m] = selectedDate.split('-').map(Number);
+      calYear = y;
+      calMonth = m - 1;
+      renderCalendar();
+      dateSheetBackdrop.hidden = false;
+    });
+    document.getElementById('closeDateSheetBtn').addEventListener('click', () => {
+      dateSheetBackdrop.hidden = true;
+    });
+    dateSheetBackdrop.addEventListener('click', (e) => {
+      if (e.target === dateSheetBackdrop) dateSheetBackdrop.hidden = true;
+    });
+    document.getElementById('calPrevBtn').addEventListener('click', () => {
+      calMonth -= 1;
+      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+      renderCalendar();
+    });
+    document.getElementById('calNextBtn').addEventListener('click', () => {
+      if (calYear > 2026 || (calYear === 2026 && calMonth >= 9)) return;
+      calMonth += 1;
+      if (calMonth > 11) { calMonth = 0; calYear += 1; }
+      renderCalendar();
+    });
+    document.getElementById('calTodayBtn').addEventListener('click', () => {
+      selectedDate = TODAY_STR;
+      selectedDateLabel = formatDateLabel(TODAY_STR);
+      calYear = 2026;
+      calMonth = 9;
+      syncDateUI();
+      dateSheetBackdrop.hidden = true;
+    });
+    document.querySelectorAll('.cal-quick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedDate = btn.dataset.calQuick;
+        selectedDateLabel = formatDateLabel(selectedDate);
+        syncDateUI();
+        dateSheetBackdrop.hidden = true;
+      });
+    });
+
+    document.getElementById('tabExpense').addEventListener('click', () => {
+      activeParentId = '常用'; selectedParent = '一日三餐'; selectedSub = '早餐'; activeIcon = 'cup'; activeTone = 'warm';
+      setTabUI('expense');
+      render();
+    });
+    document.getElementById('tabIncome').addEventListener('click', () => {
+      activeParentId = '职业收入'; selectedParent = '职业收入'; selectedSub = '工资收入'; activeIcon = 'wallet'; activeTone = 'mint';
+      setTabUI('income');
+      render();
+    });
+    document.querySelectorAll('.kp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.key;
+        const lastPart = rawAmount.split(/[+-]/).pop() || '';
+        if (k === 'clear') {
+          rawAmount = '0';
+        } else if (k === 'back') {
+          rawAmount = rawAmount.length > 1 ? rawAmount.slice(0, -1) : '0';
+        } else if (k === '+' || k === '-') {
+          if (rawAmount === '0' || rawAmount === '') return;
+          if (/[+-]$/.test(rawAmount)) {
+            rawAmount = rawAmount.slice(0, -1) + k;
+          } else if (hasPendingOp(rawAmount)) {
+            rawAmount = evalExpression(rawAmount) + k;
+          } else {
+            rawAmount += k;
+          }
+        } else if (k === '.') {
+          if (rawAmount === '12.00') rawAmount = '0.';
+          else if (/[+-]$/.test(rawAmount)) rawAmount += '0.';
+          else if (!lastPart.includes('.')) rawAmount += '.';
+        } else if (k === '0' || k === '00') {
+          if (rawAmount === '0' || rawAmount === '12.00') {
+            rawAmount = '0';
+          } else if (/[+-]$/.test(rawAmount)) {
+            rawAmount += '0';
+          } else if (lastPart !== '0') {
+            const nextPart = lastPart + k;
+            const dec = nextPart.split('.')[1];
+            if (!dec || dec.length <= 2) rawAmount += k;
+          }
+        } else {
+          if (rawAmount === '0' || rawAmount === '12.00') {
+            rawAmount = k;
+          } else if (lastPart === '0') {
+            rawAmount = rawAmount.slice(0, -1) + k;
+          } else {
+            const nextPart = lastPart + k;
+            const dec = nextPart.split('.')[1];
+            if (!dec || dec.length <= 2) rawAmount += k;
+          }
+        }
+        amountInputEl.value = rawAmount === '0' ? '' : rawAmount;
+        syncActionBtn();
+      });
+    });
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      if (hasPendingOp(rawAmount)) {
+        rawAmount = evalExpression(rawAmount);
+        amountInputEl.value = rawAmount === '0' ? '' : rawAmount;
+        syncActionBtn();
+        return;
+      }
+      const note = document.getElementById('noteInput').value.trim();
+      const val = parseFloat(rawAmount) > 0 ? parseFloat(rawAmount).toFixed(2) : '0.00';
+      const sign = mode === 'income' ? '+¥' : '¥';
+      if (editingId !== null) {
+        entries = entries.filter(e => e.id !== editingId);
+        entries.unshift({ id: editingId, mode, parent: selectedParent, sub: selectedSub, icon: activeIcon, tone: activeTone, amount: val, date: selectedDate, dateLabel: selectedDateLabel, note });
+        editingId = null;
+        showToast(`已保存「${selectedSub} ${sign}${val}」✨`);
+      } else {
+        entries.unshift({ id: nextId++, mode, parent: selectedParent, sub: selectedSub, icon: activeIcon, tone: activeTone, amount: val, date: selectedDate, dateLabel: selectedDateLabel, note });
+        showToast(`已记下「${selectedSub} ${sign}${val}」✨`);
+      }
+      rawAmount = '0';
+      amountInputEl.value = '';
+      document.getElementById('noteInput').value = '';
+      document.getElementById('entryQueue').scrollLeft = 0;
+      syncActionBtn();
+      render();
+    });
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+      editingId = null;
+      rawAmount = '0';
+      amountInputEl.value = '';
+      document.getElementById('noteInput').value = '';
+      syncActionBtn();
+      renderQueue();
+      showToast('已取消修改');
+    });
+    syncDateUI();
+    syncActionBtn();
+    render();
+  </script>
+
+
+</body></html>

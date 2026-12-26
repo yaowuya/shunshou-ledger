@@ -1,0 +1,83 @@
+00:00 +0: loading <PROJECT>/test/analytics_test.dart
+00:00 +0: <PROJECT>/test/analytics_test.dart: (setUpAll)
+00:00 +0: <PROJECT>/test/analytics_test.dart: 多笔大额收入的储蓄提示不溢出
+00:01 +1: <PROJECT>/test/analytics_test.dart: 本年只统计选中账本年初至今天的支出，按性质进入相符的明细
+00:01 +2: <PROJECT>/test/analytics_test.dart: 按总额排序，展开前三子类和一键收起，二级按父类筛选并跳转
+00:02 +3: <PROJECT>/test/analytics_test.dart: 320 宽空账本可直接切换四个视角和五个时段，取消自定义保留季度
+00:02 +4: <PROJECT>/test/analytics_test.dart: 按月选择收支柱，比较区间金额和储蓄率，明细只含选中月份
+00:03 +5: <PROJECT>/test/analytics_test.dart: 收入按来源和年份汇总，明细限制到选中日期，跨年不串账
+00:04 +6: <PROJECT>/test/analytics_test.dart: 消费次数、峰值和大额支出来自实际账单，依次下钻子类、月份和当天
+00:04 +7: <PROJECT>/test/analytics_test.dart: 320 像素下极小支出、超大金额和长分类名均不溢出，柱图可切换到表格
+00:05 +8: <PROJECT>/test/analytics_test.dart: 账本更新不保留旧金额，切换账本清除子类筛选，没有收入时不推算储蓄率
+00:05 +9: <PROJECT>/test/analytics_test.dart: (tearDownAll)
+00:05 +9: loading <PROJECT>/test/app_test.dart
+00:06 +9: <PROJECT>/test/app_test.dart: (setUpAll)
+00:06 +9: <PROJECT>/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:10 +10: <PROJECT>/test/app_test.dart: 明细搜索与切换筛选，左滑编辑、日期范围
+00:11 +11: <PROJECT>/test/app_test.dart: 小屏切换导航、统计、预算、分类与空账本
+00:13 +12: <PROJECT>/test/app_test.dart: (tearDownAll)
+00:13 +12: loading <PROJECT>/test/backup_test.dart
+00:13 +12: <PROJECT>/test/backup_test.dart: (setUpAll)
+00:13 +12: <PROJECT>/test/backup_test.dart: 空文件、未知版本与损坏的 JSON 会给出中文提示，没有部分导入
+00:13 +13: <PROJECT>/test/backup_test.dart: 跨账本恢复、改分类名后再次合并同一文件不能重复入账
+00:13 +14: <PROJECT>/test/backup_test.dart: 外部 CSV 带波浪号的流水号不视作内部冲突副本
+00:13 +15: <PROJECT>/test/backup_test.dart: 空账本的合法 JSON 可恢复预算和分类
+00:13 +16: <PROJECT>/test/backup_test.dart: 拒绝 JSON 重复字段与空字符，避免改写原金额或生成无效 CSV
+00:13 +17: <PROJECT>/test/backup_test.dart: 分类改名后合并旧备份不重复计入或增加旧分类 csv=false
+00:13 +18: <PROJECT>/test/backup_test.dart: 冲突版本删除中间编号仍能正确去重 csv=false
+00:13 +19: <PROJECT>/test/backup_test.dart: 分类改名后合并旧备份不重复计入或增加旧分类 csv=true
+00:13 +20: <PROJECT>/test/backup_test.dart: 冲突版本删除中间编号仍能正确去重 csv=true
+00:14 +21: <PROJECT>/test/backup_test.dart: JSON 覆盖保留当前账本身份，恢复全部自定义分类、图标、顺序、预算和流水
+00:14 +22: <PROJECT>/test/backup_test.dart: 合并按收支和两级名称归类，分类编号冲突或子类移组时不改变原账本
+00:14 +23: <PROJECT>/test/backup_test.dart: 合并中同编号内容有变则保留两笔，内容相同但编号不同也保留，反复导入幂等
+00:14 +24: <PROJECT>/test/backup_test.dart: CSV 用 UTF-8、CRLF 和中文表头，按年导出，保留备注、流水编号和精确时间
+00:14 +25: <PROJECT>/test/backup_test.dart: 兼容随手记中文表头、LF、BOM、金额千分位、斜杠时间、单层分类和可选备注
+00:14 +26: <PROJECT>/test/backup_test.dart: 单层分类能匹配当前同方向的唯一子类，与本地记录去重
+00:14 +27: <PROJECT>/test/backup_test.dart: 同一表格混合空子类和跨大类同名子类时，重复导入不再新增分类或流水
+00:14 +28: <PROJECT>/test/backup_test.dart: 无流水编号时按收支、所属分类、时间、金额和备注合并去重
+00:14 +29: <PROJECT>/test/backup_test.dart: CSV 保护分类、备注及编号中的公式前缀，并能还原前置单引号与空白
+00:14 +30: <PROJECT>/test/backup_test.dart: CSV 不把转账当收支，不猜测缺失字段，错误行和破损引号使整次导入失败
+00:14 +31: <PROJECT>/test/backup_test.dart: 导出文件名保留可读账本名和范围，过滤路径、控制字符和伪装扩展名
+00:14 +32: <PROJECT>/test/backup_test.dart: 私有快照同名不覆盖，按生成时间倒序，隔离同名账本并忽略临时文件
+00:14 +33: <PROJECT>/test/backup_test.dart: 快照接口拒绝异常文件名与空数据，不写出可见历史
+00:14 +34: <PROJECT>/test/backup_test.dart: JSON 按本地自然年导出，保留未使用分类
+00:14 +35: <PROJECT>/test/backup_test.dart: (tearDownAll)
+00:14 +35: loading <PROJECT>/test/categories_test.dart
+00:14 +35: <PROJECT>/test/categories_test.dart: (setUpAll)
+00:14 +35: <PROJECT>/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:17 +36: <PROJECT>/test/categories_test.dart: (tearDownAll)
+00:17 +36: loading <PROJECT>/test/dates_test.dart
+00:18 +36: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:19 +37: loading <PROJECT>/test/entry_test.dart
+00:20 +37: <PROJECT>/test/entry_test.dart: (setUpAll)
+00:20 +37: <PROJECT>/test/entry_test.dart: 点金额直接输入、写备注、补记昨天、队列回填及确认删除
+00:22 +38: <PROJECT>/test/entry_test.dart: (tearDownAll)
+00:22 +38: loading <PROJECT>/test/filter_test.dart
+00:23 +38: <PROJECT>/test/filter_test.dart: (setUpAll)
+00:23 +38: <PROJECT>/test/filter_test.dart: 跨年近七天包含首尾两天，精确忽略下一天零点
+00:23 +39: <PROJECT>/test/filter_test.dart: 大类、子类、范围、收支类型和搜索条件取交集，金额全局降序
+00:23 +40: <PROJECT>/test/filter_test.dart: (tearDownAll)
+00:23 +40: loading <PROJECT>/test/keypad_test.dart
+00:23 +40: <PROJECT>/test/keypad_test.dart: 保留零作为算式首项，不把负结果翻为正金额
+00:23 +41: <PROJECT>/test/keypad_test.dart: 逐分加减和连续求值没有浮点舍入
+00:23 +42: <PROJECT>/test/keypad_test.dart: 编辑自动替换初始金额，变更运算符，无法保存负数或超限金额
+00:24 +43: loading <PROJECT>/test/ledger_test.dart
+00:24 +43: <PROJECT>/test/ledger_test.dart: (setUpAll)
+00:24 +43: <PROJECT>/test/ledger_test.dart: 完整图标库及六笔可追溯示例
+00:24 +44: <PROJECT>/test/ledger_test.dart: 日历时间按原始年月日保存，拒绝无效日，不受时区偏移影响
+00:24 +45: <PROJECT>/test/ledger_test.dart: 精确分、格式和非法输入
+00:24 +46: <PROJECT>/test/ledger_test.dart: 新增编辑删除、分类引用、重启与账本隔离
+00:24 +47: <PROJECT>/test/ledger_test.dart: 拒绝零金额、分类不匹配和同一层重名
+00:24 +48: <PROJECT>/test/ledger_test.dart: 并发写入按顺序处理，失败的保存不改变当前数据
+00:24 +49: <PROJECT>/test/ledger_test.dart: 拒绝覆盖旧预览和切换前发起的跨账本编辑
+00:24 +50: <PROJECT>/test/ledger_test.dart: 主文件不可读时不会静默覆盖
+00:24 +51: <PROJECT>/test/ledger_test.dart: (tearDownAll)
+00:24 +51: loading <PROJECT>/test/overview_test.dart
+00:25 +51: <PROJECT>/test/overview_test.dart: (setUpAll)
+00:25 +51: <PROJECT>/test/overview_test.dart: 超过 12 条时仍然显示完整日合计，图例与支出明细一致
+00:26 +52: <PROJECT>/test/overview_test.dart: (tearDownAll)
+00:26 +52: loading <PROJECT>/test/settings_test.dart
+00:27 +52: <PROJECT>/test/settings_test.dart: (setUpAll)
+00:27 +52: <PROJECT>/test/settings_test.dart: 新建账本和预算输入校验，备份格式与范围切换
+00:29 +53: <PROJECT>/test/settings_test.dart: (tearDownAll)
+00:29 +53: All tests passed!

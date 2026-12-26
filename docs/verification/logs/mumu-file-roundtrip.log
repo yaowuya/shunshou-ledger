@@ -1,0 +1,20 @@
+2026-12-26T18:45:41.874153 DocumentsUI -> Downloads
+directory [('下载', '')]
+PASS CSV exported 顺手记_MuMuQA_全部_2026-12-26_184421.csv
+FAIL CSV content, rows -1
+2026-12-26T18:46:02.203712
+ls -l /sdcard/Download/*MuMuQA*184421.csv 0 -rwxrwxrwx 1 root root 0 2026-12-26 18:45 /sdcard/Download/顺手记_MuMuQA_全部_2026-12-26_184421.csv
+wc -c /sdcard/Download/*MuMuQA*184421.csv 0 0 /sdcard/Download/顺手记_MuMuQA_全部_2026-12-26_184421.csv
+wc -l /sdcard/Download/*MuMuQA*184421.csv 0 0 /sdcard/Download/顺手记_MuMuQA_全部_2026-12-26_184421.csv
+device file bytes 0
+header not decoded
+row count -1
+2026-12-26T18:48:01.092463 Removed only the empty MuMuQA CSV created during prior failed export.
+2026-12-26T18:50:39.064852+08:00 CHECK Downloads/Shunshou/
+FILE 顺手记_MuMuQA_全部_2026-12-26_184421.csv 253 bytes SHA-256 4b67b38b0cb42055caeccd3bd25fe5d7ed9ca398edb085b705d1a9163de91704
+PASS CSV: 2 rows, expense 20.00, income 200.00
+FILE 顺手记_MuMuQA_全部_2026-12-26_183729.json 15234 bytes SHA-256 8ca36477ead9344efd1d5eeb313e1a4437cdd3feca19432e6098d0f8f279acbb
+PASS JSON: 2 rows, expense 2000 cents, income 20000 cents, budget 600000 cents and 144 categories
+2026-12-26T18:51:22.318427 DocumentsUI select Shunshou
+2026-12-26T18:51:25.436379 DocumentsUI select 顺手记_MuMuQA_全部_2026-12-26_184421.csv
+2026-12-26T18:52:17.690765 DocumentsUI select 顺手记_MuMuQA_全部_2026-12-26_183729.json

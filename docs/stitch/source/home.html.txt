@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页概览 — 顺手记 · 家庭账本</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c5bb04dedaad84ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#047857',
+        'on-income': '#FFFFFF',
+        'income-container': '#E6F7F0',
+        'on-income-container': '#065F46',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFF0E6',
+        'on-expense-container': '#9A3412',
+        'light-primary': '#3B5BDB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#2B44B8',
+        'light-secondary': '#111315',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F3F6',
+        'light-on-secondary-container': '#111315',
+        'light-tertiary': '#C2410C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F7FA',
+        'light-on-background': '#111315',
+        'light-surface': '#F6F7FA',
+        'light-surface-dim': '#E4E7ED',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3F6',
+        'light-surface-container': '#ECEEF2',
+        'light-surface-container-high': '#E4E7ED',
+        'light-surface-container-highest': '#D8DCE3',
+        'light-on-surface': '#111315',
+        'light-surface-variant': '#EEF2FF',
+        'light-on-surface-variant': '#5F6672',
+        'light-outline': '#747B87',
+        'light-outline-variant': '#E4E7ED',
+        'light-inverse-surface': '#111315',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#BAC8FF',
+        'dark-primary': '#BAC8FF',
+        'dark-on-primary': '#192B7A',
+        'dark-primary-container': '#3B5BDB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#E4E7ED',
+        'dark-on-secondary': '#111315',
+        'dark-secondary-container': '#272A2D',
+        'dark-on-secondary-container': '#E4E7ED',
+        'dark-tertiary': '#FDBA74',
+        'dark-on-tertiary': '#5C1900',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101417',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101417',
+        'dark-surface-dim': '#101417',
+        'dark-surface-bright': '#363A3D',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#181C1F',
+        'dark-surface-container': '#1D2023',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#272A2D',
+        'dark-on-surface-variant': '#9CA3AF',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#2E3238',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#111315',
+        'dark-inverse-primary': '#3B5BDB',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Noto Sans SC"', 'sans-serif'],
+        'body': ['"Noto Sans SC"', 'sans-serif'],
+        'label': ['"Noto Sans SC"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .font-mono-num { font-family: "DM Mono", monospace; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full flex flex-col items-center bg-light-surface">
+    <div class="w-full max-w-[390px] min-h-screen flex flex-col px-4 pt-5 pb-28 gap-5 relative">
+
+      <!-- Top Header -->
+      <header class="flex items-center justify-between">
+        <a href="../ledger-settings/LedgerSettings.html" class="flex items-center gap-2.5 group">
+          <span class="w-8 h-8 rounded-sm bg-light-secondary text-light-on-secondary inline-flex items-center justify-center shrink-0 group-active:scale-95 transition-transform">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M15 12h6" stroke="#BAC8FF" stroke-width="2.2" stroke-linecap="round"></path>
+              <circle cx="15" cy="12" r="1.5" fill="#BAC8FF"></circle>
+            </svg>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-body text-[17px] font-bold tracking-tight text-light-on-surface leading-tight">家庭账本</span>
+            <span class="font-body text-[12px] text-light-on-surface-variant">今天也要好好生活呀 ✨</span>
+          </div>
+        </a>
+
+      </header>
+
+      <!-- Warm Toast -->
+      <div id="homeToast" hidden role="status" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-medium shadow-lg whitespace-nowrap">
+        账本已同步好啦，放心记每一笔 ✨
+      </div>
+
+      <!-- Main -->
+      <main class="flex flex-col gap-5">
+
+        <!-- Gradient Mist Porcelain Hero Card + 7-Day Sparkline -->
+        <section aria-label="本月收支与趋势" class="rounded-xl bg-gradient-to-br from-light-surface-container-lowest via-light-surface-container-lowest to-light-surface-variant border border-light-outline-variant p-5 flex flex-col gap-4 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1">
+              <span class="font-body text-[12px] font-medium text-light-on-surface-variant">10月累计支出 · 已认真记录 11 天</span>
+              <span id="heroMonthExp" class="font-display text-[32px] leading-tight font-extrabold tracking-tight text-light-on-surface tabular-nums">¥8,243.61</span>
+            </div>
+            <span id="heroTxCount" class="px-2.5 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono-num text-[12px] text-light-primary shrink-0">84 笔</span>
+          </div>
+
+          <!-- Embedded October Category Pie / Donut Chart -->
+          <div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant px-3.5 py-3 flex items-center justify-between gap-3.5">
+            <div class="relative w-[68px] h-[68px] shrink-0 flex items-center justify-center">
+              <svg width="68" height="68" viewBox="0 0 68 68" class="-rotate-90" aria-label="10月支出构成饼图">
+                <circle cx="34" cy="34" r="24" fill="none" stroke="#EEF2FF" stroke-width="11"></circle>
+                <!-- 生活开支 38% (150.8 * 0.38 = 57.3) -->
+                <circle cx="34" cy="34" r="24" fill="none" stroke="#3B5BDB" stroke-width="11" stroke-dasharray="57.3 150.8" stroke-dashoffset="0"></circle>
+                <!-- 一日三餐 26% (150.8 * 0.26 = 39.2) -->
+                <circle cx="34" cy="34" r="24" fill="none" stroke="#C2410C" stroke-width="11" stroke-dasharray="39.2 150.8" stroke-dashoffset="-57.3"></circle>
+                <!-- 金融家庭 22% (150.8 * 0.22 = 33.2) -->
+                <circle cx="34" cy="34" r="24" fill="none" stroke="#111315" stroke-width="11" stroke-dasharray="33.2 150.8" stroke-dashoffset="-96.5"></circle>
+                <!-- 医疗其他 14% (150.8 * 0.14 = 21.1) -->
+                <circle cx="34" cy="34" r="24" fill="none" stroke="#047857" stroke-width="11" stroke-dasharray="21.1 150.8" stroke-dashoffset="-129.7"></circle>
+              </svg>
+              <span class="absolute font-mono-num text-[12px] font-bold text-light-on-surface">10月</span>
+            </div>
+
+            <div class="flex-1 min-w-0 grid grid-cols-2 gap-x-3 gap-y-1.5">
+              <div class="flex items-center justify-between gap-1 min-w-0">
+                <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-light-on-surface truncate"><span class="w-2 h-2 rounded-full bg-light-primary shrink-0"></span>生活开支</span>
+                <span class="font-mono-num text-[12px] font-semibold text-light-on-surface-variant shrink-0">38%</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 min-w-0">
+                <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-light-on-surface truncate"><span class="w-2 h-2 rounded-full bg-expense shrink-0"></span>一日三餐</span>
+                <span class="font-mono-num text-[12px] font-semibold text-light-on-surface-variant shrink-0">26%</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 min-w-0">
+                <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-light-on-surface truncate"><span class="w-2 h-2 rounded-full bg-light-secondary shrink-0"></span>金融家庭</span>
+                <span class="font-mono-num text-[12px] font-semibold text-light-on-surface-variant shrink-0">22%</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 min-w-0">
+                <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-light-on-surface truncate"><span class="w-2 h-2 rounded-full bg-income shrink-0"></span>医疗其他</span>
+                <span class="font-mono-num text-[12px] font-semibold text-light-on-surface-variant shrink-0">14%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Income & Year Expense Capsules -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-3.5 flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-sm bg-income-container text-income inline-flex items-center justify-center shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 4v16m0 0l-5-5m5 5l5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-[12px] text-light-on-surface-variant">本月收入</span>
+                <span class="font-display text-[15px] font-bold text-income tabular-nums">¥0.00</span>
+              </div>
+            </div>
+
+            <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-3.5 flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-sm bg-expense-container text-expense inline-flex items-center justify-center shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 20V4m0 0l-5 5m5-5l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-[12px] text-light-on-surface-variant">2026年支出</span>
+                <span class="font-display text-[15px] font-bold text-expense tabular-nums">¥250,672</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Oct 11 Ledger (Real Data) -->
+        <section aria-label="10月11日账单" class="ledger-day-section flex flex-col gap-3" data-date="2026-10-11">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-body text-[14px] font-bold text-light-on-surface">10月11日 · 周日</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-expense-container text-on-expense-container font-mono-num text-[12px] font-medium">¥65.90</span>
+          </div>
+
+          <ul class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant shadow-sm overflow-hidden">
+            <li class="swipe-row relative overflow-hidden" data-date="2026-10-11" data-title="日常用品" data-meta="家庭消费记录" data-amount="29.40">
+              <div class="absolute inset-y-0 right-0 flex items-stretch">
+                <a href="../quick-entry/QuickEntry.html" class="w-16 bg-light-primary text-light-on-primary font-body text-[13px] font-semibold flex items-center justify-center">编辑</a>
+                <button type="button" class="swipe-del-btn w-16 bg-expense text-white font-body text-[13px] font-semibold flex items-center justify-center">删除</button>
+              </div>
+              <a href="../quick-entry/QuickEntry.html" class="swipe-content relative z-10 bg-light-surface-container-lowest px-4 py-3.5 flex items-center justify-between gap-3 transition-transform duration-200 touch-pan-y">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-sm bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M6 8h12l-1 12H7L6 8z" fill="#BAC8FF" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                      <path d="M9 8V6a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="font-body text-[14px] font-semibold text-light-on-surface">日常用品</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono-num text-[12px] text-light-on-surface-variant">20:57</span>
+                      <span class="px-1.5 py-0.5 rounded bg-light-surface-container-low font-body text-[12px] text-light-on-surface-variant">家庭消费记录</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="font-display text-[15px] font-bold text-light-on-surface tabular-nums shrink-0">¥29.40</span>
+              </a>
+            </li>
+
+            <li class="swipe-row relative overflow-hidden" data-date="2026-10-11" data-title="早餐" data-meta="一日三餐" data-amount="7.00">
+              <div class="absolute inset-y-0 right-0 flex items-stretch">
+                <a href="../quick-entry/QuickEntry.html" class="w-16 bg-light-primary text-light-on-primary font-body text-[13px] font-semibold flex items-center justify-center">编辑</a>
+                <button type="button" class="swipe-del-btn w-16 bg-expense text-white font-body text-[13px] font-semibold flex items-center justify-center">删除</button>
+              </div>
+              <a href="../quick-entry/QuickEntry.html" class="swipe-content relative z-10 bg-light-surface-container-lowest px-4 py-3.5 flex items-center justify-between gap-3 transition-transform duration-200 touch-pan-y">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-sm bg-expense-container text-expense inline-flex items-center justify-center shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M5 9h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5V9z" fill="#FDBA74" stroke="currentColor" stroke-width="1.8"></path>
+                      <path d="M16 10h2a2.5 2.5 0 010 5h-2" stroke="currentColor" stroke-width="1.8"></path>
+                      <path d="M8 4v2m4-2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="font-body text-[14px] font-semibold text-light-on-surface">早餐</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono-num text-[12px] text-light-on-surface-variant">18:52</span>
+                      <span class="px-1.5 py-0.5 rounded bg-light-surface-container-low font-body text-[12px] text-light-on-surface-variant">一日三餐</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="font-display text-[15px] font-bold text-light-on-surface tabular-nums shrink-0">¥7.00</span>
+              </a>
+            </li>
+
+            <li class="swipe-row relative overflow-hidden" data-date="2026-10-11" data-title="零食" data-meta="生活开支" data-amount="16.50">
+              <div class="absolute inset-y-0 right-0 flex items-stretch">
+                <a href="../quick-entry/QuickEntry.html" class="w-16 bg-light-primary text-light-on-primary font-body text-[13px] font-semibold flex items-center justify-center">编辑</a>
+                <button type="button" class="swipe-del-btn w-16 bg-expense text-white font-body text-[13px] font-semibold flex items-center justify-center">删除</button>
+              </div>
+              <a href="../quick-entry/QuickEntry.html" class="swipe-content relative z-10 bg-light-surface-container-lowest px-4 py-3.5 flex items-center justify-between gap-3 transition-transform duration-200 touch-pan-y">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-sm bg-expense-container text-expense inline-flex items-center justify-center shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M7 10h10l-1.5 10h-7L7 10z" fill="#FDBA74" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                      <path d="M9 10V7a3 3 0 016 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="font-body text-[14px] font-semibold text-light-on-surface">零食</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono-num text-[12px] text-light-on-surface-variant">18:51</span>
+                      <span class="px-1.5 py-0.5 rounded bg-light-surface-container-low font-body text-[12px] text-light-on-surface-variant">生活开支</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="font-display text-[15px] font-bold text-light-on-surface tabular-nums shrink-0">¥16.50</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Oct 10 Highlight -->
+        <section aria-label="10月10日账单" class="ledger-day-section flex flex-col gap-3" data-date="2026-10-10">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-body text-[14px] font-bold text-light-on-surface">10月10日 · 周六</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-expense-container text-on-expense-container font-mono-num text-[12px] font-medium">¥520.10</span>
+          </div>
+
+          <ul class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant shadow-sm overflow-hidden">
+            <li class="swipe-row relative overflow-hidden" data-date="2026-10-10" data-title="医疗" data-meta="生活开支" data-amount="185.00">
+              <div class="absolute inset-y-0 right-0 flex items-stretch">
+                <a href="../quick-entry/QuickEntry.html" class="w-16 bg-light-primary text-light-on-primary font-body text-[13px] font-semibold flex items-center justify-center">编辑</a>
+                <button type="button" class="swipe-del-btn w-16 bg-expense text-white font-body text-[13px] font-semibold flex items-center justify-center">删除</button>
+              </div>
+              <a href="../quick-entry/QuickEntry.html" class="swipe-content relative z-10 bg-light-surface-container-lowest px-4 py-3.5 flex items-center justify-between gap-3 transition-transform duration-200 touch-pan-y">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-sm bg-income-container text-income inline-flex items-center justify-center shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="4" y="4" width="16" height="16" rx="4" fill="#A7F3D0" stroke="currentColor" stroke-width="1.8"></rect>
+                      <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="font-body text-[14px] font-semibold text-light-on-surface">医疗</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono-num text-[12px] text-light-on-surface-variant">22:31</span>
+                      <span class="px-1.5 py-0.5 rounded bg-light-surface-container-low font-body text-[12px] text-light-on-surface-variant">生活开支</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="font-display text-[15px] font-bold text-light-on-surface tabular-nums shrink-0">¥185.00</span>
+              </a>
+            </li>
+
+            <li class="swipe-row relative overflow-hidden" data-date="2026-10-10" data-title="柴米油盐" data-meta="生活开支" data-amount="187.00">
+              <div class="absolute inset-y-0 right-0 flex items-stretch">
+                <a href="../quick-entry/QuickEntry.html" class="w-16 bg-light-primary text-light-on-primary font-body text-[13px] font-semibold flex items-center justify-center">编辑</a>
+                <button type="button" class="swipe-del-btn w-16 bg-expense text-white font-body text-[13px] font-semibold flex items-center justify-center">删除</button>
+              </div>
+              <a href="../quick-entry/QuickEntry.html" class="swipe-content relative z-10 bg-light-surface-container-lowest px-4 py-3.5 flex items-center justify-between gap-3 transition-transform duration-200 touch-pan-y">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-sm bg-expense-container text-expense inline-flex items-center justify-center shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 12h16a8 8 0 01-16 0z" fill="#FDBA74" stroke="currentColor" stroke-width="1.8"></path>
+                      <path d="M8 12c0-2.5 1.8-4 4-4s4 1.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="font-body text-[14px] font-semibold text-light-on-surface">柴米油盐</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono-num text-[12px] text-light-on-surface-variant">11:07</span>
+                      <span class="px-1.5 py-0.5 rounded bg-light-surface-container-low font-body text-[12px] text-light-on-surface-variant">生活开支</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="font-display text-[15px] font-bold text-light-on-surface tabular-nums shrink-0">¥187.00</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+      </main>
+
+      <!-- Delete Confirmation Modal -->
+      <div id="delModalBackdrop" hidden role="dialog" aria-modal="true" aria-label="确认删除支出" class="fixed inset-0 z-50 bg-black/25 flex items-center justify-center px-6">
+        <div class="w-full max-w-[320px] rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-4 shadow-xl">
+          <div class="flex flex-col gap-1.5 text-center">
+            <h3 class="font-body text-[16px] font-bold text-light-on-surface">确认删除这笔支出？</h3>
+            <p id="delModalDesc" class="font-body text-[13px] text-light-on-surface-variant">删除后将无法恢复</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="delCancelBtn" class="h-10 rounded-full bg-light-surface-container-low text-light-on-surface font-body text-[13px] font-semibold">取消</button>
+            <button type="button" id="delConfirmBtn" class="h-10 rounded-full bg-expense text-white font-body text-[13px] font-semibold">确认删除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Capsule Dock (记一笔 Centered) -->
+      <nav aria-label="底部导航" class="fixed bottom-5 inset-x-0 flex justify-center pointer-events-none z-30">
+        <div class="w-full max-w-[366px] pointer-events-auto rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1.5 flex items-center justify-between shadow-lg">
+          <a href="../home-overview/HomeOverview.html" aria-current="page" class="px-3 py-2 rounded-full bg-light-surface-container-low text-light-on-surface font-body text-[13px] font-semibold whitespace-nowrap">概览</a>
+          <a href="../transaction-ledger/TransactionLedger.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">明细</a>
+          <a href="../quick-entry/QuickEntry.html" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-semibold active:scale-[0.97] whitespace-nowrap shadow-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+            </svg>
+            <span>记一笔</span>
+          </a>
+          <a href="../income-expense-analytics/IncomeExpenseAnalytics.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">统计</a>
+          <a href="../ledger-settings/LedgerSettings.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">设置</a>
+        </div>
+      </nav>
+
+    </div>
+  </div>
+  <script>
+    const homeToast = document.getElementById('homeToast');
+    let toastTimer = null;
+    function showToast(msg) {
+      homeToast.textContent = msg;
+      homeToast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { homeToast.hidden = true; }, 1800);
+    }
+
+    // Swipe-left to reveal Edit / Delete + Delete confirmation modal
+    let openRow = null;
+    let pendingDeleteRow = null;
+    const delModal = document.getElementById('delModalBackdrop');
+    const delModalDesc = document.getElementById('delModalDesc');
+
+    function closeOpenRow() {
+      if (openRow) {
+        openRow.querySelector('.swipe-content').style.transform = 'translateX(0)';
+        openRow = null;
+      }
+    }
+
+    document.querySelectorAll('.swipe-row').forEach(row => {
+      const content = row.querySelector('.swipe-content');
+      let startX = 0, startY = 0, currentX = 0, dragging = false, moved = false;
+
+      content.addEventListener('pointerdown', (e) => {
+        if (openRow && openRow !== row) closeOpenRow();
+        startX = e.clientX;
+        startY = e.clientY;
+        currentX = openRow === row ? -128 : 0;
+        dragging = true;
+        moved = false;
+      });
+
+      content.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+          dragging = false;
+          return;
+        }
+        if (Math.abs(dx) > 8) moved = true;
+        if (moved) {
+          const next = Math.max(-128, Math.min(0, currentX + dx));
+          content.style.transition = 'none';
+          content.style.transform = `translateX(${next}px)`;
+        }
+      });
+
+      const endSwipe = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        content.style.transition = '';
+        if (moved) {
+          const dx = e.clientX - startX;
+          const finalX = currentX + dx;
+          if (finalX < -48) {
+            content.style.transform = 'translateX(-128px)';
+            openRow = row;
+          } else {
+            content.style.transform = 'translateX(0)';
+            if (openRow === row) openRow = null;
+          }
+        }
+      };
+
+      content.addEventListener('pointerup', endSwipe);
+      content.addEventListener('pointercancel', endSwipe);
+      content.addEventListener('click', (e) => {
+        if (moved) {
+          e.preventDefault();
+          return;
+        }
+        if (openRow === row) {
+          e.preventDefault();
+          closeOpenRow();
+        }
+      });
+
+      row.querySelector('.swipe-del-btn').addEventListener('click', () => {
+        pendingDeleteRow = row;
+        delModalDesc.textContent = `「${row.dataset.title} · ${row.dataset.amount}」删除后将无法恢复`;
+        delModal.hidden = false;
+      });
+    });
+
+    document.getElementById('delCancelBtn').addEventListener('click', () => {
+      delModal.hidden = true;
+      pendingDeleteRow = null;
+      closeOpenRow();
+    });
+
+    delModal.addEventListener('click', (e) => {
+      if (e.target === delModal) {
+        delModal.hidden = true;
+        pendingDeleteRow = null;
+        closeOpenRow();
+      }
+    });
+
+    document.getElementById('delConfirmBtn').addEventListener('click', () => {
+      if (pendingDeleteRow) {
+        const title = pendingDeleteRow.dataset.title;
+        pendingDeleteRow.remove();
+        showToast(`已删除「${title}」`);
+      }
+      delModal.hidden = true;
+      pendingDeleteRow = null;
+      openRow = null;
+    });
+  </script>
+
+
+</body></html>

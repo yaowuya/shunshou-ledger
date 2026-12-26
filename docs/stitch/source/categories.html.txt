@@ -1,0 +1,804 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分类管理 — 顺手记 · 家庭账本</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c5bb04dedaad84ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#047857',
+        'on-income': '#FFFFFF',
+        'income-container': '#E6F7F0',
+        'on-income-container': '#065F46',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFF0E6',
+        'on-expense-container': '#9A3412',
+        'light-primary': '#3B5BDB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#2B44B8',
+        'light-secondary': '#111315',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F3F6',
+        'light-on-secondary-container': '#111315',
+        'light-tertiary': '#C2410C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F7FA',
+        'light-on-background': '#111315',
+        'light-surface': '#F6F7FA',
+        'light-surface-dim': '#E4E7ED',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3F6',
+        'light-surface-container': '#ECEEF2',
+        'light-surface-container-high': '#E4E7ED',
+        'light-surface-container-highest': '#D8DCE3',
+        'light-on-surface': '#111315',
+        'light-surface-variant': '#EEF2FF',
+        'light-on-surface-variant': '#5F6672',
+        'light-outline': '#747B87',
+        'light-outline-variant': '#E4E7ED',
+        'light-inverse-surface': '#111315',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#BAC8FF',
+        'dark-primary': '#BAC8FF',
+        'dark-on-primary': '#192B7A',
+        'dark-primary-container': '#3B5BDB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#E4E7ED',
+        'dark-on-secondary': '#111315',
+        'dark-secondary-container': '#272A2D',
+        'dark-on-secondary-container': '#E4E7ED',
+        'dark-tertiary': '#FDBA74',
+        'dark-on-tertiary': '#5C1900',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101417',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101417',
+        'dark-surface-dim': '#101417',
+        'dark-surface-bright': '#363A3D',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#181C1F',
+        'dark-surface-container': '#1D2023',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#272A2D',
+        'dark-on-surface-variant': '#9CA3AF',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#2E3238',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#111315',
+        'dark-inverse-primary': '#3B5BDB',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Noto Sans SC"', 'sans-serif'],
+        'body': ['"Noto Sans SC"', 'sans-serif'],
+        'label': ['"Noto Sans SC"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .font-mono-num { font-family: "DM Mono", monospace; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full flex flex-col items-center bg-light-surface">
+    <div class="w-full max-w-[390px] min-h-screen flex flex-col px-4 pt-5 pb-28 gap-3.5 relative">
+
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <a href="../ledger-settings/LedgerSettings.html" aria-label="返回设置" class="w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface shadow-sm shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </a>
+          <div class="flex flex-col min-w-0">
+            <h1 class="font-body text-[18px] font-bold text-light-on-surface">分类管理</h1>
+            <span id="catSummarySubtitle" class="font-body text-[12px] text-light-on-surface-variant truncate">支持搜索、拖拽排序与图标编辑</span>
+          </div>
+        </div>
+
+        <div role="tablist" aria-label="分类类型" class="p-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center gap-1 shadow-sm shrink-0">
+          <button type="button" id="catExpTab" class="px-3.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold">支出</button>
+          <button type="button" id="catIncTab" class="px-3.5 py-1 rounded-full text-light-on-surface-variant font-body text-[12px] font-medium">收入</button>
+        </div>
+      </header>
+
+      <!-- Search + Add Primary Category Bar -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-3.5 flex items-center gap-2 shadow-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="text-light-on-surface-variant shrink-0" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"></circle>
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <input id="catSearchInput" type="search" placeholder="搜索一级或二级分类" class="w-full bg-transparent border-0 p-0 text-[13px] font-body text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          <button type="button" id="catSearchClear" hidden aria-label="清空搜索" class="w-5 h-5 rounded-full bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center text-[12px] shrink-0">×</button>
+        </div>
+        <button type="button" id="addPrimaryBtn" class="h-10 px-3.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold inline-flex items-center gap-1 shadow-sm shrink-0 active:scale-[0.97]">
+          <span>+</span>
+          <span>新增大类</span>
+        </button>
+      </div>
+
+      <!-- Drag Tip -->
+      <div class="flex items-center justify-between px-1">
+        <span class="font-body text-[12px] text-light-on-surface-variant">按住卡片或子类标签可拖拽排序，点击可编辑图标</span>
+      </div>
+
+      <!-- Dynamic Categories List -->
+      <main id="catListContainer" class="flex flex-col gap-3"></main>
+
+      <!-- Edit / Add Category Modal -->
+      <div id="catModalBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="catModalTitle" class="fixed inset-0 z-50 bg-black/25 flex items-center justify-center px-4">
+        <div class="w-full max-w-[358px] rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3.5 shadow-xl">
+          <div class="flex items-center justify-between">
+            <h2 id="catModalTitle" class="font-body text-[16px] font-bold text-light-on-surface">编辑分类</h2>
+            <button type="button" id="catModalClose" aria-label="关闭弹窗" class="w-7 h-7 rounded-full bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center text-[15px]">×</button>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="catNameInput" class="font-body text-[12px] font-medium text-light-on-surface-variant">分类名称</label>
+            <input id="catNameInput" type="text" maxlength="16" placeholder="输入分类名称" class="w-full h-10 rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 text-[14px] font-body font-medium text-light-on-surface focus:border-light-primary focus:ring-0">
+          </div>
+
+          <div id="catParentField" hidden class="flex flex-col gap-1.5">
+            <span class="font-body text-[12px] font-medium text-light-on-surface-variant">所属一级分类</span>
+            <div id="catParentDropdownWrap" class="relative">
+              <button type="button" id="catParentDropdownBtn" aria-haspopup="listbox" aria-expanded="false" class="w-full h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 flex items-center justify-between gap-2 text-left transition-all hover:border-light-primary/50">
+                <span id="catParentSelectedDisplay" class="flex items-center gap-2 min-w-0"></span>
+                <svg id="catParentChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-light-on-surface-variant shrink-0 transition-transform duration-150" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </button>
+              <div id="catParentDropdownMenu" hidden role="listbox" aria-label="选择所属一级分类" class="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-1.5 shadow-xl flex flex-col gap-1 max-h-52 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-body text-[12px] font-medium text-light-on-surface-variant">选择分类图标</span>
+            <div id="catIconGrid" class="grid grid-cols-6 gap-2"></div>
+          </div>
+
+          <!-- Usage Guard & Delete Section -->
+          <div id="catDeleteSection" hidden class="rounded-md bg-light-surface-container-low px-3 py-2.5 flex items-center justify-between gap-2">
+            <span id="catUsageHint" class="font-body text-[12px] text-light-on-surface-variant"></span>
+            <button type="button" id="catDeleteBtn" class="px-3 py-1 rounded-full font-body text-[12px] font-semibold shrink-0"></button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" id="catCancelBtn" class="h-10 rounded-full bg-light-surface-container-low text-light-on-surface font-body text-[13px] font-semibold">取消</button>
+            <button type="button" id="catSaveBtn" class="h-10 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-semibold">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div id="catToast" hidden class="fixed bottom-24 inset-x-0 flex justify-center pointer-events-none z-50">
+        <span id="catToastText" class="px-4 py-2 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold shadow-lg"></span>
+      </div>
+
+      <!-- Floating Capsule Dock (记一笔 Centered) -->
+      <nav aria-label="底部导航" class="fixed bottom-5 inset-x-0 flex justify-center pointer-events-none z-30">
+        <div class="w-full max-w-[366px] pointer-events-auto rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1.5 flex items-center justify-between shadow-lg">
+          <a href="../home-overview/HomeOverview.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">概览</a>
+          <a href="../transaction-ledger/TransactionLedger.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">明细</a>
+          <a href="../quick-entry/QuickEntry.html" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-semibold active:scale-[0.97] whitespace-nowrap shadow-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+            </svg>
+            <span>记一笔</span>
+          </a>
+          <a href="../income-expense-analytics/IncomeExpenseAnalytics.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">统计</a>
+          <a href="../ledger-settings/LedgerSettings.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">设置</a>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    const ICON_CATALOG = [
+      { id: 'meal', bg: 'bg-expense-container text-expense', svg: '<path d="M5 9h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5V9z" fill="#FDBA74" stroke="currentColor" stroke-width="1.8"/><path d="M16 11h1.5a2 2 0 010 4H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
+      { id: 'bag', bg: 'bg-light-surface-variant text-light-primary', svg: '<path d="M6 8h12l-1 12H7L6 8z" fill="#BAC8FF" stroke="currentColor" stroke-width="1.8"/><path d="M9 8V6a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
+      { id: 'car', bg: 'bg-light-surface-variant text-light-primary', svg: '<path d="M5 13l2-5h10l2 5v5H5v-5z" fill="#BAC8FF" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="15.5" r="1" fill="currentColor"/><circle cx="16" cy="15.5" r="1" fill="currentColor"/>' },
+      { id: 'baby', bg: 'bg-income-container text-income', svg: '<path d="M4 9l8-4 8 4-8 4-8-4z" fill="#A7F3D0" stroke="currentColor" stroke-width="1.8"/><path d="M7 11v4c0 1.8 2.2 3 5 3s5-1.2 5-3v-4" stroke="currentColor" stroke-width="1.8"/>' },
+      { id: 'heart', bg: 'bg-expense-container text-expense', svg: '<path d="M12 20s-7-4.5-7-9.5A4 4 0 0112 7a4 4 0 017 3.5c0 5-7 9.5-7 9.5z" fill="#FDBA74" stroke="currentColor" stroke-width="1.8"/>' },
+      { id: 'home', bg: 'bg-light-surface-variant text-light-primary', svg: '<path d="M4 11l8-6 8 6v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8z" fill="#BAC8FF" stroke="currentColor" stroke-width="1.8"/>' },
+      { id: 'wallet', bg: 'bg-income-container text-income', svg: '<rect x="4" y="6" width="16" height="12" rx="2.5" fill="#A7F3D0" stroke="currentColor" stroke-width="1.8"/><circle cx="15.5" cy="12" r="1.2" fill="currentColor"/>' },
+      { id: 'gift', bg: 'bg-expense-container text-expense', svg: '<rect x="4" y="9" width="16" height="11" rx="2" fill="#FDBA74" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v11M4 13h16" stroke="currentColor" stroke-width="1.8"/>' },
+      { id: 'coffee', bg: 'bg-expense-container text-expense', svg: '<path d="M6 10h9v6a4 4 0 01-4 4h-1a4 4 0 01-4-4v-6z" fill="#FDBA74" stroke="currentColor" stroke-width="1.8"/><path d="M15 11h2a2 2 0 010 4h-2" stroke="currentColor" stroke-width="1.8"/>' },
+      { id: 'shield', bg: 'bg-light-surface-variant text-light-primary', svg: '<path d="M12 4l7 3v5c0 4.2-3 7.4-7 8-4-.6-7-3.8-7-8V7l7-3z" fill="#BAC8FF" stroke="currentColor" stroke-width="1.8"/>' },
+      { id: 'book', bg: 'bg-income-container text-income', svg: '<path d="M5 6h6a2 2 0 012 2v11H7a2 2 0 01-2-2V6zM19 6h-6a2 2 0 00-2 2v11h6a2 2 0 002-2V6z" fill="#A7F3D0" stroke="currentColor" stroke-width="1.8"/>' },
+      { id: 'spark', bg: 'bg-light-surface-variant text-light-primary', svg: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z" fill="#BAC8FF" stroke="currentColor" stroke-width="1.8"/>' }
+    ];
+
+    const CAT_DATA = {
+      expense: [
+        {
+          id: 'p1', name: '一日三餐', iconId: 'meal',
+          subs: [
+            { id: 's1', name: '早餐', iconId: 'coffee', usedCount: 163 },
+            { id: 's2', name: '中餐', iconId: 'meal', usedCount: 196 },
+            { id: 's3', name: '晚餐', iconId: 'meal', usedCount: 172 },
+            { id: 's4', name: '宵夜', iconId: 'coffee', usedCount: 0 }
+          ]
+        },
+        {
+          id: 'p2', name: '生活开支', iconId: 'bag',
+          subs: [
+            { id: 's5', name: '日常用品', iconId: 'bag', usedCount: 84 },
+            { id: 's6', name: '买菜', iconId: 'bag', usedCount: 62 },
+            { id: 's7', name: '柴米油盐', iconId: 'home', usedCount: 38 },
+            { id: 's8', name: '零食', iconId: 'coffee', usedCount: 29 },
+            { id: 's9', name: '水果', iconId: 'heart', usedCount: 19 }
+          ]
+        },
+        {
+          id: 'p3', name: '行车交通', iconId: 'car',
+          subs: [
+            { id: 's10', name: '打车', iconId: 'car', usedCount: 68 },
+            { id: 's11', name: '地铁', iconId: 'car', usedCount: 44 },
+            { id: 's12', name: '高铁', iconId: 'car', usedCount: 12 },
+            { id: 's13', name: '加油', iconId: 'car', usedCount: 18 },
+            { id: 's14', name: '停车', iconId: 'car', usedCount: 0 }
+          ]
+        },
+        {
+          id: 'p4', name: '宝宝费用 & 孕期', iconId: 'baby',
+          subs: [
+            { id: 's15', name: '教育', iconId: 'book', usedCount: 16 },
+            { id: 's16', name: '宝宝用品', iconId: 'baby', usedCount: 23 },
+            { id: 's17', name: '孕期检查', iconId: 'heart', usedCount: 22 },
+            { id: 's18', name: '药品住院', iconId: 'shield', usedCount: 19 }
+          ]
+        }
+      ],
+      income: [
+        {
+          id: 'ip1', name: '职业收入', iconId: 'wallet',
+          subs: [
+            { id: 'is1', name: '工资收入', iconId: 'wallet', usedCount: 28 },
+            { id: 'is2', name: '奖金收入', iconId: 'spark', usedCount: 6 },
+            { id: 'is3', name: '加班收入', iconId: 'wallet', usedCount: 4 },
+            { id: 'is4', name: '兼职收入', iconId: 'book', usedCount: 0 }
+          ]
+        },
+        {
+          id: 'ip2', name: '人情与理财收入', iconId: 'gift',
+          subs: [
+            { id: 'is5', name: '所收红包', iconId: 'gift', usedCount: 9 },
+            { id: 'is6', name: '理财收入', iconId: 'spark', usedCount: 5 },
+            { id: 'is7', name: '利息收入', iconId: 'wallet', usedCount: 0 }
+          ]
+        }
+      ]
+    };
+
+    let activeType = 'expense';
+    let searchKeyword = '';
+    let dragState = null; // { kind: 'primary'|'sub', parentIdx, subIdx? }
+    let modalState = null; // { mode: 'add'|'edit', level: 'primary'|'sub', parentIdx, subIdx?, iconId }
+
+    const expTab = document.getElementById('catExpTab');
+    const incTab = document.getElementById('catIncTab');
+    const searchInput = document.getElementById('catSearchInput');
+    const searchClear = document.getElementById('catSearchClear');
+    const listContainer = document.getElementById('catListContainer');
+    const subtitleEl = document.getElementById('catSummarySubtitle');
+
+    const modalBackdrop = document.getElementById('catModalBackdrop');
+    const modalTitle = document.getElementById('catModalTitle');
+    const nameInput = document.getElementById('catNameInput');
+    const parentField = document.getElementById('catParentField');
+    const parentDropdownWrap = document.getElementById('catParentDropdownWrap');
+    const parentDropdownBtn = document.getElementById('catParentDropdownBtn');
+    const parentSelectedDisplay = document.getElementById('catParentSelectedDisplay');
+    const parentDropdownMenu = document.getElementById('catParentDropdownMenu');
+    const parentChevron = document.getElementById('catParentChevron');
+    const iconGrid = document.getElementById('catIconGrid');
+    const deleteSection = document.getElementById('catDeleteSection');
+    const usageHint = document.getElementById('catUsageHint');
+    const deleteBtn = document.getElementById('catDeleteBtn');
+    const toastEl = document.getElementById('catToast');
+    const toastText = document.getElementById('catToastText');
+
+    function getIconMeta(iconId) {
+      return ICON_CATALOG.find(i => i.id === iconId) || ICON_CATALOG[0];
+    }
+
+    function renderIconBox(iconId, size = 'w-9 h-9', svgSize = 18) {
+      const meta = getIconMeta(iconId);
+      return `<span class="${size} rounded-sm ${meta.bg} inline-flex items-center justify-center shrink-0"><svg width="${svgSize}" height="${svgSize}" viewBox="0 0 24 24" fill="none">${meta.svg}</svg></span>`;
+    }
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastEl.hidden = false;
+      clearTimeout(window.__catToastTimer);
+      window.__catToastTimer = setTimeout(() => { toastEl.hidden = true; }, 2000);
+    }
+
+    function getPrimaryUsage(parent) {
+      return parent.subs.reduce((sum, s) => sum + (s.usedCount || 0), 0);
+    }
+
+    function renderCategories() {
+      const parents = CAT_DATA[activeType];
+      const kw = searchKeyword.trim().toLowerCase();
+      const totalSubs = parents.reduce((sum, p) => sum + p.subs.length, 0);
+      subtitleEl.textContent = `${parents.length} 个大类 · ${totalSubs} 个子类`;
+
+      const filtered = parents.map((p, pIdx) => {
+        const parentMatch = !kw || p.name.toLowerCase().includes(kw);
+        const matchedSubs = p.subs
+          .map((s, sIdx) => ({ ...s, sIdx }))
+          .filter(s => !kw || parentMatch || s.name.toLowerCase().includes(kw));
+        if (!parentMatch && matchedSubs.length === 0) return null;
+        return { parent: p, pIdx, subs: matchedSubs };
+      }).filter(Boolean);
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-8 text-center flex flex-col items-center gap-2 shadow-sm">
+            <span class="font-body text-[14px] font-semibold text-light-on-surface">没有找到「${searchKeyword}」</span>
+            <span class="font-body text-[12px] text-light-on-surface-variant">可以换个关键词，或点击右上角新增分类</span>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(({ parent, pIdx, subs }) => {
+        const totalUsed = getPrimaryUsage(parent);
+        return `
+          <article data-p-idx="${pIdx}" draggable="${!kw}" class="cat-parent-card rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3 shadow-sm transition-all">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span title="拖拽调整大类排序" class="text-light-on-surface-variant/60 cursor-grab select-none text-[14px] leading-none shrink-0" aria-hidden="true">⋮⋮</span>
+                <button type="button" data-edit-primary="${pIdx}" class="edit-primary-btn flex items-center gap-2.5 min-w-0 text-left group">
+                  ${renderIconBox(parent.iconId)}
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-body text-[15px] font-bold text-light-on-surface group-hover:text-light-primary transition-colors truncate">${parent.name}</span>
+                    <span class="font-mono-num text-[12px] text-light-on-surface-variant">${parent.subs.length} 项 · ${totalUsed > 0 ? `已用 ${totalUsed} 笔` : '未使用'}</span>
+                  </div>
+                </button>
+              </div>
+              <button type="button" data-edit-primary="${pIdx}" class="edit-primary-btn px-2.5 py-1 rounded-full bg-light-surface-container-low hover:bg-light-surface-variant text-light-on-surface-variant hover:text-light-primary font-body text-[12px] font-medium shrink-0 transition-colors">编辑</button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 items-center" data-sub-list="${pIdx}">
+              ${subs.map(s => {
+                const sIcon = getIconMeta(s.iconId);
+                return `
+                  <button type="button" draggable="${!kw}" data-p-idx="${pIdx}" data-s-idx="${s.sIdx}" class="cat-sub-chip px-2.5 py-1 rounded-full bg-light-surface-container-low hover:bg-light-surface-variant border border-light-outline-variant/60 font-body text-[12px] text-light-on-surface inline-flex items-center gap-1.5 cursor-grab transition-all">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" class="${sIcon.bg.split(' ')[1]} shrink-0">${sIcon.svg}</svg>
+                    <span>${s.name}</span>
+                    ${s.usedCount === 0 ? '<span class="w-1.5 h-1.5 rounded-full bg-light-outline-variant inline-block" title="未使用，可删除"></span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+              <button type="button" data-add-sub="${pIdx}" class="add-sub-btn px-2.5 py-1 rounded-full border border-dashed border-light-outline-variant hover:border-light-primary text-light-primary font-body text-[12px] font-medium inline-flex items-center gap-1 transition-colors">+ 添加二级</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      bindListEvents();
+    }
+
+    function bindListEvents() {
+      document.querySelectorAll('.edit-primary-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pIdx = Number(btn.dataset.editPrimary);
+          openModal({ mode: 'edit', level: 'primary', parentIdx: pIdx });
+        });
+      });
+
+      document.querySelectorAll('.add-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pIdx = Number(btn.dataset.addSub);
+          openModal({ mode: 'add', level: 'sub', parentIdx: pIdx });
+        });
+      });
+
+      document.querySelectorAll('.cat-sub-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const pIdx = Number(chip.dataset.pIdx);
+          const sIdx = Number(chip.dataset.sIdx);
+          openModal({ mode: 'edit', level: 'sub', parentIdx: pIdx, subIdx: sIdx });
+        });
+
+        chip.addEventListener('dragstart', (e) => {
+          e.stopPropagation();
+          dragState = { kind: 'sub', parentIdx: Number(chip.dataset.pIdx), subIdx: Number(chip.dataset.sIdx) };
+          chip.classList.add('opacity-50');
+        });
+
+        chip.addEventListener('dragover', (e) => {
+          if (!dragState || dragState.kind !== 'sub') return;
+          if (dragState.parentIdx !== Number(chip.dataset.pIdx)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          chip.classList.add('ring-2', 'ring-light-primary');
+        });
+
+        chip.addEventListener('dragleave', () => {
+          chip.classList.remove('ring-2', 'ring-light-primary');
+        });
+
+        chip.addEventListener('drop', (e) => {
+          if (!dragState || dragState.kind !== 'sub') return;
+          const targetP = Number(chip.dataset.pIdx);
+          const targetS = Number(chip.dataset.sIdx);
+          if (dragState.parentIdx !== targetP || dragState.subIdx === targetS) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const subs = CAT_DATA[activeType][targetP].subs;
+          const [moved] = subs.splice(dragState.subIdx, 1);
+          subs.splice(targetS, 0, moved);
+          dragState = null;
+          renderCategories();
+          showToast('已更新二级分类排序');
+        });
+
+        chip.addEventListener('dragend', () => {
+          dragState = null;
+          chip.classList.remove('opacity-50', 'ring-2', 'ring-light-primary');
+        });
+      });
+
+      document.querySelectorAll('.cat-parent-card').forEach(card => {
+        card.addEventListener('dragstart', () => {
+          dragState = { kind: 'primary', parentIdx: Number(card.dataset.pIdx) };
+          card.classList.add('opacity-50');
+        });
+
+        card.addEventListener('dragover', (e) => {
+          if (!dragState || dragState.kind !== 'primary') return;
+          e.preventDefault();
+          card.classList.add('ring-2', 'ring-light-primary');
+        });
+
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('ring-2', 'ring-light-primary');
+        });
+
+        card.addEventListener('drop', (e) => {
+          if (!dragState || dragState.kind !== 'primary') return;
+          const targetP = Number(card.dataset.pIdx);
+          if (dragState.parentIdx === targetP) return;
+          e.preventDefault();
+          const list = CAT_DATA[activeType];
+          const [moved] = list.splice(dragState.parentIdx, 1);
+          list.splice(targetP, 0, moved);
+          dragState = null;
+          renderCategories();
+          showToast('已更新一级分类排序');
+        });
+
+        card.addEventListener('dragend', () => {
+          dragState = null;
+          card.classList.remove('opacity-50', 'ring-2', 'ring-light-primary');
+        });
+      });
+    }
+
+    function renderIconPicker() {
+      iconGrid.innerHTML = ICON_CATALOG.map(icon => {
+        const selected = modalState && modalState.iconId === icon.id;
+        return `
+          <button type="button" data-pick-icon="${icon.id}" class="icon-pick-btn h-11 rounded-md flex items-center justify-center border transition-all ${selected ? 'border-light-primary bg-light-surface-variant ring-2 ring-light-primary/25' : 'border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low'}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="${icon.bg.split(' ')[1]}">${icon.svg}</svg>
+          </button>
+        `;
+      }).join('');
+
+      iconGrid.querySelectorAll('.icon-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          modalState.iconId = btn.dataset.pickIcon;
+          renderIconPicker();
+        });
+      });
+    }
+
+    function openModal(opts) {
+      const parents = CAT_DATA[activeType];
+      const isEdit = opts.mode === 'edit';
+      const isPrimary = opts.level === 'primary';
+
+      let currentName = '';
+      let currentIcon = isPrimary ? 'bag' : 'meal';
+      let usedCount = 0;
+
+      if (isEdit && isPrimary) {
+        const p = parents[opts.parentIdx];
+        currentName = p.name;
+        currentIcon = p.iconId;
+        usedCount = getPrimaryUsage(p);
+      } else if (isEdit && !isPrimary) {
+        const s = parents[opts.parentIdx].subs[opts.subIdx];
+        currentName = s.name;
+        currentIcon = s.iconId;
+        usedCount = s.usedCount || 0;
+      } else if (!isEdit && !isPrimary) {
+        currentIcon = parents[opts.parentIdx].iconId;
+      }
+
+      modalState = {
+        ...opts,
+        iconId: currentIcon,
+        usedCount,
+        selectedParentIdx: typeof opts.parentIdx === 'number' ? opts.parentIdx : 0
+      };
+      modalTitle.textContent = isEdit
+        ? (isPrimary ? '编辑一级分类' : '编辑二级分类')
+        : (isPrimary ? '新增一级分类' : '新增二级分类');
+
+      nameInput.value = currentName;
+
+      if (!isPrimary) {
+        parentField.hidden = false;
+        closeParentDropdown();
+        renderParentDropdown();
+      } else {
+        parentField.hidden = true;
+        closeParentDropdown();
+      }
+
+      if (isEdit) {
+        deleteSection.hidden = false;
+        if (usedCount > 0) {
+          usageHint.textContent = `已被使用 ${usedCount} 笔，不支持删除`;
+          deleteBtn.textContent = '不可删除';
+          deleteBtn.disabled = true;
+          deleteBtn.className = 'px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant/60 font-body text-[12px] font-medium cursor-not-allowed shrink-0';
+        } else {
+          usageHint.textContent = '当前分类尚未被账单使用';
+          deleteBtn.textContent = '删除分类';
+          deleteBtn.disabled = false;
+          deleteBtn.className = 'px-3 py-1 rounded-full bg-expense-container text-expense font-body text-[12px] font-semibold shrink-0 hover:opacity-90';
+        }
+      } else {
+        deleteSection.hidden = true;
+      }
+
+      renderIconPicker();
+      modalBackdrop.hidden = false;
+      nameInput.focus();
+    }
+
+    function renderParentDropdown() {
+      if (!modalState) return;
+      const parents = CAT_DATA[activeType];
+      const selIdx = modalState.selectedParentIdx ?? 0;
+      const currentParent = parents[selIdx] || parents[0];
+      if (!currentParent) return;
+
+      const cIcon = getIconMeta(currentParent.iconId);
+      parentSelectedDisplay.innerHTML = `
+        <span class="w-6 h-6 rounded-sm ${cIcon.bg} inline-flex items-center justify-center shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">${cIcon.svg}</svg>
+        </span>
+        <span class="font-body text-[13px] font-semibold text-light-on-surface truncate">${currentParent.name}</span>
+        <span class="font-mono-num text-[12px] text-light-on-surface-variant shrink-0">${currentParent.subs.length} 项</span>
+      `;
+
+      parentDropdownMenu.innerHTML = parents.map((p, idx) => {
+        const isSelected = idx === selIdx;
+        const pIcon = getIconMeta(p.iconId);
+        return `
+          <button type="button" role="option" aria-selected="${isSelected}" data-parent-opt="${idx}" class="parent-opt-btn w-full px-2.5 py-2 rounded-md flex items-center justify-between gap-2 text-left transition-colors ${isSelected ? 'bg-light-surface-variant text-light-primary' : 'hover:bg-light-surface-container-low text-light-on-surface'}">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-sm ${pIcon.bg} inline-flex items-center justify-center shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">${pIcon.svg}</svg>
+              </span>
+              <span class="font-body text-[13px] ${isSelected ? 'font-semibold' : 'font-medium'} truncate">${p.name}</span>
+            </span>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span class="font-mono-num text-[12px] ${isSelected ? 'text-light-primary/80' : 'text-light-on-surface-variant'}">${p.subs.length} 项</span>
+              ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="text-light-primary"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      parentDropdownMenu.querySelectorAll('.parent-opt-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          modalState.selectedParentIdx = Number(btn.dataset.parentOpt);
+          renderParentDropdown();
+          closeParentDropdown();
+        });
+      });
+    }
+
+    function openParentDropdown() {
+      parentDropdownMenu.hidden = false;
+      parentDropdownBtn.setAttribute('aria-expanded', 'true');
+      parentDropdownBtn.classList.add('border-light-primary', 'bg-light-surface-container-lowest', 'ring-2', 'ring-light-primary/15');
+      parentChevron.classList.add('rotate-180');
+    }
+
+    function closeParentDropdown() {
+      parentDropdownMenu.hidden = true;
+      parentDropdownBtn.setAttribute('aria-expanded', 'false');
+      parentDropdownBtn.classList.remove('border-light-primary', 'bg-light-surface-container-lowest', 'ring-2', 'ring-light-primary/15');
+      parentChevron.classList.remove('rotate-180');
+    }
+
+    parentDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (parentDropdownMenu.hidden) {
+        openParentDropdown();
+      } else {
+        closeParentDropdown();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!parentDropdownMenu.hidden && !parentDropdownWrap.contains(e.target)) {
+        closeParentDropdown();
+      }
+    });
+
+    function closeModal() {
+      closeParentDropdown();
+      modalBackdrop.hidden = true;
+      modalState = null;
+    }
+
+    document.getElementById('addPrimaryBtn').addEventListener('click', () => {
+      openModal({ mode: 'add', level: 'primary' });
+    });
+
+    document.getElementById('catModalClose').addEventListener('click', closeModal);
+    document.getElementById('catCancelBtn').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.getElementById('catSaveBtn').addEventListener('click', () => {
+      const val = nameInput.value.trim();
+      if (!val) {
+        showToast('请输入分类名称');
+        nameInput.focus();
+        return;
+      }
+      const parents = CAT_DATA[activeType];
+      if (modalState.mode === 'add' && modalState.level === 'primary') {
+        parents.push({ id: 'p_' + Date.now(), name: val, iconId: modalState.iconId, subs: [] });
+        showToast(`已新增大类「${val}」`);
+      } else if (modalState.mode === 'edit' && modalState.level === 'primary') {
+        parents[modalState.parentIdx].name = val;
+        parents[modalState.parentIdx].iconId = modalState.iconId;
+        showToast('已保存一级分类');
+      } else if (modalState.mode === 'add' && modalState.level === 'sub') {
+        const targetP = modalState.selectedParentIdx ?? 0;
+        parents[targetP].subs.push({ id: 's_' + Date.now(), name: val, iconId: modalState.iconId, usedCount: 0 });
+        showToast(`已添加二级分类「${val}」`);
+      } else if (modalState.mode === 'edit' && modalState.level === 'sub') {
+        const targetP = modalState.selectedParentIdx ?? modalState.parentIdx;
+        const oldSub = parents[modalState.parentIdx].subs[modalState.subIdx];
+        oldSub.name = val;
+        oldSub.iconId = modalState.iconId;
+        if (targetP !== modalState.parentIdx) {
+          parents[modalState.parentIdx].subs.splice(modalState.subIdx, 1);
+          parents[targetP].subs.push(oldSub);
+        }
+        showToast('已保存二级分类');
+      }
+      closeModal();
+      renderCategories();
+    });
+
+    deleteBtn.addEventListener('click', () => {
+      if (!modalState || modalState.usedCount > 0) return;
+      const parents = CAT_DATA[activeType];
+      if (modalState.level === 'primary') {
+        const [removed] = parents.splice(modalState.parentIdx, 1);
+        showToast(`已删除大类「${removed.name}」`);
+      } else {
+        const [removed] = parents[modalState.parentIdx].subs.splice(modalState.subIdx, 1);
+        showToast(`已删除子类「${removed.name}」`);
+      }
+      closeModal();
+      renderCategories();
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchKeyword = searchInput.value;
+      searchClear.hidden = !searchKeyword;
+      renderCategories();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchKeyword = '';
+      searchInput.value = '';
+      searchClear.hidden = true;
+      renderCategories();
+    });
+
+    expTab.addEventListener('click', () => {
+      activeType = 'expense';
+      expTab.className = 'px-3.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold';
+      incTab.className = 'px-3.5 py-1 rounded-full text-light-on-surface-variant font-body text-[12px] font-medium';
+      renderCategories();
+    });
+
+    incTab.addEventListener('click', () => {
+      activeType = 'income';
+      incTab.className = 'px-3.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold';
+      expTab.className = 'px-3.5 py-1 rounded-full text-light-on-surface-variant font-body text-[12px] font-medium';
+      renderCategories();
+    });
+
+    renderCategories();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,1124 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>统计分析 — 顺手记 · 家庭账本</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c5bb04dedaad84ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#047857',
+        'on-income': '#FFFFFF',
+        'income-container': '#E6F7F0',
+        'on-income-container': '#065F46',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFF0E6',
+        'on-expense-container': '#9A3412',
+        'light-primary': '#3B5BDB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#2B44B8',
+        'light-secondary': '#111315',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F3F6',
+        'light-on-secondary-container': '#111315',
+        'light-tertiary': '#C2410C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F7FA',
+        'light-on-background': '#111315',
+        'light-surface': '#F6F7FA',
+        'light-surface-dim': '#E4E7ED',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3F6',
+        'light-surface-container': '#ECEEF2',
+        'light-surface-container-high': '#E4E7ED',
+        'light-surface-container-highest': '#D8DCE3',
+        'light-on-surface': '#111315',
+        'light-surface-variant': '#EEF2FF',
+        'light-on-surface-variant': '#5F6672',
+        'light-outline': '#747B87',
+        'light-outline-variant': '#E4E7ED',
+        'light-inverse-surface': '#111315',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#BAC8FF',
+        'dark-primary': '#BAC8FF',
+        'dark-on-primary': '#192B7A',
+        'dark-primary-container': '#3B5BDB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#E4E7ED',
+        'dark-on-secondary': '#111315',
+        'dark-secondary-container': '#272A2D',
+        'dark-on-secondary-container': '#E4E7ED',
+        'dark-tertiary': '#FDBA74',
+        'dark-on-tertiary': '#5C1900',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101417',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101417',
+        'dark-surface-dim': '#101417',
+        'dark-surface-bright': '#363A3D',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#181C1F',
+        'dark-surface-container': '#1D2023',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#272A2D',
+        'dark-on-surface-variant': '#9CA3AF',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#2E3238',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#111315',
+        'dark-inverse-primary': '#3B5BDB',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Noto Sans SC"', 'sans-serif'],
+        'body': ['"Noto Sans SC"', 'sans-serif'],
+        'label': ['"Noto Sans SC"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .font-mono-num { font-family: "DM Mono", monospace; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full flex flex-col items-center bg-light-surface">
+    <div class="w-full max-w-[390px] min-h-screen flex flex-col px-4 pt-5 pb-28 gap-4 relative">
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <h1 class="font-body text-[20px] font-bold tracking-tight text-light-on-surface">统计分析</h1>
+          <span id="analyticsSubtitle" class="font-body text-[12px] text-light-on-surface-variant">2026年1月–10月 · 财务健康透视</span>
+        </div>
+      </header>
+
+      <!-- 4 Financial Expert Analysis Dimensions -->
+      <nav aria-label="分析类型" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-lens="structure" class="lens-tab shrink-0 px-3.5 py-1.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold shadow-sm">支出结构</button>
+        <button type="button" data-lens="cashflow" class="lens-tab shrink-0 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium">收支结余</button>
+        <button type="button" data-lens="income" class="lens-tab shrink-0 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium">收入来源</button>
+        <button type="button" data-lens="habits" class="lens-tab shrink-0 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium">消费洞察</button>
+      </nav>
+
+      <!-- Time Range Selector (本月 / 季度 / 本年 / 历年 / 自定义) -->
+      <div role="tablist" aria-label="时间范围" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-period="month" class="period-btn shrink-0 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium">本月</button>
+        <button type="button" data-period="quarter" class="period-btn shrink-0 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium">季度</button>
+        <button type="button" data-period="year" class="period-btn shrink-0 px-3 py-1 rounded-full bg-light-secondary border border-light-secondary text-light-on-secondary font-body text-[12px] font-semibold">本年</button>
+        <button type="button" data-period="all" class="period-btn shrink-0 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium">历年</button>
+        <button type="button" id="analyticsCustomDateToggle" class="shrink-0 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium">自定义 ›</button>
+      </div>
+
+      <!-- Main Dynamic Content -->
+      <main id="analyticsMain" class="flex flex-col gap-4"></main>
+
+      <!-- Single Porcelain Date/Month-Range Popup -->
+      <div id="analyticsRangeModalBackdrop" hidden role="dialog" aria-modal="true" aria-label="选择统计时间范围" class="fixed inset-0 z-50 bg-black/25 flex items-center justify-center px-4">
+        <div class="w-full max-w-[358px] rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3.5 shadow-xl">
+          <div class="flex items-center justify-between">
+            <h3 class="font-body text-[15px] font-bold text-light-on-surface">自定义统计范围</h3>
+            <button type="button" id="aRangeCloseBtn" aria-label="关闭时间范围弹窗" class="w-7 h-7 rounded-full bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center text-[15px]">×</button>
+          </div>
+
+          <div role="tablist" aria-label="自定义范围粒度" class="p-1 rounded-full bg-light-surface-container-low grid grid-cols-2 gap-1">
+            <button type="button" data-range-mode="month" class="a-range-mode-btn py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-body text-[12px] font-semibold shadow-sm">按月份范围</button>
+            <button type="button" data-range-mode="day" class="a-range-mode-btn py-1.5 rounded-full text-light-on-surface-variant font-body text-[12px] font-medium">按日期范围</button>
+          </div>
+
+          <div class="rounded-md bg-light-surface-container-low px-3 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
+            <div class="flex flex-col">
+              <span id="aRangeStartLabel" class="font-body text-[12px] text-light-on-surface-variant">开始月份</span>
+              <span id="aRangeStartPreview" class="font-mono-num text-[13px] font-semibold text-light-on-surface">请选择</span>
+            </div>
+            <span class="font-body text-[12px] text-light-on-surface-variant">→</span>
+            <div class="flex flex-col">
+              <span id="aRangeEndLabel" class="font-body text-[12px] text-light-on-surface-variant">结束月份</span>
+              <span id="aRangeEndPreview" class="font-mono-num text-[13px] font-semibold text-light-on-surface">请选择</span>
+            </div>
+          </div>
+
+          <!-- Month Range View -->
+          <div id="aMonthRangeView" class="flex flex-col gap-3">
+            <div class="flex items-center justify-between px-1">
+              <button type="button" id="aMonthYearPrev" aria-label="上一年" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+              <span id="aMonthYearTitle" class="font-display text-[14px] font-bold text-light-on-surface tabular-nums">2026年</span>
+              <button type="button" id="aMonthYearNext" aria-label="下一年" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+            </div>
+            <div id="aMonthGrid" class="grid grid-cols-3 gap-2 text-center"></div>
+          </div>
+
+          <!-- Day Range View -->
+          <div id="aDayRangeView" hidden class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between px-1">
+              <button type="button" id="aRangeCalPrev" aria-label="上个月" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+              <span id="aRangeCalTitle" class="font-display text-[14px] font-bold text-light-on-surface tabular-nums">2026年 10月</span>
+              <button type="button" id="aRangeCalNext" aria-label="下个月" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+            </div>
+            <div class="grid grid-cols-7 text-center font-body text-[12px] text-light-on-surface-variant">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div id="aRangeCalGrid" class="grid grid-cols-7 gap-y-1 text-center"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" id="aRangeClearBtn" class="h-10 rounded-full bg-light-surface-container-low text-light-on-surface font-body text-[13px] font-semibold">清空</button>
+            <button type="button" id="aRangeConfirmBtn" class="h-10 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-semibold">确认范围</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Capsule Dock (记一笔 Centered) -->
+      <nav aria-label="底部导航" class="fixed bottom-5 inset-x-0 flex justify-center pointer-events-none z-30">
+        <div class="w-full max-w-[366px] pointer-events-auto rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1.5 flex items-center justify-between shadow-lg">
+          <a href="../home-overview/HomeOverview.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">概览</a>
+          <a href="../transaction-ledger/TransactionLedger.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">明细</a>
+          <a href="../quick-entry/QuickEntry.html" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-light-secondary text-light-on-secondary font-body text-[13px] font-semibold active:scale-[0.97] whitespace-nowrap shadow-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+            </svg>
+            <span>记一笔</span>
+          </a>
+          <a href="../income-expense-analytics/IncomeExpenseAnalytics.html" aria-current="page" class="px-3 py-2 rounded-full bg-light-surface-container-low text-light-on-surface font-body text-[13px] font-semibold whitespace-nowrap">统计</a>
+          <a href="../ledger-settings/LedgerSettings.html" class="px-3 py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-[13px] whitespace-nowrap">设置</a>
+        </div>
+      </nav>
+
+    </div>
+  </div>
+
+  <script>
+    let currentPeriod = 'year'; // 'month' | 'quarter' | 'year' | 'all' | 'custom'
+    let currentLens = 'structure'; // 'structure' | 'cashflow' | 'income' | 'habits'
+    let structureLevel = 'primary'; // 'primary' | 'secondary'
+    let subFilterParent = 'all';
+    let expandedCat = null;
+    let openPriIndices = new Set([0]);
+
+    let customRangeMode = 'month'; // 'month' | 'day'
+    let customStartDate = '2026-10-01';
+    let customEndDate = '2026-10-11';
+    let aMonthYear = 2026;
+    let aMonthDraftStart = '2026-08';
+    let aMonthDraftEnd = '2026-10';
+    let aRangeCalYear = 2026;
+    let aRangeCalMonth = 9; // 0-indexed -> October
+    let aDraftStart = customStartDate;
+    let aDraftEnd = customEndDate;
+
+    const PERIOD_DATA = {
+      month: {
+        start: '2026-10-01',
+        end: '2026-10-11',
+        subtitle: '2026年10月（至今11天）· 84 笔',
+        expense: 8243.61,
+        income: 420.00,
+        dailyAvg: 749.42,
+        engel: 26,
+        fixedRatio: 64,
+        savingsNote: '本月仅录入报销补贴，待工资入账后结余率将回正',
+        bars: [
+          { label: '5月', exp: 11200, inc: 14500, hExp: 54, hInc: 68 },
+          { label: '6月', exp: 9800, inc: 14500, hExp: 48, hInc: 68 },
+          { label: '7月', exp: 10600, inc: 14800, hExp: 52, hInc: 70 },
+          { label: '8月', exp: 14200, inc: 14800, hExp: 68, hInc: 70 },
+          { label: '9月', exp: 9600, inc: 15200, hExp: 46, hInc: 72 },
+          { label: '10月', exp: 8243, inc: 420, hExp: 40, hInc: 6 }
+        ],
+        structureMix: { fixed: 64, special: 14, flexible: 22 },
+        categories: [
+          { name: '生活开支', tag: '刚性', pct: 38, amount: 3132.57, count: 31, color: 'bg-light-primary', topSubs: [{ name: '日常用品', amount: 1420 }, { name: '柴米油盐', amount: 1092 }, { name: '零食', amount: 620 }] },
+          { name: '一日三餐', tag: '刚性', pct: 26, amount: 2143.34, count: 34, color: 'bg-expense', topSubs: [{ name: '中餐', amount: 980 }, { name: '晚餐', amount: 790 }, { name: '早餐', amount: 373 }] },
+          { name: '金融家庭', tag: '刚性', pct: 22, amount: 1813.59, count: 8, color: 'bg-light-secondary', topSubs: [{ name: '生活费', amount: 1200 }, { name: '物业水电', amount: 613 }] },
+          { name: '医疗其他', tag: '专项', pct: 14, amount: 1154.11, count: 11, color: 'bg-income', topSubs: [{ name: '医疗', amount: 785 }, { name: '手机话费', amount: 369 }] }
+        ],
+        subCategories: [
+          { name: '日常用品', parent: '生活开支', count: 14, amount: 1420.00, pct: 17, color: 'bg-light-primary' },
+          { name: '生活费', parent: '金融家庭', count: 2, amount: 1200.00, pct: 15, color: 'bg-light-secondary' },
+          { name: '柴米油盐', parent: '生活开支', count: 9, amount: 1092.57, pct: 13, color: 'bg-light-primary' },
+          { name: '中餐', parent: '一日三餐', count: 12, amount: 980.00, pct: 12, color: 'bg-expense' },
+          { name: '晚餐', parent: '一日三餐', count: 11, amount: 790.34, pct: 10, color: 'bg-expense' },
+          { name: '医疗', parent: '医疗其他', count: 4, amount: 785.00, pct: 10, color: 'bg-income' },
+          { name: '零食', parent: '生活开支', count: 8, amount: 620.00, pct: 8, color: 'bg-expense' },
+          { name: '早餐', parent: '一日三餐', count: 11, amount: 373.00, pct: 5, color: 'bg-expense' }
+        ]
+      },
+      quarter: {
+        start: '2026-07-01',
+        end: '2026-10-11',
+        subtitle: '2026年Q3–Q4初（7月–10月）· 412 笔',
+        expense: 73801.00,
+        income: 10720.00,
+        dailyAvg: 716.51,
+        engel: 15,
+        fixedRatio: 56,
+        savingsNote: '8月因孕期检查与集中还款形成季度峰值，9月后已回归平稳',
+        bars: [
+          { label: '7月', exp: 21940, inc: 2800, hExp: 48, hInc: 12 },
+          { label: '8月', exp: 43758, inc: 3500, hExp: 88, hInc: 15 },
+          { label: '9月', exp: 19860, inc: 4400, hExp: 42, hInc: 18 },
+          { label: '10月', exp: 8243, inc: 420, hExp: 20, hInc: 6 }
+        ],
+        structureMix: { fixed: 56, special: 25, flexible: 19 },
+        categories: [
+          { name: '金融保险', tag: '刚性', pct: 39, amount: 28782, count: 18, color: 'bg-light-primary', topSubs: [{ name: '欠债还款', amount: 16200 }, { name: '房贷', amount: 9900 }, { name: '人身保险', amount: 2682 }] },
+          { name: '孕期与医疗', tag: '专项', pct: 25, amount: 18450, count: 29, color: 'bg-expense', topSubs: [{ name: '孕期检查', amount: 11200 }, { name: '药品住院', amount: 5150 }, { name: '挂号', amount: 2100 }] },
+          { name: '家庭支出', tag: '刚性', pct: 19, amount: 14022, count: 24, color: 'bg-light-secondary', topSubs: [{ name: '生活费', amount: 9200 }, { name: '物业水电', amount: 4822 }] },
+          { name: '一日三餐', tag: '刚性', pct: 11, amount: 8118, count: 248, color: 'bg-income', topSubs: [{ name: '中餐', amount: 3620 }, { name: '晚餐', amount: 2910 }, { name: '早餐', amount: 1588 }] },
+          { name: '生活开支', tag: '弹性', pct: 6, amount: 4429, count: 93, color: 'bg-expense', topSubs: [{ name: '日常用品', amount: 2480 }, { name: '零食饮料', amount: 1949 }] }
+        ],
+        subCategories: [
+          { name: '欠债还款', parent: '金融保险', count: 6, amount: 16200, pct: 22, color: 'bg-light-primary' },
+          { name: '孕期检查', parent: '孕期与医疗', count: 11, amount: 11200, pct: 15, color: 'bg-expense' },
+          { name: '房贷', parent: '金融保险', count: 4, amount: 9900, pct: 13, color: 'bg-light-primary' },
+          { name: '生活费', parent: '家庭支出', count: 9, amount: 9200, pct: 12, color: 'bg-light-secondary' },
+          { name: '药品住院', parent: '孕期与医疗', count: 9, amount: 5150, pct: 7, color: 'bg-expense' },
+          { name: '物业水电', parent: '家庭支出', count: 15, amount: 4822, pct: 7, color: 'bg-light-secondary' },
+          { name: '中餐', parent: '一日三餐', count: 96, amount: 3620, pct: 5, color: 'bg-income' },
+          { name: '晚餐', parent: '一日三餐', count: 84, amount: 2910, pct: 4, color: 'bg-income' }
+        ]
+      },
+      year: {
+        start: '2026-01-01',
+        end: '2026-10-11',
+        subtitle: '2026年1月–10月 · 1,290 笔',
+        expense: 250672.38,
+        income: 18420.00,
+        dailyAvg: 882.65,
+        engel: 12,
+        fixedRatio: 58,
+        savingsNote: '今年含孕期专项与集中还款，建议保留 3–6 个月应急备用金',
+        bars: [
+          { label: '5月', exp: 33810, inc: 4200, hExp: 68, hInc: 14 },
+          { label: '6月', exp: 20890, inc: 3100, hExp: 42, hInc: 11 },
+          { label: '7月', exp: 21940, inc: 2800, hExp: 44, hInc: 10 },
+          { label: '8月', exp: 43758, inc: 3500, hExp: 88, hInc: 12 },
+          { label: '9月', exp: 19860, inc: 4400, hExp: 40, hInc: 15 },
+          { label: '10月', exp: 8243, inc: 420, hExp: 20, hInc: 5 }
+        ],
+        structureMix: { fixed: 58, special: 24, flexible: 18 },
+        categories: [
+          { name: '金融保险', tag: '刚性', pct: 48, amount: 60787, count: 42, color: 'bg-light-primary', topSubs: [{ name: '欠债还款', amount: 34200 }, { name: '房贷', amount: 19800 }, { name: '人身保险', amount: 6787 }] },
+          { name: '孕期与医疗', tag: '专项', pct: 34, amount: 42605, count: 68, color: 'bg-expense', topSubs: [{ name: '孕期检查', amount: 24100 }, { name: '药品住院', amount: 12905 }, { name: '挂号', amount: 5600 }] },
+          { name: '家庭支出', tag: '刚性', pct: 20, amount: 18900, count: 54, color: 'bg-light-secondary', topSubs: [{ name: '生活费', amount: 12400 }, { name: '物业水电', amount: 6500 }] },
+          { name: '宝宝费用', tag: '刚性', pct: 14, amount: 11665, count: 39, color: 'bg-income', topSubs: [{ name: '教育', amount: 7200 }, { name: '宝宝用品', amount: 4465 }] },
+          { name: '一日三餐', tag: '刚性', pct: 11, amount: 9196, count: 531, color: 'bg-expense', topSubs: [{ name: '中餐', amount: 4120 }, { name: '晚餐', amount: 3240 }, { name: '早餐', amount: 1836 }] }
+        ],
+        subCategories: [
+          { name: '欠债还款', parent: '金融保险', count: 14, amount: 34200, pct: 24, color: 'bg-light-primary' },
+          { name: '孕期检查', parent: '孕期与医疗', count: 22, amount: 24100, pct: 17, color: 'bg-expense' },
+          { name: '房贷', parent: '金融保险', count: 10, amount: 19800, pct: 14, color: 'bg-light-primary' },
+          { name: '药品住院', parent: '孕期与医疗', count: 19, amount: 12905, pct: 9, color: 'bg-expense' },
+          { name: '生活费', parent: '家庭支出', count: 20, amount: 12400, pct: 9, color: 'bg-light-secondary' },
+          { name: '教育', parent: '宝宝费用', count: 16, amount: 7200, pct: 5, color: 'bg-income' },
+          { name: '人身保险', parent: '金融保险', count: 18, amount: 6787, pct: 5, color: 'bg-light-primary' },
+          { name: '中餐', parent: '一日三餐', count: 196, amount: 4120, pct: 3, color: 'bg-expense' },
+          { name: '晚餐', parent: '一日三餐', count: 172, amount: 3240, pct: 2, color: 'bg-expense' }
+        ]
+      },
+      all: {
+        start: '2020-01-01',
+        end: '2026-10-11',
+        subtitle: '2020年–2026年 · 全周期账本透视',
+        expense: 618420.00,
+        income: 167198.00,
+        dailyAvg: 342.10,
+        engel: 18,
+        fixedRatio: 55,
+        savingsNote: '部分年份工资收入未全量补录，建议开启固定发薪日自动记账',
+        bars: [
+          { label: '5月', exp: 33810, inc: 14500, hExp: 68, hInc: 34 },
+          { label: '6月', exp: 20890, inc: 14500, hExp: 44, hInc: 34 },
+          { label: '7月', exp: 21940, inc: 14800, hExp: 46, hInc: 36 },
+          { label: '8月', exp: 43758, inc: 14800, hExp: 88, hInc: 36 },
+          { label: '9月', exp: 19860, inc: 15200, hExp: 42, hInc: 38 },
+          { label: '10月', exp: 8243, inc: 420, hExp: 20, hInc: 5 }
+        ],
+        structureMix: { fixed: 55, special: 22, flexible: 23 },
+        categories: [
+          { name: '金融保险', tag: '刚性', pct: 42, amount: 259736, count: 186, color: 'bg-light-primary', topSubs: [{ name: '房贷', amount: 142000 }, { name: '欠债还款', amount: 94200 }, { name: '人身保险', amount: 23536 }] },
+          { name: '家庭与生活', tag: '刚性', pct: 26, amount: 160789, count: 642, color: 'bg-light-secondary', topSubs: [{ name: '生活费', amount: 88400 }, { name: '日常用品', amount: 34600 }, { name: '物业水电', amount: 37789 }] },
+          { name: '孕期与医疗', tag: '专项', pct: 18, amount: 111315, count: 214, color: 'bg-expense', topSubs: [{ name: '孕期检查', amount: 68500 }, { name: '药品住院', amount: 29400 }, { name: '挂号', amount: 13415 }] },
+          { name: '一日三餐', tag: '刚性', pct: 14, amount: 86578, count: 2410, color: 'bg-income', topSubs: [{ name: '中餐', amount: 39200 }, { name: '晚餐', amount: 31800 }, { name: '早餐', amount: 15578 }] }
+        ],
+        subCategories: [
+          { name: '房贷', parent: '金融保险', count: 72, amount: 142000, pct: 23, color: 'bg-light-primary' },
+          { name: '欠债还款', parent: '金融保险', count: 58, amount: 94200, pct: 15, color: 'bg-light-primary' },
+          { name: '生活费', parent: '家庭与生活', count: 140, amount: 88400, pct: 14, color: 'bg-light-secondary' },
+          { name: '孕期检查', parent: '孕期与医疗', count: 64, amount: 68500, pct: 11, color: 'bg-expense' },
+          { name: '中餐', parent: '一日三餐', count: 890, amount: 39200, pct: 6, color: 'bg-income' },
+          { name: '日常用品', parent: '家庭与生活', count: 268, amount: 34600, pct: 6, color: 'bg-light-secondary' }
+        ]
+      }
+    };
+
+    const INCOME_HISTORY = [
+      { year: '2024年 · 工资收入', meta: '4 笔 · 主动收入 · 占比 100%', amount: 50042 },
+      { year: '2023年 · 工资收入', meta: '2 笔 · 主动收入 · 占比 100%', amount: 22703 },
+      { year: '2022年 · 工资收入', meta: '4 笔 · 主动收入 · 占比 100%', amount: 42841 },
+      { year: '2020年 · 工资收入', meta: '5 笔 · 主动收入 · 占比 100%', amount: 51612 }
+    ];
+
+    function fmt(n) {
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getActiveDateRange() {
+      if (currentPeriod === 'custom') {
+        return { start: customStartDate, end: customEndDate };
+      }
+      const p = PERIOD_DATA[currentPeriod] || PERIOD_DATA.year;
+      return { start: p.start, end: p.end };
+    }
+
+    function getActiveData() {
+      if (currentPeriod !== 'custom') return PERIOD_DATA[currentPeriod];
+      const base = customStartDate >= '2026-10-01' ? PERIOD_DATA.month : (customStartDate >= '2026-07-01' ? PERIOD_DATA.quarter : PERIOD_DATA.year);
+      const startMs = new Date(customStartDate + 'T00:00:00').getTime();
+      const endMs = new Date(customEndDate + 'T00:00:00').getTime();
+      const days = Math.max(1, Math.round((endMs - startMs) / 86400000) + 1);
+      const baseDays = customStartDate >= '2026-10-01' ? 11 : (customStartDate >= '2026-07-01' ? 103 : 284);
+      const ratio = Math.max(0.15, Math.min(1.4, days / baseDays));
+      const customSubtitle = customRangeMode === 'month'
+        ? `${customStartDate.slice(0, 7).replace('-', '年')}月 – ${customEndDate.slice(0, 7).replace('-', '年')}月 · 共 ${days} 天`
+        : `${customStartDate.replace(/-/g, '.')} – ${customEndDate.replace(/-/g, '.')} · 共 ${days} 天`;
+      return {
+        ...base,
+        start: customStartDate,
+        end: customEndDate,
+        subtitle: customSubtitle,
+        expense: Number((base.expense * ratio).toFixed(2)),
+        income: Number((base.income * ratio).toFixed(2)),
+        dailyAvg: Number(((base.expense * ratio) / days).toFixed(2)),
+        categories: base.categories.map(c => ({
+          ...c,
+          amount: Math.round(c.amount * ratio),
+          count: Math.max(1, Math.round(c.count * ratio)),
+          topSubs: (c.topSubs || []).map(ts => ({
+            ...ts,
+            amount: Math.round(ts.amount * ratio)
+          }))
+        })),
+        subCategories: base.subCategories.map(s => ({
+          ...s,
+          amount: Math.round(s.amount * ratio),
+          count: Math.max(1, Math.round(s.count * ratio))
+        }))
+      };
+    }
+
+    function buildLedgerHref({ type = 'expense', cat = '', q = '' }) {
+      const { start, end } = getActiveDateRange();
+      const params = new URLSearchParams();
+      if (type) params.set('type', type);
+      if (cat) params.set('cat', cat);
+      if (q) params.set('q', q);
+      if (start) params.set('start', start);
+      if (end) params.set('end', end);
+      return `../transaction-ledger/TransactionLedger.html?${params.toString()}`;
+    }
+
+    function renderAnalytics() {
+      const data = getActiveData();
+      document.getElementById('analyticsSubtitle').textContent = data.subtitle;
+      const main = document.getElementById('analyticsMain');
+
+      if (currentLens === 'cashflow') {
+        const net = data.income - data.expense;
+        const netText = net >= 0 ? `+¥${fmt(net)}` : `¥${fmt(Math.abs(net))}`;
+        const netLabel = net >= 0 ? '净结余（收入 - 支出）' : '净现金流缺口（支出大于收入）';
+        const netColor = net >= 0 ? 'text-income' : 'text-expense';
+        const savingsRate = data.income > 0 ? Math.round(((data.income - data.expense) / data.income) * 100) : 0;
+        const savingsBadge = savingsRate >= 0 ? `储蓄率 ${savingsRate}%` : '待补录工资收入';
+
+        main.innerHTML = `
+          <section class="rounded-xl bg-gradient-to-br from-light-surface-container-lowest via-light-surface-container-lowest to-light-surface-variant border border-light-outline-variant p-5 flex flex-col gap-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-col gap-1">
+                <span class="font-body text-[12px] font-medium text-light-on-surface-variant">${netLabel}</span>
+                <span class="font-display text-[26px] leading-tight font-extrabold tracking-tight ${netColor} tabular-nums">${netText}</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] font-medium shrink-0">${savingsBadge}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant px-3.5 py-2.5 flex flex-col gap-0.5">
+                <span class="font-body text-[12px] text-light-on-surface-variant">期间总支出</span>
+                <span class="font-display text-[16px] font-bold text-light-on-surface tabular-nums">¥${fmt(data.expense)}</span>
+              </div>
+              <div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant px-3.5 py-2.5 flex flex-col gap-0.5">
+                <span class="font-body text-[12px] text-light-on-surface-variant">期间总收入</span>
+                <span class="font-display text-[16px] font-bold text-income tabular-nums">+¥${fmt(data.income)}</span>
+              </div>
+            </div>
+
+            <div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant p-3.5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-body text-[12px] font-semibold text-light-on-surface shrink-0">月度收支现金流对比</span>
+                <span id="cfHint" class="font-mono-num text-[12px] text-light-primary truncate">${data.bars[data.bars.length - 1].label} 收入 +¥${data.bars[data.bars.length - 1].inc.toLocaleString()} · 支出 ¥${data.bars[data.bars.length - 1].exp.toLocaleString()}</span>
+              </div>
+              <div class="grid gap-2 items-end h-28 pt-2" style="grid-template-columns: repeat(${data.bars.length}, minmax(0, 1fr));">
+                ${data.bars.map(b => `
+                  <button type="button" data-cf="${b.label} 收入 +¥${b.inc.toLocaleString()} · 支出 ¥${b.exp.toLocaleString()}" class="cf-bar flex flex-col items-center gap-1.5 h-full justify-end">
+                    <div class="w-full flex items-end justify-center gap-1 h-full">
+                      <div class="w-2 rounded-t-sm bg-light-primary" style="height:${b.hExp}%"></div>
+                      <div class="w-2 rounded-t-sm bg-income" style="height:${b.hInc}%"></div>
+                    </div>
+                    <span class="font-mono-num text-[12px] text-light-on-surface-variant">${b.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex items-center justify-between text-[12px] text-light-on-surface-variant pt-1 border-t border-light-outline-variant">
+                <span class="inline-flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-light-primary inline-block"></i>月度支出</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-income inline-block"></i>月度收入（含工资）</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-3 gap-2.5" aria-label="核心财务指标">
+            <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 flex flex-col gap-1 shadow-sm">
+              <span class="font-body text-[12px] text-light-on-surface-variant">日均支出</span>
+              <span class="font-display text-[15px] font-bold text-light-on-surface tabular-nums">¥${Math.round(data.dailyAvg).toLocaleString()}</span>
+            </div>
+            <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 flex flex-col gap-1 shadow-sm">
+              <span class="font-body text-[12px] text-light-on-surface-variant">恩格尔系数</span>
+              <span class="font-display text-[15px] font-bold text-light-primary tabular-nums">${data.engel}%</span>
+            </div>
+            <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 flex flex-col gap-1 shadow-sm">
+              <span class="font-body text-[12px] text-light-on-surface-variant">刚性占比</span>
+              <span class="font-display text-[15px] font-bold text-expense tabular-nums">${data.fixedRatio}%</span>
+            </div>
+          </section>
+
+          <div class="rounded-lg bg-light-surface-variant/70 border border-light-outline-variant px-4 py-3 flex items-start gap-2.5">
+            <span class="text-[14px] leading-snug">💡</span>
+            <p class="font-body text-[12px] text-light-on-surface leading-relaxed text-balance">${data.savingsNote}</p>
+          </div>
+        `;
+
+        document.querySelectorAll('.cf-bar').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('cfHint').textContent = btn.dataset.cf;
+          });
+        });
+      }
+
+      if (currentLens === 'structure') {
+        const m = data.structureMix;
+        const parentNames = ['all', ...new Set(data.subCategories.map(s => s.parent))];
+        const visibleSubs = subFilterParent === 'all'
+          ? data.subCategories
+          : data.subCategories.filter(s => s.parent === subFilterParent);
+
+        const renderPctBar = (pct, color, barWidthPct = pct) => {
+          const w = Math.max(barWidthPct, 6);
+          if (w >= 18) {
+            return `
+              <div class="w-full h-5 rounded-full bg-light-surface-container-low p-0.5 flex items-center overflow-hidden">
+                <div class="h-full rounded-full ${color} flex items-center justify-end px-2 shadow-sm" style="width:${w}%">
+                  <span class="font-mono-num text-[12px] font-semibold text-white leading-none">${pct}%</span>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="w-full h-5 rounded-full bg-light-surface-container-low p-0.5 flex items-center overflow-hidden">
+              <div class="h-full rounded-full ${color} shrink-0 shadow-sm" style="width:${w}%"></div>
+              <span class="font-mono-num text-[12px] font-semibold text-light-on-surface px-2 leading-none">${pct}%</span>
+            </div>
+          `;
+        };
+
+        main.innerHTML = `
+          <section class="rounded-xl bg-gradient-to-br from-light-surface-container-lowest via-light-surface-container-lowest to-light-surface-variant border border-light-outline-variant p-4 flex flex-col gap-3.5 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-body text-[12px] font-medium text-light-on-surface-variant">消费性质拆解 · 期间总支出</span>
+                <span class="font-display text-[22px] leading-tight font-extrabold tracking-tight text-light-on-surface tabular-nums">¥${fmt(data.expense)}</span>
+              </div>
+              <div class="px-3 py-1.5 rounded-lg bg-light-surface-container-lowest/90 border border-light-outline-variant flex flex-col items-end shrink-0">
+                <span class="font-body text-[12px] text-light-on-surface-variant">日均支出</span>
+                <span class="font-display text-[15px] font-bold text-light-on-surface tabular-nums">¥${Math.round(data.dailyAvg).toLocaleString()}</span>
+              </div>
+            </div>
+
+            <div class="w-full h-2 rounded-full overflow-hidden flex gap-0.5 bg-light-surface-container-low">
+              <div class="h-full bg-light-primary" style="width:${m.fixed}%"></div>
+              <div class="h-full bg-expense" style="width:${m.special}%"></div>
+              <div class="h-full bg-income" style="width:${m.flexible}%"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/70 px-2 py-2 flex flex-col items-center gap-0.5">
+                <span class="inline-flex items-center gap-1 font-body text-[12px] text-light-on-surface-variant"><i class="w-1.5 h-1.5 rounded-full bg-light-primary inline-block"></i>刚性必要</span>
+                <span class="font-display text-[14px] font-bold text-light-primary tabular-nums">${m.fixed}%</span>
+              </div>
+              <div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/70 px-2 py-2 flex flex-col items-center gap-0.5">
+                <span class="inline-flex items-center gap-1 font-body text-[12px] text-light-on-surface-variant"><i class="w-1.5 h-1.5 rounded-full bg-expense inline-block"></i>阶段专项</span>
+                <span class="font-display text-[14px] font-bold text-expense tabular-nums">${m.special}%</span>
+              </div>
+              <div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/70 px-2 py-2 flex flex-col items-center gap-0.5">
+                <span class="inline-flex items-center gap-1 font-body text-[12px] text-light-on-surface-variant"><i class="w-1.5 h-1.5 rounded-full bg-income inline-block"></i>弹性可调</span>
+                <span class="font-display text-[14px] font-bold text-income tabular-nums">${m.flexible}%</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Primary vs Secondary Category Level Switcher -->
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <div role="tablist" aria-label="分类统计层级" class="p-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center gap-1 shadow-sm">
+              <button type="button" data-level="primary" class="struct-level-btn px-3.5 py-1 rounded-full font-body text-[12px] ${structureLevel === 'primary' ? 'bg-light-secondary text-light-on-secondary font-semibold' : 'text-light-on-surface-variant font-medium'}">一级分类统计</button>
+              <button type="button" data-level="secondary" class="struct-level-btn px-3.5 py-1 rounded-full font-body text-[12px] ${structureLevel === 'secondary' ? 'bg-light-secondary text-light-on-secondary font-semibold' : 'text-light-on-surface-variant font-medium'}">二级分类统计</button>
+            </div>
+            ${structureLevel === 'primary' ? `
+              <button type="button" id="toggleAllPrimaryBtn" class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-body text-[12px] font-semibold shadow-sm whitespace-nowrap">${openPriIndices.size >= data.categories.length ? '全部收起' : '全部展开'}</button>
+            ` : `
+              <span class="font-body text-[12px] text-light-on-surface-variant">共 ${visibleSubs.length} 个子类</span>
+            `}
+          </div>
+
+          ${structureLevel === 'primary' ? `
+            <section class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant shadow-sm">
+              ${data.categories.map((c, i) => {
+                const isOpen = openPriIndices.has(i);
+                return `
+                <div class="p-4 flex flex-col gap-2.5">
+                  <button type="button" data-pri-acc-idx="${i}" class="pri-acc-btn w-full flex flex-col gap-2 text-left">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-body text-[14px] font-bold text-light-on-surface">${c.name}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] shrink-0">${c.tag} · ${c.count} 笔</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="font-display text-[15px] font-bold text-light-on-surface tabular-nums">¥${c.amount.toLocaleString()}</span>
+                        <span class="font-body text-[12px] text-light-on-surface-variant">${isOpen ? '▴' : '▾'}</span>
+                      </div>
+                    </div>
+                    ${renderPctBar(c.pct, c.color)}
+                  </button>
+                  ${isOpen ? `
+                    <div class="pt-1 flex flex-col gap-2">
+                      <div class="flex items-center justify-between">
+                        <span class="font-body text-[12px] text-light-on-surface-variant">占比前三二级分类</span>
+                        <a href="${buildLedgerHref({ cat: c.name })}" class="font-body text-[12px] font-semibold text-light-primary">看大类明细 ›</a>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${(c.topSubs || []).slice(0, 3).map(ts => `
+                          <a href="${buildLedgerHref({ cat: c.name, q: ts.name })}" class="px-2.5 py-1 rounded-full bg-light-surface-container-low hover:bg-light-surface-variant text-light-on-surface font-body text-[12px] inline-flex items-center gap-1 transition-colors">
+                            <span>${ts.name}</span>
+                            <span class="font-mono-num text-light-on-surface-variant">¥${ts.amount.toLocaleString()}</span>
+                            <span class="text-light-primary">›</span>
+                          </a>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+              }).join('')}
+            </section>
+          ` : `
+            <section class="flex flex-col gap-2.5">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                ${parentNames.map(p => `
+                  <button type="button" data-sub-parent="${p}" class="sub-parent-chip shrink-0 px-3 py-1 rounded-full font-body text-[12px] ${subFilterParent === p ? 'bg-light-surface-variant border border-light-primary text-light-primary font-semibold' : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-medium'}">${p === 'all' ? '全部二级' : p}</button>
+                `).join('')}
+              </div>
+
+              <ul class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-4 shadow-sm">
+                ${visibleSubs.map(s => `
+                  <li>
+                    <a href="${buildLedgerHref({ cat: s.parent, q: s.name })}" class="flex flex-col gap-2 group">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="font-body text-[13px] font-semibold text-light-on-surface group-hover:text-light-primary transition-colors">${s.name}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-body text-[12px] shrink-0">${s.parent}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="font-mono-num text-[12px] text-light-on-surface-variant">${s.count} 笔</span>
+                          <span class="font-display text-[14px] font-bold text-light-on-surface tabular-nums">¥${s.amount.toLocaleString()}</span>
+                          <span class="font-body text-[13px] text-light-on-surface-variant">›</span>
+                        </div>
+                      </div>
+                      ${renderPctBar(s.pct, s.color, Math.min(100, s.pct * 3))}
+                    </a>
+                  </li>
+                `).join('')}
+              </ul>
+            </section>
+          `}
+        `;
+
+        document.querySelectorAll('.struct-level-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            structureLevel = btn.dataset.level;
+            renderAnalytics();
+          });
+        });
+
+        const toggleAllBtn = document.getElementById('toggleAllPrimaryBtn');
+        if (toggleAllBtn) {
+          toggleAllBtn.addEventListener('click', () => {
+            if (openPriIndices.size >= data.categories.length) {
+              openPriIndices.clear();
+            } else {
+              openPriIndices = new Set(data.categories.map((_, idx) => idx));
+            }
+            renderAnalytics();
+          });
+        }
+
+        document.querySelectorAll('.pri-acc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.priAccIdx);
+            if (openPriIndices.has(idx)) {
+              openPriIndices.delete(idx);
+            } else {
+              openPriIndices.add(idx);
+            }
+            renderAnalytics();
+          });
+        });
+
+        document.querySelectorAll('.sub-parent-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            subFilterParent = btn.dataset.subParent;
+            renderAnalytics();
+          });
+        });
+      }
+
+      if (currentLens === 'income') {
+        main.innerHTML = `
+          <section class="rounded-xl bg-gradient-to-br from-light-surface-container-lowest via-light-surface-container-lowest to-income-container border border-light-outline-variant p-5 flex flex-col gap-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-[12px] font-medium text-light-on-surface-variant">账本累计记录收入（2020–2026）</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-income-container text-income font-body text-[12px] font-semibold">单一来源度高</span>
+            </div>
+            <span class="font-display text-[28px] leading-tight font-extrabold tracking-tight text-income tabular-nums">+¥167,198.00</span>
+            <p class="font-body text-[12px] text-light-on-surface-variant">主动收入（工资）占比 97%，被动理财与补贴占比 3%。建议逐步建立副业或稳健理财现金流。</p>
+          </section>
+
+          <section class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="font-body text-[14px] font-bold text-light-on-surface">年度收入稳定性档案</h2>
+              <span class="font-body text-[12px] text-light-on-surface-variant">职业收入为主</span>
+            </div>
+            <ul class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant shadow-sm">
+              ${INCOME_HISTORY.map(item => `
+                <li class="px-4 py-3.5 flex items-center justify-between">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-body text-[14px] font-semibold text-light-on-surface">${item.year}</span>
+                    <span class="font-body text-[12px] text-light-on-surface-variant">${item.meta}</span>
+                  </div>
+                  <span class="font-display text-[15px] font-bold text-income tabular-nums">+¥${fmt(item.amount)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </section>
+        `;
+      }
+
+      if (currentLens === 'habits') {
+        main.innerHTML = `
+          <section class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="font-body text-[14px] font-bold text-light-on-surface">高频小额排行（拿铁因子监测）</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-expense-container text-expense font-body text-[12px] font-semibold">笔数 Top 3</span>
+            </div>
+            <ul class="divide-y divide-light-outline-variant">
+              <li>
+                <a href="${buildLedgerHref({ cat: '一日三餐' })}" class="py-2.5 flex items-center justify-between group">
+                  <div class="flex flex-col">
+                    <span class="font-body text-[13px] font-semibold text-light-on-surface group-hover:text-light-primary">一日三餐 · 早餐/中餐</span>
+                    <span class="font-mono-num text-[12px] text-light-on-surface-variant">531 笔 · 笔均 ¥17.32</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-display text-[14px] font-bold text-light-on-surface tabular-nums">¥9,196</span>
+                    <span class="font-body text-[13px] text-light-on-surface-variant">›</span>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a href="${buildLedgerHref({ cat: '生活开支', q: '零食' })}" class="py-2.5 flex items-center justify-between group">
+                  <div class="flex flex-col">
+                    <span class="font-body text-[13px] font-semibold text-light-on-surface group-hover:text-light-primary">生活开支 · 零食饮料</span>
+                    <span class="font-mono-num text-[12px] text-light-on-surface-variant">142 笔 · 笔均 ¥24.50</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-display text-[14px] font-bold text-light-on-surface tabular-nums">¥3,479</span>
+                    <span class="font-body text-[13px] text-light-on-surface-variant">›</span>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a href="${buildLedgerHref({ cat: '行车交通', q: '打车' })}" class="py-2.5 flex items-center justify-between group">
+                  <div class="flex flex-col">
+                    <span class="font-body text-[13px] font-semibold text-light-on-surface group-hover:text-light-primary">行车交通 · 打车出行</span>
+                    <span class="font-mono-num text-[12px] text-light-on-surface-variant">68 笔 · 笔均 ¥31.20</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-display text-[14px] font-bold text-light-on-surface tabular-nums">¥2,121</span>
+                    <span class="font-body text-[13px] text-light-on-surface-variant">›</span>
+                  </div>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="font-body text-[14px] font-bold text-light-on-surface">异常波动与大额提醒</h2>
+              <span class="font-mono-num text-[12px] text-light-primary">8月峰值 ¥43,758</span>
+            </div>
+            <div class="rounded-md bg-light-surface-container-low p-3 flex flex-col gap-1.5">
+              <span class="font-body text-[13px] font-semibold text-light-on-surface">单月波动主要来自「孕期检查」与「集中还款」</span>
+              <span class="font-body text-[12px] text-light-on-surface-variant leading-relaxed">剔除大额一次性支出后，家庭日常月均生活费稳定在 ¥9,200–¥10,800 区间，消费纪律良好。</span>
+            </div>
+          </section>
+        `;
+      }
+    }
+
+    function syncPeriodButtons() {
+      const customBtn = document.getElementById('analyticsCustomDateToggle');
+      document.querySelectorAll('.period-btn').forEach(b => {
+        const isActive = currentPeriod === b.dataset.period;
+        b.className = isActive
+          ? 'period-btn shrink-0 px-3 py-1 rounded-full bg-light-secondary border border-light-secondary text-light-on-secondary font-body text-[12px] font-semibold'
+          : 'period-btn shrink-0 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium';
+      });
+      if (currentPeriod === 'custom') {
+        if (customRangeMode === 'month') {
+          const sm = customStartDate.slice(2, 7).replace('-', '/');
+          const em = customEndDate.slice(5, 7);
+          customBtn.textContent = `${sm}–${em}月`;
+        } else {
+          const s = customStartDate.slice(5).replace('-', '/');
+          const e = customEndDate.slice(5).replace('-', '/');
+          customBtn.textContent = `${s}–${e}`;
+        }
+        customBtn.className = 'shrink-0 px-3 py-1 rounded-full bg-light-secondary border border-light-secondary text-light-on-secondary font-body text-[12px] font-semibold';
+      } else {
+        customBtn.textContent = '自定义 ›';
+        customBtn.className = 'shrink-0 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium';
+      }
+    }
+
+    document.querySelectorAll('.period-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentPeriod = btn.dataset.period;
+        expandedCat = null;
+        syncPeriodButtons();
+        renderAnalytics();
+      });
+    });
+
+    document.querySelectorAll('.lens-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLens = btn.dataset.lens;
+        document.querySelectorAll('.lens-tab').forEach(b => {
+          b.className = b === btn
+            ? 'lens-tab shrink-0 px-3.5 py-1.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-[12px] font-semibold shadow-sm'
+            : 'lens-tab shrink-0 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-[12px] font-medium';
+        });
+        renderAnalytics();
+      });
+    });
+
+    // Single Porcelain Month-Range & Date-Range Popup
+    const aRangeBackdrop = document.getElementById('analyticsRangeModalBackdrop');
+    const aRangeStartLabel = document.getElementById('aRangeStartLabel');
+    const aRangeEndLabel = document.getElementById('aRangeEndLabel');
+    const aRangeStartPreview = document.getElementById('aRangeStartPreview');
+    const aRangeEndPreview = document.getElementById('aRangeEndPreview');
+    const aMonthRangeView = document.getElementById('aMonthRangeView');
+    const aDayRangeView = document.getElementById('aDayRangeView');
+    const aMonthYearTitle = document.getElementById('aMonthYearTitle');
+    const aMonthGrid = document.getElementById('aMonthGrid');
+    const aRangeCalTitle = document.getElementById('aRangeCalTitle');
+    const aRangeCalGrid = document.getElementById('aRangeCalGrid');
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function syncRangeModeUI() {
+      document.querySelectorAll('.a-range-mode-btn').forEach(b => {
+        const active = b.dataset.rangeMode === customRangeMode;
+        b.className = active
+          ? 'a-range-mode-btn py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-body text-[12px] font-semibold shadow-sm'
+          : 'a-range-mode-btn py-1.5 rounded-full text-light-on-surface-variant font-body text-[12px] font-medium';
+      });
+      aMonthRangeView.hidden = customRangeMode !== 'month';
+      aDayRangeView.hidden = customRangeMode !== 'day';
+      aRangeStartLabel.textContent = customRangeMode === 'month' ? '开始月份' : '开始日期';
+      aRangeEndLabel.textContent = customRangeMode === 'month' ? '结束月份' : '结束日期';
+      if (customRangeMode === 'month') {
+        renderMonthGrid();
+      } else {
+        renderAnalyticsCalendar();
+      }
+    }
+
+    function renderMonthGrid() {
+      aRangeStartPreview.textContent = aMonthDraftStart ? aMonthDraftStart.replace('-', '年') + '月' : '请选择';
+      aRangeEndPreview.textContent = aMonthDraftEnd ? aMonthDraftEnd.replace('-', '年') + '月' : '请选择';
+      aMonthYearTitle.textContent = `${aMonthYear}年`;
+
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${aMonthYear}-${pad2(m)}`;
+        const isStart = aMonthDraftStart === ym;
+        const isEnd = aMonthDraftEnd === ym;
+        const inRange = aMonthDraftStart && aMonthDraftEnd && ym > aMonthDraftStart && ym < aMonthDraftEnd;
+
+        let cls = 'h-10 rounded-full font-body text-[13px] transition-colors ';
+        if (isStart || isEnd) {
+          cls += 'bg-light-secondary text-light-on-secondary font-semibold';
+        } else if (inRange) {
+          cls += 'bg-light-surface-variant text-light-primary font-semibold';
+        } else {
+          cls += 'bg-light-surface-container-low/70 text-light-on-surface hover:bg-light-surface-container-low';
+        }
+
+        html += `<button type="button" data-ym="${ym}" class="a-month-cell ${cls}">${m}月</button>`;
+      }
+
+      aMonthGrid.innerHTML = html;
+      aMonthGrid.querySelectorAll('.a-month-cell').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.ym;
+          if (!aMonthDraftStart || (aMonthDraftStart && aMonthDraftEnd)) {
+            aMonthDraftStart = picked;
+            aMonthDraftEnd = '';
+          } else if (picked < aMonthDraftStart) {
+            aMonthDraftEnd = aMonthDraftStart;
+            aMonthDraftStart = picked;
+          } else {
+            aMonthDraftEnd = picked;
+          }
+          renderMonthGrid();
+        });
+      });
+    }
+
+    function renderAnalyticsCalendar() {
+      aRangeStartPreview.textContent = aDraftStart || '请选择';
+      aRangeEndPreview.textContent = aDraftEnd || '请选择';
+      aRangeCalTitle.textContent = `${aRangeCalYear}年 ${aRangeCalMonth + 1}月`;
+
+      const firstDay = new Date(aRangeCalYear, aRangeCalMonth, 1).getDay();
+      const daysInMonth = new Date(aRangeCalYear, aRangeCalMonth + 1, 0).getDate();
+      let html = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        html += '<span></span>';
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${aRangeCalYear}-${pad2(aRangeCalMonth + 1)}-${pad2(d)}`;
+        const isStart = aDraftStart === iso;
+        const isEnd = aDraftEnd === iso;
+        const inRange = aDraftStart && aDraftEnd && iso > aDraftStart && iso < aDraftEnd;
+
+        let cls = 'h-9 w-full rounded-full font-mono-num text-[13px] transition-colors ';
+        if (isStart || isEnd) {
+          cls += 'bg-light-secondary text-light-on-secondary font-bold';
+        } else if (inRange) {
+          cls += 'bg-light-surface-variant text-light-primary font-semibold rounded-none';
+        } else {
+          cls += 'text-light-on-surface hover:bg-light-surface-container-low';
+        }
+
+        html += `<button type="button" data-cal-iso="${iso}" class="a-cal-day ${cls}">${d}</button>`;
+      }
+
+      aRangeCalGrid.innerHTML = html;
+      aRangeCalGrid.querySelectorAll('.a-cal-day').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.calIso;
+          if (!aDraftStart || (aDraftStart && aDraftEnd)) {
+            aDraftStart = picked;
+            aDraftEnd = '';
+          } else if (picked < aDraftStart) {
+            aDraftEnd = aDraftStart;
+            aDraftStart = picked;
+          } else {
+            aDraftEnd = picked;
+          }
+          renderAnalyticsCalendar();
+        });
+      });
+    }
+
+    function openAnalyticsRangeModal() {
+      aDraftStart = customStartDate;
+      aDraftEnd = customEndDate;
+      aMonthDraftStart = customStartDate.slice(0, 7);
+      aMonthDraftEnd = customEndDate.slice(0, 7);
+      aMonthYear = Number(aMonthDraftStart.split('-')[0]) || 2026;
+      const ref = (aDraftStart || '2026-10-01').split('-');
+      aRangeCalYear = Number(ref[0]);
+      aRangeCalMonth = Number(ref[1]) - 1;
+      syncRangeModeUI();
+      aRangeBackdrop.hidden = false;
+    }
+
+    function closeAnalyticsRangeModal() {
+      aRangeBackdrop.hidden = true;
+    }
+
+    document.querySelectorAll('.a-range-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        customRangeMode = btn.dataset.rangeMode;
+        syncRangeModeUI();
+      });
+    });
+
+    document.getElementById('analyticsCustomDateToggle').addEventListener('click', openAnalyticsRangeModal);
+    document.getElementById('aRangeCloseBtn').addEventListener('click', closeAnalyticsRangeModal);
+    aRangeBackdrop.addEventListener('click', (e) => {
+      if (e.target === aRangeBackdrop) closeAnalyticsRangeModal();
+    });
+
+    document.getElementById('aMonthYearPrev').addEventListener('click', () => {
+      aMonthYear -= 1;
+      renderMonthGrid();
+    });
+
+    document.getElementById('aMonthYearNext').addEventListener('click', () => {
+      aMonthYear += 1;
+      renderMonthGrid();
+    });
+
+    document.getElementById('aRangeCalPrev').addEventListener('click', () => {
+      aRangeCalMonth -= 1;
+      if (aRangeCalMonth < 0) {
+        aRangeCalMonth = 11;
+        aRangeCalYear -= 1;
+      }
+      renderAnalyticsCalendar();
+    });
+
+    document.getElementById('aRangeCalNext').addEventListener('click', () => {
+      aRangeCalMonth += 1;
+      if (aRangeCalMonth > 11) {
+        aRangeCalMonth = 0;
+        aRangeCalYear += 1;
+      }
+      renderAnalyticsCalendar();
+    });
+
+    document.getElementById('aRangeClearBtn').addEventListener('click', () => {
+      if (customRangeMode === 'month') {
+        aMonthDraftStart = '';
+        aMonthDraftEnd = '';
+        renderMonthGrid();
+      } else {
+        aDraftStart = '';
+        aDraftEnd = '';
+        renderAnalyticsCalendar();
+      }
+    });
+
+    document.getElementById('aRangeConfirmBtn').addEventListener('click', () => {
+      if (customRangeMode === 'month') {
+        if (!aMonthDraftStart) return;
+        const endYm = aMonthDraftEnd || aMonthDraftStart;
+        const [ey, em] = endYm.split('-').map(Number);
+        const lastDay = new Date(ey, em, 0).getDate();
+        customStartDate = `${aMonthDraftStart}-01`;
+        customEndDate = `${endYm}-${pad2(lastDay)}`;
+      } else {
+        if (!aDraftStart) return;
+        customStartDate = aDraftStart;
+        customEndDate = aDraftEnd || aDraftStart;
+      }
+      currentPeriod = 'custom';
+      expandedCat = null;
+      syncPeriodButtons();
+      closeAnalyticsRangeModal();
+      renderAnalytics();
+    });
+
+    syncPeriodButtons();
+    renderAnalytics();
+  </script>
+
+
+</body></html>

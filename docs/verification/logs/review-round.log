@@ -1,0 +1,421 @@
+00:00 +0: loading <PROJECT>/test/keypad_test.dart
+00:00 +0: <PROJECT>/test/keypad_test.dart: 保留零作为算式首项，不把负结果翻为正金额
+00:00 +1: <PROJECT>/test/keypad_test.dart: 逐分加减和连续求值没有浮点舍入
+00:00 +2: <PROJECT>/test/keypad_test.dart: 编辑自动替换初始金额，变更运算符，无法保存负数或超限金额
+00:00 +3: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +4: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +5: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +6: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +7: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +8: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +9: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +10: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +11: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +12: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +13: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +13 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +13 -1: <PROJECT>/test/backup_test.dart: JSON 覆盖保留当前账本身份，恢复全部自定义分类、图标、顺序、预算和流水 [E]
+  Expected: {
+              'id': 'local',
+              'name': '我的账本',
+              'created': '2024-08-01T00:00:00.000',
+              'budget': 321456,
+              'categories': [
+                {
+                  'id': 's',
+                  'name': '帐篷',
+                  'icon': 'group18.3',
+                  'income': false,
+                  'parentId': 'g'
+                },
+                {
+                  'id': 'g',
+                  'name': '露营',
+                  'icon': 'group0.0',
+                  'income': false,
+                  'parentId': null
+                },
+                {
+                  'id': 'group0',
+                  'name': '一日三餐',
+                  'icon': 'group0.0',
+                  'income': false,
+                  'parentId': null
+                },
+                {
+                  'id': 'group0.0',
+                  'name': '早餐',
+                  'icon': 'group0.0',
+                  'income': false,
+                  'parentId': 'group0'
+                },
+                {
+                  'id': 'group0.1',
+                  'name': '中餐',
+                  'icon': 'group0.1',
+                  'income': false,
+                  'parentId': 'group0'
+                },
+                {
+                  'id': 'group0.2',
+                  'name': '晚餐',
+                  'icon': 'group0.2',
+                  'income': false,
+                  'parentId': 'group0'
+                },
+                {
+                  'id': 'group0.3',
+                  'name': '宵夜',
+                  'icon': 'group0.3',
+                  'income': false,
+                  'parentId': 'group0'
+                },
+                {
+                  'id': 'group1',
+                  'name': '生活开支',
+                  'icon': 'group1.0',
+                  'income': false,
+                  'parentId': null
+                },
+                {
+                  'id': 'group1.0',
+                  'name': '日常用品',
+                  'icon': 'group1.0',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.1',
+                  'name': '买菜',
+                  'icon': 'group1.1',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.2',
+                  'name': '柴米油盐',
+                  'icon': 'group1.2',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.3',
+                  'name': '零食',
+                  'icon': 'group1.3',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.4',
+                  'name': '饮料酒水',
+                  'icon': 'group1.4',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.5',
+                  'name': '水果',
+                  'icon': 'group1.5',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.6',
+                  'name': '牛奶',
+                  'icon': 'group1.6',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.7',
+                  'name': '厨房用品',
+                  'icon': 'group1.7',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.8',
+                  'name': '外出美食',
+                  'icon': 'group1.8',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.9',
+                  'name': '理发',
+                  'icon': 'group1.9',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.10',
+                  'name': '燃气费',
+                  'icon': 'group1.10',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group2',
+                  'name': '行车交通',
+                  'icon': 'group2.0',
+                  'income': false,
+                  'parentId': null
+                },
+                {
+                  'id': 'group2.0',
+                  'name': '打车',
+                  'icon': 'group2.0',
+                  'income': false,
+                  'parentId': 'group2'
+                },
+                {
+                  'id': 'group2.1',
+                  'name': '地铁',
+                  'icon': 'group2.1',
+                  'income': false,
+                  'parentId': 'group2'
+                },
+                {
+                  'id': 'group2.2',
+                  'name': '高铁',
+                  'icon': 'group2.2',
+                  'income': false,
+                  'parentId': 'group2'
+                },
+                {
+                  'id': 'group2.3',
+                  'name': '公交',
+                  'icon': 'group2.3',
+                  'income': false,
+                  'parentId': 'group2'
+                },
+                ...
+              ],
+              'rows': [
+                {
+                  'id': 'new',
+                  'categoryId': 's',
+                  'income': false,
+                  'cents': 1203,
+                  'date': '2026-01-01T00:00:07.015236',
+                  'note': '双人帐'
+                }
+              ]
+            }
+    Actual: {
+              'id': 'local',
+              'name': '我的账本',
+              'created': '2024-08-01T00:00:00.000',
+              'catalogSource': 'source',
+              'budget': 321456,
+              'categories': [
+                {
+                  'id': 's',
+                  'name': '帐篷',
+                  'icon': 'group18.3',
+                  'income': false,
+                  'parentId': 'g'
+                },
+                {
+                  'id': 'g',
+                  'name': '露营',
+                  'icon': 'group0.0',
+                  'income': false,
+                  'parentId': null
+                },
+                {
+                  'id': 'group0',
+                  'name': '一日三餐',
+                  'icon': 'group0.0',
+                  'income': false,
+                  'parentId': null
+                },
+                {
+                  'id': 'group0.0',
+                  'name': '早餐',
+                  'icon': 'group0.0',
+                  'income': false,
+                  'parentId': 'group0'
+                },
+                {
+                  'id': 'group0.1',
+                  'name': '中餐',
+                  'icon': 'group0.1',
+                  'income': false,
+                  'parentId': 'group0'
+                },
+                {
+                  'id': 'group0.2',
+                  'name': '晚餐',
+                  'icon': 'group0.2',
+                  'income': false,
+                  'parentId': 'group0'
+                },
+                {
+                  'id': 'group0.3',
+                  'name': '宵夜',
+                  'icon': 'group0.3',
+                  'income': false,
+                  'parentId': 'group0'
+                },
+                {
+                  'id': 'group1',
+                  'name': '生活开支',
+                  'icon': 'group1.0',
+                  'income': false,
+                  'parentId': null
+                },
+                {
+                  'id': 'group1.0',
+                  'name': '日常用品',
+                  'icon': 'group1.0',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.1',
+                  'name': '买菜',
+                  'icon': 'group1.1',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.2',
+                  'name': '柴米油盐',
+                  'icon': 'group1.2',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.3',
+                  'name': '零食',
+                  'icon': 'group1.3',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.4',
+                  'name': '饮料酒水',
+                  'icon': 'group1.4',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.5',
+                  'name': '水果',
+                  'icon': 'group1.5',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.6',
+                  'name': '牛奶',
+                  'icon': 'group1.6',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.7',
+                  'name': '厨房用品',
+                  'icon': 'group1.7',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.8',
+                  'name': '外出美食',
+                  'icon': 'group1.8',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.9',
+                  'name': '理发',
+                  'icon': 'group1.9',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group1.10',
+                  'name': '燃气费',
+                  'icon': 'group1.10',
+                  'income': false,
+                  'parentId': 'group1'
+                },
+                {
+                  'id': 'group2',
+                  'name': '行车交通',
+                  'icon': 'group2.0',
+                  'income': false,
+                  'parentId': null
+                },
+                {
+                  'id': 'group2.0',
+                  'name': '打车',
+                  'icon': 'group2.0',
+                  'income': false,
+                  'parentId': 'group2'
+                },
+                {
+                  'id': 'group2.1',
+                  'name': '地铁',
+                  'icon': 'group2.1',
+                  'income': false,
+                  'parentId': 'group2'
+                },
+                {
+                  'id': 'group2.2',
+                  'name': '高铁',
+                  'icon': 'group2.2',
+                  'income': false,
+                  'parentId': 'group2'
+                },
+                {
+                  'id': 'group2.3',
+                  'name': '公交',
+                  'icon': 'group2.3',
+                  'income': false,
+                  'parentId': 'group2'
+                },
+                ...
+              ],
+              'rows': [
+                {
+                  'id': 'new',
+                  'categoryId': 's',
+                  'income': false,
+                  'cents': 1203,
+                  'date': '2026-01-01T00:00:07.015236',
+                  'note': '双人帐'
+                }
+              ]
+            }
+     Which: has different length and has extra map key 'catalogSource'
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\backup_test.dart 215:5                         main.<fn>
+
+00:00 +14 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +15 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +16 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +17 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +18 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +19 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +20 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +21 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +22 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +23 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +24 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +25 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +26 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +27 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +28 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +29 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +30 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +31 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:00 +32 -1: <PROJECT>/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:01 +33 -1: Some tests failed.
+
+Failing tests:
+  <PROJECT>/test/backup_test.dart: JSON 覆盖保留当前账本身份，恢复全部自定义分类、图标、顺序、预算和流水

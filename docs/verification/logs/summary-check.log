@@ -1,0 +1,14 @@
+00:00 +0: loading <PROJECT>/test/overview_test.dart
+00:00 +0: <PROJECT>/test/overview_test.dart: (setUpAll)
+00:00 +0: <PROJECT>/test/overview_test.dart: 超过 12 条时仍然显示完整日合计，图例与支出明细一致
+00:01 +1: <PROJECT>/test/analytics_test.dart: 多笔大额收入的储蓄提示不溢出
+00:01 +2: <PROJECT>/test/analytics_test.dart: 本年只统计选中账本年初至今天的支出，按性质进入相符的明细
+00:02 +3: <PROJECT>/test/analytics_test.dart: 按总额排序，展开前三子类和一键收起，二级按父类筛选并跳转
+00:02 +4: <PROJECT>/test/analytics_test.dart: 320 宽空账本可直接切换四个视角和五个时段，取消自定义保留季度
+00:03 +5: <PROJECT>/test/analytics_test.dart: 按月选择收支柱，比较区间金额和储蓄率，明细只含选中月份
+00:04 +6: <PROJECT>/test/analytics_test.dart: 收入按来源和年份汇总，明细限制到选中日期，跨年不串账
+00:05 +7: <PROJECT>/test/analytics_test.dart: 消费次数、峰值和大额支出来自实际账单，依次下钻子类、月份和当天
+00:05 +8: <PROJECT>/test/analytics_test.dart: 320 像素下极小支出、超大金额和长分类名均不溢出，柱图可切换到表格
+00:06 +9: <PROJECT>/test/analytics_test.dart: 账本更新不保留旧金额，切换账本清除子类筛选，没有收入时不推算储蓄率
+00:06 +10: <PROJECT>/test/analytics_test.dart: (tearDownAll)
+00:06 +10: All tests passed!

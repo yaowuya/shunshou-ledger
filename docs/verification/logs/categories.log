@@ -1,0 +1,5 @@
+00:00 +0: loading <PROJECT>/test/categories_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:03 +1: (tearDownAll)
+00:03 +1: All tests passed!

@@ -1,0 +1,7 @@
+Analyzing shunshou-ledger...
+
+  error - The method '_section' isn't defined for the type '_AnalyticsPageState'. Try correcting the name to the name of an existing method, or defining a method named '_section' - lib\analytics.dart:145:7 - undefined_method
+  error - The method '_section' isn't defined for the type '_AnalyticsPageState'. Try correcting the name to the name of an existing method, or defining a method named '_section' - lib\analytics.dart:151:7 - undefined_method
+  error - The method '_detail' isn't defined for the type '_AnalyticsPageState'. Try correcting the name to the name of an existing method, or defining a method named '_detail' - lib\analytics.dart:155:11 - undefined_method
+
+3 issues found. (ran in 9.5s)
