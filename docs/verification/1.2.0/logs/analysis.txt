@@ -1,0 +1,5 @@
+dart format --output=none --set-exit-if-changed lib test tool docs/用户体验验收/04-自动化验收脚本/
+Formatted 72 files (0 changed) in 0.64 seconds.
+
+flutter analyze --no-pub
+No issues found! (ran in 9.1s)

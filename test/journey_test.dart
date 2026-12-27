@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/ledger.dart';
-import 'package:shunshou_ledger/ui.dart';
-import 'package:shunshou_ledger/store.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
 
 void main() {
   setUpAll(
@@ -193,6 +193,39 @@ void main() {
     expect(t.renderObject<RenderParagraph>(result).didExceedMaxLines, isFalse);
     expect(find.text('买菜'), findsNothing);
   });
+  testWidgets('底栏进入和重新进入统计都选本月，年度支出入口仍选本年', (t) async {
+    await open(t);
+    bool selected(String name) => t
+        .widget<Semantics>(
+          find
+              .ancestor(
+                of: find.text(name),
+                matching: find.byWidgetPredicate(
+                  (w) => w is Semantics && w.properties.selected != null,
+                ),
+              )
+              .first,
+        )
+        .properties
+        .selected!;
+    final now = DateTime.now();
+    await tap(t, '统计');
+    expect(selected('本月'), isTrue);
+    expect(
+      find.textContaining(isoDay(DateTime(now.year, now.month))),
+      findsWidgets,
+    );
+    await tap(t, '概览');
+    await tap(t, '${now.year}年支出 ›');
+    expect(selected('本年'), isTrue);
+    await tap(t, '期间总支出');
+    await tap(t, '统计');
+    expect(selected('本年'), isTrue);
+    await tap(t, '概览');
+    await tap(t, '统计');
+    expect(selected('本月'), isTrue);
+  });
+
   testWidgets('从首页本月收入进入明细，点底栏统计也保留收入来源和月份', (t) async {
     await open(t);
     await tap(t, '本月收入 ›');

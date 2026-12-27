@@ -1,0 +1,2 @@
+flutter test --no-pub -r expanded
+00:37 +174: All tests passed!

@@ -2,7 +2,7 @@
 
 用 Flutter 实现的离线个人记账应用。首次打开会创建空的「家庭账本」，收支均为零，月预算未设置。可以直接开始记录，或进入「设置 → 当前账本 → 新建」另建账本。预算、流水、分类和备份按账本独立保存。
 
-[设计与交互](docs/设计与交互.md) · [1.1.0 主题、性能与 MuMu 验证](docs/verification/1.1.0/README.md) · [1.0.2 操作走查和验证](docs/verification/1.0.2/README.md) · [Stitch 设计归档](docs/stitch/README.md) · [1.0.1 验证与截图](docs/verification/1.0.1/README.md) · [1.0.0 历史记录](docs/verification/README.md)
+[1.2.0 分层、统计与备份验证](docs/verification/1.2.0/README.md) · [设计与交互](docs/设计与交互.md) · [1.1.0 主题、性能与 MuMu 验证](docs/verification/1.1.0/README.md) · [1.0.2 操作走查和验证](docs/verification/1.0.2/README.md) · [Stitch 设计归档](docs/stitch/README.md) · [1.0.1 验证与截图](docs/verification/1.0.1/README.md) · [1.0.0 历史记录](docs/verification/README.md)
 
 ## 操作
 
@@ -10,7 +10,8 @@
 - 新记支出时，按设备本地时间预选三餐。11 点前选「早餐」，11 点起选「中餐」（午餐），17 点起选「晚餐」。可以直接改选。编辑或「再记一笔」仍沿用原账单分类。
 - 支出「常用」最多 12 项，按当前账本的使用次数和最近记录排序。预选的餐别没排进前 12 项时，会放在最后一格。点日期旁的「备注」打开居中编辑框，点「完成」后可从「已备注」修改或清空。关闭弹窗会保留上次确认的内容。确认新备注后，如果账单还没保存就返回，可以选择继续填写或放弃。
 - 在概览或明细点一笔记录查看详情，左滑可编辑或删除。删除前可核对金额、分类、时间和备注。明细默认只展开分类栏，点右侧「筛选」显示搜索和时间选项。「收起」保留条件，「重置筛选」恢复全部记录。
-- 统计提供支出结构、收支结余、收入来源和消费洞察四个视角。点分类、柱图或汇总金额可查看对应明细，返回后保留原来的视角和时间范围。
+- 概览环图从正上方顺时针按当月支出金额从大到小排列，图例按行同步，颜色与分类绑定。点图例可查看该组明细。
+- 底栏「统计」默认显示本月 1 日至今天，概览的年度支出卡仍打开本年。统计提供支出结构、收支结余、收入来源和消费洞察四个视角。点分类、柱图或汇总金额可查看对应明细，返回后保留原来的视角和时间范围。
 - 在「设置 → 主题外观」选择「跟随系统」或「卡通版」。默认随手机切换白瓷和黑夜；卡通版保持亮黄配色。重启和切换账本会保留选择，备份与导入不会覆盖主题。
 - 在设置中维护两级分类、144 项预置图标及月度预算。
 
@@ -20,7 +21,17 @@
 
 ## 数据和备份
 
-账本保存在应用私有目录，按人民币分存储，使用设备本地时间。应用不需要联网、账户或 Stitch 凭证。账本文件和导出的快照为明文，请妥善保管。**卸载或清除应用数据前，请把 JSON 快照另存到应用目录之外。**
+账本保存在应用私有目录，按人民币分存储，使用设备本地时间。日常记账和本地备份无需联网或注册。账本文件和导出的快照为明文，含金额、分类及备注。**卸载或清除应用数据前，请把 JSON 快照另存到应用目录之外。**
+
+### 设置 → 备份与网盘
+
+- **本地自动备份**：只在打开应用或从后台返回前台时检查所有账本。每个账本在本地日期当天首次检查时保存一份完整 JSON，不在后台、午夜或每次记账时执行。当天再打开不会改写已验证的快照；需要保存当天后续变更，请手动备份。未打开的日期不补建。失败时保留旧文件，下次打开再试。
+- **自动备份记录**：每个账本单独保留最近 7 份。展开后可以点日期预览恢复，或点右侧按钮另存。手动、升级前和覆盖前的快照仍在「最近本地快照」，不参与轮换，设置顶部「快照数」只统计这组。卸载会删除两类本地快照。
+- **百度网盘、夸克网盘**：先在网盘客户端登录。点「选择网盘」并确认后，顺手记生成当前账本的完整本地快照，在系统分享面板选择相应客户端，再在客户端确认保存。不同版本对 JSON 文件支持不同，未显示时可先「另存这份快照」，再从网盘上传。分享面板打开不代表云端已保存。
+- **WebDAV**：在要上传的账本内填入已有的 HTTPS 目录（例如 `https://example.com/dav/backup/`，使用标准域名或 Punycode）、用户名和应用密码。服务器需支持 Basic 认证、`PROPFIND` 和 `PUT`，证书须受系统信任。使用最终目录地址，不跟随重定向。「测试并保存」只验证目录，连接信息存入设备安全存储，不写进账本或快照。手动「立即上传」发送最新完整账本。可按账本开启「每日自动上传」，只在下次打开或返回前台时上传当日自动快照；已记录当天上传成功时不再自动上传。断开连接移除本机凭据，**不会自动删除云端文件**。
+- **恢复云端备份**：从网盘下载 JSON 后，使用「从本地文件导入」预览。HTTPS 只保护传输，云端文件本身没有额外加密，请使用可信的私有目录。
+
+### 手动备份和导入
 
 在「设置 → 生成本地备份」中选择格式和范围。Android 10 及以上点「另存到下载目录」后，可在系统下载目录下的 `Shunshou` 文件夹中找到文件。旧版 Android 与 iOS 使用系统文件选择器。JSON 备份含预算、分类顺序、图标和流水，适合完整恢复。CSV 使用 UTF-8 BOM，适合表格交换。所选范围没有流水时，只能备份 JSON。选择「仅本年」会限制导出流水，覆盖恢复时也只会保留该文件中的记录。
 
@@ -34,9 +45,23 @@
 
 合并时保留本地记录和预算。带编号的相同记录跳过，金额、时间或备注不同的同编号记录会作为冲突副本保留。导出范围内有冲突副本时，CSV 会在上面七列后增加「冲突来源编号」，用于恢复后再次合并原文件时去重。没有冲突副本时仍为七列。旧 CSV 仍可导入，但已丢失的冲突来源无法从金额等信息可靠还原，完整迁移请优先用 JSON。无编号的 CSV 按收支、分类、时间、金额和备注判重，相同内容的不同交易应保留唯一流水编号。预览会分别列出新增流水、跳过的重复项和新增分类，即使没有新流水也可能补入分类。覆盖前请核对目标账本、流水数和 JSON 中的预算变化。再次确认后，应用会先保存当前账本的完整快照。
 
+## 核心代码分层
+
+`lib/` 是 Dart 核心源码，Android 与 iOS 工程提供系统交接和安装配置。项目采用一个 Flutter 包，按职责分目录。页面不直接读写文件、发送网络请求或保存网盘密码。
+
+| 目录 | 职责 | 阅读入口 |
+|---|---|---|
+| `app/` | 组装应用、主题、路由及前台生命周期 | [启动](lib/app/ledger_app.dart)、[导航](lib/app/app_shell.dart) |
+| `presentation/` | 以功能组织页面、输入控制和通用控件 | [概览](lib/presentation/overview/overview_page.dart)、[统计](lib/presentation/analytics/analytics_page.dart)、[设置](lib/presentation/settings/settings_page.dart) |
+| `application/` | 串行提交、手动备份与恢复、前台备份和授权管理 | [账本](lib/application/ledger_store.dart)、[恢复](lib/application/backup_actions.dart)、[自动备份](lib/application/backup_controller.dart) |
+| `domain/` | 纯 Dart 账本校验、查询、统计和导入规则 | [账本](lib/domain/ledger.dart)、[统计](lib/domain/report.dart)、[备份格式](lib/domain/backup.dart) |
+| `data/` | 读写设备文件、系统分享、安全存储和 WebDAV 协议 | [持久化](lib/data/local/ledger_file.dart)、[每日快照](lib/data/local/daily_backup.dart)、[系统交接](lib/data/platform/backup_transfer.dart)、[WebDAV](lib/data/remote/webdav.dart) |
+
+[分层测试](test/layers_test.dart)检查依赖方向、循环引用和未接入的源码。表现层只使用应用层和领域层，应用层组合数据层和领域层，数据层不引用页面或应用控制器。无需 Flutter 运行时即可在命令行核对领域计算。
+
 ## 本地开发
 
-本机使用 Flutter 3.47.8 stable、Dart 3.13.7、Android SDK 36。入口为 [lib/main.dart](lib/main.dart)，配色在 [lib/palette.dart](lib/palette.dart)，通用组件在 [lib/ui.dart](lib/ui.dart)。[概览汇总](lib/overview_summary.dart)与[明细查询](lib/filter.dart)基于只读账本快照，按实际日期、筛选和账本变更更新。生成的 Android 包名为 `com.shunshou.shunshou_ledger`。iOS 工程需在 macOS 与 Xcode 上单独构建。
+本机使用 Flutter 3.47.8 stable、Dart 3.13.7、Android SDK 36。入口为 [lib/main.dart](lib/main.dart)，配色在 [palette.dart](lib/presentation/shared/palette.dart)，通用组件在 [ui.dart](lib/presentation/shared/ui.dart)。[概览汇总](lib/domain/overview_summary.dart)与[明细查询](lib/domain/filter.dart)基于只读账本快照，按实际日期、筛选和账本变更更新。生成的 Android 包名为 `com.shunshou.shunshou_ledger`。iOS 工程需在 macOS 与 Xcode 上单独构建。
 
 ```powershell
 flutter pub get

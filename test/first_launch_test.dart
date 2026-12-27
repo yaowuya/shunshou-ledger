@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/backup.dart';
-import 'package:shunshou_ledger/ledger.dart';
-import 'package:shunshou_ledger/store.dart';
+import 'package:shunshou_ledger/domain/backup.dart';
+import 'package:shunshou_ledger/data/local/backup_files.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
 
 import 'legacy_fixture.dart';
 
@@ -52,7 +53,7 @@ void main() {
     expect(store.book.rows, isEmpty);
     expect(store.book.id, old.id);
     expect(store.book.budget, old.budget);
-    final backups = await Backup.history(dir, store.book);
+    final backups = await BackupFiles.history(dir, store.book);
     expect(
       Backup.preview(
         store.book,
@@ -61,7 +62,7 @@ void main() {
       old.toJson(),
     );
     expect((await LedgerStore.open(dir)).book.rows, isEmpty);
-    expect(await Backup.history(dir, store.book), hasLength(1));
+    expect(await BackupFiles.history(dir, store.book), hasLength(1));
     // 升级后的显式恢复不能在下一次启动被再次清理。
     await store.replace(old, expected: store.book);
     expect((await LedgerStore.open(dir)).book.rows.length, 6);
@@ -141,7 +142,7 @@ void main() {
     await s.delete(tx.id);
     final reopened = await LedgerStore.open(dir);
     expect(reopened.book.rows, isEmpty);
-    expect(await Backup.history(dir, reopened.book), hasLength(1));
+    expect(await BackupFiles.history(dir, reopened.book), hasLength(1));
   });
   test('未识别的版本不能覆盖原账本', () async {
     const input = '{"version":99,"books":[]}';

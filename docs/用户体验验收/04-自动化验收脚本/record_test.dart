@@ -10,14 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart';
 
-import 'package:shunshou_ledger/backup.dart';
-import 'package:shunshou_ledger/bills.dart';
-import 'package:shunshou_ledger/entry.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/domain/backup.dart';
+import 'package:shunshou_ledger/data/local/backup_files.dart';
+import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/overview.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/presentation/overview/overview_page.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 void main() {
   setUpAll(
@@ -2109,7 +2110,7 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('record-export-');
     try {
       final file = await t.runAsync(
-        () => Backup.snapshot(
+        () => BackupFiles.snapshot(
           dir,
           book,
           Backup.filename(book, csv: false),

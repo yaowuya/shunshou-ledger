@@ -1,0 +1,7 @@
+Source checks only. No device or iOS build.
+PASS iOS static: 19 icon slots, 15 opaque RGB PNGs at required dimensions
+PASS iOS static: 1024 master matches selected porcelain artwork
+PASS iOS static: no UIBackgroundModes, Keychain group configured for 3 app build configurations
+PASS iOS static: foreground share sheet, iPad anchor, file validation and activity completion handler present
+PASS Android static: system backup disabled, app-scoped nonexported URI provider
+PASS Android static: backup-share cache only, read grant without write grant or blanket per-app grants

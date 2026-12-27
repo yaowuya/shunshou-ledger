@@ -9,11 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart' as platform;
 
-import 'package:shunshou_ledger/categories.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/presentation/categories/categories_page.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 const meals = ['早餐', '中餐', '晚餐', '宵夜'];
 const salaries = ['工资收入', '奖金收入', '加班收入', '理财收入', '利息收入', '兼职收入'];

@@ -1,6 +1,7 @@
 package com.shunshou.shunshou_ledger
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
@@ -8,17 +9,29 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import android.view.View
+import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.IOException
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     private val createDocument = 7124
     private var pending: Pair<File, MethodChannel.Result>? = null
+    private var pendingShare: MethodChannel.Result? = null
+    private val jsonName = Regex(
+        """(?!(?:con|prn|aux|nul|com\p{N}|lpt\p{N})\.)[\p{L}\p{N}_-]+(?: [\p{L}\p{N}_-]+)*\.json""",
+        RegexOption.IGNORE_CASE,
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +44,10 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shunshou/backup")
             .setMethodCallHandler { call, result ->
+                if (call.method == "shareBackup") {
+                    shareBackup((call.arguments as? Map<*, *>)?.get("path") as? String, result)
+                    return@setMethodCallHandler
+                }
                 if (call.method != "saveCopy") {
                     result.notImplemented()
                     return@setMethodCallHandler
@@ -60,6 +77,114 @@ class MainActivity : FlutterActivity() {
                     result.error("export", "无法另存，本地快照已保留", null)
                 }
             }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        if (!hasFocus) cancelPendingShare()
+        super.onWindowFocusChanged(hasFocus)
+    }
+
+    override fun onPause() {
+        cancelPendingShare()
+        super.onPause()
+    }
+
+    private fun cancelPendingShare() {
+        pendingShare?.success(false)
+        pendingShare = null
+    }
+
+    private fun shareBackup(path: String?, result: MethodChannel.Result) {
+        if (pendingShare != null || pending != null) {
+            result.error("busy", "正在处理备份文件", null)
+            return
+        }
+        if (isFinishing || !hasWindowFocus() || lifecycle.currentState != Lifecycle.State.RESUMED) {
+            result.success(false)
+            return
+        }
+        pendingShare = result
+        thread(name = "ledger-share") {
+            val prepared = runCatching { prepareShare(requireNotNull(path)) }
+            runOnUiThread {
+                if (pendingShare !== result) return@runOnUiThread
+                pendingShare = null
+                if (isFinishing || !hasWindowFocus() || lifecycle.currentState != Lifecycle.State.RESUMED) {
+                    result.success(false)
+                    return@runOnUiThread
+                }
+                try {
+                    val uri = prepared.getOrThrow()
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        clipData = ClipData.newRawUri("备份", uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(send, "选择百度网盘或夸克网盘"))
+                } catch (_: Exception) {
+                    result.error("share", "无法分享，请先另存再从网盘上传", null)
+                    return@runOnUiThread
+                }
+                // ACTION_SEND confirms launch only. The client controls saving and uploading.
+                result.success(true)
+            }
+        }
+    }
+
+    private fun prepareShare(path: String): Uri {
+        // Match BackupFiles.snapshot's manual directory, createTemp slot and safe JSON name.
+        val prefix = filesDir.path + File.separator
+        require(path.startsWith(prefix))
+        val relative = path.removePrefix(prefix)
+        val parts = relative.split('/')
+        require(parts.size == 3 && jsonName.matches(parts[2]))
+        require(parts[0].matches(Regex("backups-(?:[0-9a-f]{2})+")))
+        require(parts[1].matches(Regex("[0-9]+-[A-Za-z0-9_-]+")))
+        val source = File(filesDir.canonicalFile, relative)
+        require(source.canonicalFile == source && source.isFile)
+        val size = source.length()
+        require(size > 0)
+
+        val root = File(cacheDir.canonicalFile, "backup-share")
+        check(root.mkdir() || OsConstants.S_ISDIR(Os.lstat(root.path).st_mode))
+        pruneShares(root)
+        val slot = File(root, UUID.randomUUID().toString().replace("-", ""))
+        check(slot.mkdir())
+        val copy = File(slot, source.name)
+        try {
+            source.copyTo(copy)
+            check(copy.length() == size)
+            return FileProvider.getUriForFile(this, "$packageName.backup.share", copy)
+        } catch (e: Exception) {
+            copy.delete()
+            slot.delete()
+            throw e
+        }
+    }
+
+    // Receivers may read later. Only prune our own old slots on the next manual share.
+    private fun pruneShares(root: File) {
+        val cutoff = System.currentTimeMillis() / 1000 - TimeUnit.DAYS.toSeconds(1)
+        val slotName = Regex("[0-9a-f]{32}")
+        for (slot in root.listFiles().orEmpty()) {
+            if (!slotName.matches(slot.name)) continue
+            try {
+                val dir = Os.lstat(slot.path)
+                if (!OsConstants.S_ISDIR(dir.st_mode) || dir.st_mtime !in 1L until cutoff) continue
+                val contents = slot.listFiles() ?: continue
+                if (contents.isNotEmpty()) {
+                    val copy = contents.singleOrNull() ?: continue
+                    if (!jsonName.matches(copy.name)) continue
+                    val file = Os.lstat(copy.path)
+                    if (!OsConstants.S_ISREG(file.st_mode) || file.st_mtime !in 1L until cutoff) continue
+                    copy.delete()
+                }
+                slot.delete()
+            } catch (_: ErrnoException) {
+                // Android can evict cache entries during the scan.
+            }
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

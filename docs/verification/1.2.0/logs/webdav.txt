@@ -1,0 +1,1 @@
+PASS HTTPS local test: trusted ephemeral certificate, PROPFIND depth=0 207, authenticating PUT 201, exact restore, conflict 412, zero deletes.

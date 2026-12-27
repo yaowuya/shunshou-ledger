@@ -1,4 +1,4 @@
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 
 /// 1.0.0 首次安装写入的测试样本。不要在应用入口调用。
 Book legacyBook(DateTime now) {

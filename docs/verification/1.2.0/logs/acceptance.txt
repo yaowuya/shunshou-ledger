@@ -1,0 +1,14 @@
+python -I -X utf8 docs/用户体验验收/04-自动化验收脚本/accept.py --run release-120-verified
+Started: 2026-12-27T15:34:44+08:00
+Flutter process exit: 0
+accept.py exit = 2
+共 1207 项　通过 1125　失败 0　未验证 82
+Flutter 测试共 1038 条　通过 1038　失败 0　未验证 0。一条测试可覆盖多个观察点，同一用例只计一次。
+Default suite: 174; extended: 864 in 9 test files
+PASS unique indexed tests: 1038; matched case-to-test links: 1151; no binding errors
+PASS working-copy fingerprint matches flutter.json: 66b0de79f5eb6866a51f9f124dfa8a1ef5d2a070c13734b9f1bf8b9a47b520be
+PASS F110: T522
+
+Focused subset (also included above):
+flutter test --no-pub -r expanded test/backup_page_test.dart test/backup_controller_test.dart test/layers_test.dart test/daily_backup_test.dart test/backup_actions_test.dart test/webdav_test.dart
+00:05 +47: All tests passed!

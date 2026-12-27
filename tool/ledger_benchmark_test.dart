@@ -4,11 +4,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/bills.dart';
-import 'package:shunshou_ledger/filter.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/domain/filter.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/store.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
 
 const _size = 20000;
 

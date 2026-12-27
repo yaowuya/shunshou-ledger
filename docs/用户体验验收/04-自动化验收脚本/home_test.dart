@@ -14,13 +14,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart';
 
-import 'package:shunshou_ledger/backup.dart';
-import 'package:shunshou_ledger/bills.dart';
-import 'package:shunshou_ledger/entry.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/domain/backup.dart';
+import 'package:shunshou_ledger/data/local/backup_files.dart';
+import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart' as app;
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 import '../../../test/legacy_fixture.dart';
 
@@ -312,7 +313,7 @@ void _storage() {
   void seed(Book b, {int version = 1}) =>
       file.writeAsStringSync(_fileContents([b], version: version));
   Directory blockWrite() => Directory('${file.path}.new')..createSync();
-  Future<List<File>> backups() => Backup.history(dir, old);
+  Future<List<File>> backups() => BackupFiles.history(dir, old);
   Finder upgradeFile() => find.textContaining(RegExp(r'^升级前_.*\.json$'));
   Book breakfastBook() => Book.empty('家庭账本').copyWith(rows: [_breakfast()]);
 
@@ -420,7 +421,7 @@ void _storage() {
         final s = await LedgerStore.open(dir);
         expect(s.book.toJson(), b.toJson(), reason: '$change');
         expect((jsonDecode(file.readAsStringSync()) as Json)['version'], 2);
-        expect(await Backup.history(dir, b), isEmpty);
+        expect(await BackupFiles.history(dir, b), isEmpty);
       }
     }
   });
@@ -433,7 +434,7 @@ void _storage() {
         seed(samples ? old : personal);
         final bytes = Backup.encode(personal, csv: false);
         final original = (await t.runAsync(
-          () => Backup.snapshot(dir, old, '个人快照.json', bytes),
+          () => BackupFiles.snapshot(dir, old, '个人快照.json', bytes),
         ))!;
         await t.launch(dir);
         if (!samples) {
@@ -859,15 +860,17 @@ void _navigation() {
     expect(find.byType(EntryPage), findsOneWidget);
   });
 
-  testWidgets('从底栏进统计默认本年支出结构，累计本月和上月二十元', (t) async {
+  testWidgets('从底栏进统计默认本月支出结构，切到本年仅累计同年支出', (t) async {
     await t.home([_breakfast(), _tx('买菜', 1200, date: _lastMonth)]);
     await t.tapLabel('统计');
+    _analytics(t, '支出结构', '本月');
+    final total = _near('期间总支出', Column);
+    expect(_inside(total, find.text('¥8.00')), findsOneWidget);
+    await t.tapLabel('本年');
     _analytics(t, '支出结构', '本年');
-    expect(
-      _inside(_near('期间总支出', Column), find.text('¥20.00')),
-      findsOneWidget,
-    );
-  }, skip: _month == 1); // 一月没有“本年上月”。
+    final annual = _month == 1 ? '¥8.00' : '¥20.00';
+    expect(_inside(total, find.text(annual)), findsOneWidget);
+  });
 
   testWidgets('旅行账本名称和箭头均进入当前设置，左上返回同一概览', (t) async {
     await t.home([], name: '旅行');
@@ -1058,12 +1061,13 @@ void _navigation() {
     expect(find.text(title), findsOneWidget);
   }, skip: _month % 3 == 1); // 本季度首月按天展示，尚无可切换的月份。
 
-  testWidgets('从本月收入退出再进底栏统计重新选中本年支出结构', (t) async {
-    await t.home([_salary()]);
+  testWidgets('从本月收入退出再进底栏统计重新选中本月支出结构', (t) async {
+    await t.home([_salary(), _breakfast(), _tx('买菜', 1200, date: _lastMonth)]);
     await t.tapLabel('本月收入 ›');
     _analytics(t, '收入来源', '本月');
     await t.steps(['概览', '统计']);
-    _analytics(t, '支出结构', '本年');
+    _analytics(t, '支出结构', '本月');
+    expect(_inside(_near('期间总支出', Column), find.text('¥8.00')), findsOneWidget);
   });
 
   testWidgets('从未设预算入口和已有预算进度条分别检查空白及两位金额', (t) async {
@@ -1106,10 +1110,17 @@ void _navigation() {
     ]);
     await t.tapLabel('$_year年支出 ›');
     _analytics(t, '支出结构', '本年');
-    expect(
-      _inside(_near('期间总支出', Column), find.text('¥20.00')),
-      findsOneWidget,
-    );
+    final total = _near('期间总支出', Column);
+    expect(_inside(total, find.text('¥20.00')), findsOneWidget);
+    await t.tapLabel('期间总支出');
+    t.details(['早餐', '买菜'], '20.00');
+    await t.tapLabel('统计');
+    _analytics(t, '支出结构', '本年');
+    expect(_inside(total, find.text('¥20.00')), findsOneWidget);
+    await t.steps(['概览', '统计']);
+    _analytics(t, '支出结构', '本月');
+    final monthly = _month == 1 ? '¥20.00' : '¥8.00';
+    expect(_inside(total, find.text(monthly)), findsOneWidget);
   });
 
   testWidgets('本月无收入、本年无支出时卡片分别打开对应空统计', (t) async {
@@ -1156,7 +1167,7 @@ void _navigation() {
     await t.tapLabel('$_month月');
     _analytics(t, '支出结构', '本月');
     expect(find.text('这段时间还没有支出'), findsOneWidget);
-  }, skip: _month == 1);
+  });
 
   testWidgets('环图语义节点包含按钮提示，派发点击动作进入本月结构', (t) async {
     await t.home([_breakfast()]);

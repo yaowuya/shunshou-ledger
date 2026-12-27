@@ -1,0 +1,12 @@
+00:00 +0: loading tool/ledger_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 20000 笔合成流水，预热 3 次后取 11 次耗时
+all-by-time median_us=9 p90_us=16 samples_us=[9, 9, 9, 9, 9, 9, 10, 11, 12, 16, 19]
+text-search median_us=2758 p90_us=3030 samples_us=[2293, 2363, 2436, 2477, 2539, 2758, 2763, 2917, 2996, 3030, 3091]
+category-counts median_us=7 p90_us=8 samples_us=[7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8]
+overview-theme median_us=88905 p90_us=102856 samples_us=[70853, 78827, 81528, 82213, 84500, 88905, 91339, 92439, 96662, 102856, 108702]
+bills-theme median_us=110145 p90_us=115682 samples_us=[97035, 101782, 104838, 105625, 106312, 110145, 113745, 114744, 115477, 115682, 123578]
+amount-input median_us=39202 p90_us=42168 samples_us=[36828, 37644, 37820, 38393, 38650, 39202, 40703, 40925, 41052, 42168, 44609]
+category-grid replacements=0/14
+00:07 +1: (tearDownAll)
+00:07 +1: All tests passed!

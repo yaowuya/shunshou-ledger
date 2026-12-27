@@ -9,13 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart';
 
-import 'package:shunshou_ledger/bills.dart';
-import 'package:shunshou_ledger/entry.dart';
-import 'package:shunshou_ledger/filter.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
+import 'package:shunshou_ledger/domain/filter.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 const narrow = Size(320, 640);
 const normal = Size(390, 844);

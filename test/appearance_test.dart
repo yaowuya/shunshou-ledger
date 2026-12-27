@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/appearance.dart';
-import 'package:shunshou_ledger/backup.dart';
-import 'package:shunshou_ledger/ledger.dart';
-import 'package:shunshou_ledger/store.dart';
+import 'package:shunshou_ledger/application/appearance.dart';
+import 'package:shunshou_ledger/domain/backup.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
 
 void main() {
   setUpAll(

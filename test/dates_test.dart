@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/dates.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/presentation/shared/dates.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 
 void main() {
   testWidgets('按日选满整月后重开仍保留按日期模式，切换模式可返回原选择', (t) async {

@@ -12,11 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart';
 
-import 'package:shunshou_ledger/backup.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/domain/backup.dart';
+import 'package:shunshou_ledger/data/local/backup_files.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 const _json = 'JSON 完整账本';
 const _csv = 'CSV 账单明细';
@@ -194,7 +195,7 @@ class _Flow {
     );
     await t.runAsync(() async {
       for (final e in snapshots.entries) {
-        await Backup.snapshot(dir, current, e.key, e.value);
+        await BackupFiles.snapshot(dir, current, e.key, e.value);
       }
     });
     await reopen();
@@ -210,7 +211,7 @@ class _Flow {
   }
 
   Future<List<File>> history([Book? owner]) async =>
-      (await t.runAsync(() => Backup.history(dir, owner ?? book)))!;
+      (await t.runAsync(() => BackupFiles.history(dir, owner ?? book)))!;
 
   // pumpAndSettle 只推进 Flutter 时钟。真实文件操作完成后再等动画结束。
   Future<void> advanceUntil(bool Function() ready) async {
@@ -510,7 +511,7 @@ void _exports() {
     await f.t.drag(find.byType(ListView), const Offset(0, -450));
     await f.t.pumpAndSettle();
     expect(find.text('最近本地快照').hitTestable(), findsOneWidget);
-    expect(find.text('暂无快照，点击「生成本地备份」保存第一份').hitTestable(), findsOneWidget);
+    expect(find.text('暂无手动或保护快照，点「生成本地备份」可另存一份').hitTestable(), findsOneWidget);
   });
   _case('筛选只看收入后备份仍按当前账本全量统计', (f) async {
     final a = _book(
