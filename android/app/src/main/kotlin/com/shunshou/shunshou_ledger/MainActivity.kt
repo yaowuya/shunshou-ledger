@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
+    private val baidu by lazy { BaiduLogin(this, metaData?.getString("BaiduRedirectHost")) }
     private val createDocument = 7124
     private var pending: Pair<File, MethodChannel.Result>? = null
     private var pendingShare: MethodChannel.Result? = null
@@ -34,6 +35,8 @@ class MainActivity : FlutterActivity() {
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // No pending OAuth state can survive process death. Never route a token as a page URL.
+        if (baidu.isCallback(intent.data)) intent.data = null
         super.onCreate(savedInstanceState)
         // TextInputType.none does not ask the IME to focus FlutterView. Route
         // hardware keys there even when the amount is the first field opened.
@@ -42,6 +45,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        baidu.register(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shunshou/backup")
             .setMethodCallHandler { call, result ->
                 if (call.method == "shareBackup") {
@@ -79,9 +83,25 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        if (baidu.isCallback(intent.data)) {
+            val link = intent.dataString
+            intent.data = null
+            if (intent.action == Intent.ACTION_VIEW) baidu.receive(link)
+            return
+        }
+        super.onNewIntent(intent)
+    }
+
+    override fun onDestroy() {
+        baidu.cancel()
+        super.onDestroy()
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         if (!hasFocus) cancelPendingShare()
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) baidu.resume()
     }
 
     override fun onPause() {

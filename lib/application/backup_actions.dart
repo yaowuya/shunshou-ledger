@@ -6,6 +6,7 @@ import '../data/platform/backup_transfer.dart';
 import '../domain/backup.dart';
 import '../domain/ledger.dart';
 import 'backup_controller.dart';
+import 'backup_payload.dart';
 import 'ledger_store.dart';
 
 /// 只向界面提供快照名称和允许的操作，不暴露可随意写入的路径。

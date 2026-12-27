@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>顺手记 · 五款设计试用</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%232661dc' width='40' height='40' rx='12'/%3E%3Cpath fill='white' d='M9 9l20-3 3 25-20 3z'/%3E%3Cpath fill='%23ff7536' d='M20 7l6-1 1 11-3-2-3 3z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="editor.css">
+  <script defer src="sample.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="interact.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="mark"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#2a60d5" rx="12"/><g transform="rotate(-9 20 20)"><rect x="9" y="7" width="22" height="27" rx="3.6" fill="#fff"/><path d="M21 7h6v11l-3-2-3 2Z" fill="#ff7636"/><path d="M14 16h3m-3 6h11m-11 5h8" fill="none" stroke="#2a60d5" stroke-linecap="round" stroke-width="2"/></g></svg><h1>顺手记<span>设计试用</span></h1></div>
+    <div class="tabs mode" aria-label="对比模式"><button data-do="mode:design">交互原型</button><button data-do="mode:color">只换配色</button></div>
+    <div class="tools"><button data-do="original" class="plain" aria-label="查看 1.2.0 白瓷原版">看原版</button><button data-do="reset" class="plain" aria-label="还原示例数据">还原示例</button></div>
+  </header>
+  <main id="stage"><noscript>请开启浏览器的 JavaScript，或直接查看目录里的五款概览对比图。</noscript></main>
+  <dialog id="original" aria-labelledby="originalTitle"></dialog>
+  <div id="announce" class="sr" role="status" aria-live="polite"></div>
+</body>
+</html>

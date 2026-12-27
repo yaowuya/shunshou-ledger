@@ -1,0 +1,117 @@
+Local verification only. Synthetic inputs. No signed-in service or device.
+Source base: 8203c4c + working changes
+Acceptance input fingerprint: af36e431676a8295aa2f8a9c5e1c4bd47e8f10f820a4bcfa380997a3f9f1b5fa
+Flutter exit: 0
+Default: 241; extended: 864; all passed: 1105
+共 1207 项　通过 1125　失败 0　未验证 82
+Flutter 测试共 1105 条　通过 1105　失败 0　未验证 0。一条测试可覆盖多个观察点，同一用例只计一次。
+
+format: Formatted 84 files (0 changed) in 1.67 seconds.
+analyze: No issues found! (ran in 57.3s)
+default: 01:10 +241: All tests passed!
+render: 00:10 +3: All tests passed!
+off: 00:04 +1: All tests passed!
+on: 00:04 +1: All tests passed!
+PASS synthetic entry count: 20000; bytes: 7912751; part sizes: [4194304, 3718447]; original, received, restored JSON SHA-256 equal.
+
+Android release smoke test: off (not distributed)
+PASS APK integrity, three ABIs, signature v2, 16 KiB alignment, no checked home/workspace paths or test credential markers
+SHA-256: d760c05e26a0a6be08e47c2cb2dce9f8992da39c91a78ddcf1f43bd71af522ee
+A: http://schemas.android.com/apk/res/android:launchMode(0x0101001d)=1
+A: http://schemas.android.com/apk/res/android:autoVerify(0x010104ee)=false
+A: http://schemas.android.com/apk/res/android:host(0x01010028)="disabled.invalid" (Raw: "disabled.invalid")
+A: http://schemas.android.com/apk/res/android:path(0x0101002a)="/oauth/baidu" (Raw: "/oauth/baidu")
+
+Android release smoke test: on (not distributed)
+PASS APK integrity, three ABIs, signature v2, 16 KiB alignment, no checked home/workspace paths or test credential markers
+SHA-256: e8eb593767e1abc86c7f367566af76ba9949911b929fb7d93fbace42deea5402
+A: http://schemas.android.com/apk/res/android:launchMode(0x0101001d)=2
+A: http://schemas.android.com/apk/res/android:autoVerify(0x010104ee)=true
+A: http://schemas.android.com/apk/res/android:host(0x01010028)="login.example.invalid" (Raw: "login.example.invalid")
+A: http://schemas.android.com/apk/res/android:path(0x0101002a)="/oauth/baidu" (Raw: "/oauth/baidu")
+
+Supplementary 20,000-row host-side widget benchmark (microseconds, not mobile frame time)
+all-by-time median_us=7 p90_us=8
+text-search median_us=3324 p90_us=3588
+category-counts median_us=7 p90_us=7
+overview-theme median_us=83090 p90_us=92347
+bills-theme median_us=99779 p90_us=124817
+amount-input median_us=47451 p90_us=52432
+category-grid replacements=0/14
+
+Selected integration, auth, API, lifecycle and settings test events (part of the total):
+通过 backup_page_test.dart: 上传核对时旧授权失效，仅呈现一次错误和重新绑定入口
+通过 backup_page_test.dart: 从设置进入备份与网盘，不会在打开页面时上传任何文件
+通过 backup_page_test.dart: 关闭仍在测试的配置面板不会保存或切换网盘账号
+通过 backup_page_test.dart: 写入安全存储时不能误关配置面板，保存完成才关闭
+通过 backup_page_test.dart: 写入安全存储时不能误关配置面板，失败后允许取消
+通过 backup_page_test.dart: 小屏展开七份记录滚离百度面板不取消上传，滚回后点取消才中止
+通过 backup_page_test.dart: 小屏展开七份记录滚离百度面板不取消上传，离开页面才中止
+通过 backup_page_test.dart: 手动传输等待中可取消，迟到的成功回执不显示为已上传
+通过 backup_page_test.dart: 未配置官方应用时明确不能绑定百度或夸克，分享不是直传
+通过 backup_page_test.dart: 用户离开浏览器后可取消等待，不会无故绑定或上传
+通过 backup_page_test.dart: 百度授权自然到期后设置首页提示重新绑定，详情只提示一次
+通过 backup_page_test.dart: 确认上传期间连接被切换，不会把账本送到其他账号
+通过 backup_page_test.dart: 窄屏查看今日快照、确认授权、测试、手动上传和断开连接
+通过 backup_page_test.dart: 网盘分享先确认，只交给系统当前完整快照，不把面板打开误报为上传成功
+通过 backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+通过 backup_page_test.dart: 通过应用内绑定确认后直接上传，不经分享；自动授权与解绑分别确认
+通过 baidu_api_test.dart: 用 uinfo 的整数 uk 确定身份，昵称仅给出脱敏提示
+通过 baidu_api_test.dart: 网盘昵称为空则使用百度昵称，两个昵称均缺失仍能确定身份
+通过 baidu_api_test.dart: 拒绝缺失、非正整数及类型错误的 uk
+通过 baidu_api_test.dart: 发请求前拒绝无效令牌、越界路径、非备份文件或空文件
+通过 baidu_api_test.dart: create 回执缺失或不匹配时中止，禁止误报成功
+通过 baidu_api_test.dart: precreate 回执缺失或不匹配时中止，禁止误报成功
+通过 baidu_api_test.dart: upload 回执缺失或不匹配时中止，禁止误报成功
+通过 baidu_api_test.dart: 仅明确的令牌错误提示重新授权，权限、空间、限流和目录问题分别处理
+通过 baidu_api_test.dart: 每一步核对对应的业务状态字段，不能忽略错误类型和相互冲突的状态
+通过 baidu_api_test.dart: HTTP 401 标记过期，拒绝重定向和错误状态下的看似成功回执
+通过 baidu_api_test.dart: 非 JSON 网关错误仍可区分空间和权限，限流不误报过期
+通过 baidu_api_test.dart: 最终创建请求发出后取消，不把迟到的回执当作完成
+通过 baidu_api_test.dart: 响应必须是有限大小的 UTF-8 JSON 对象，错误不得包含原文
+通过 baidu_api_test.dart: TLS、连接、读取错误及其他异常全部转换为脱敏中文提示
+通过 baidu_api_test.dart: 关闭底层连接异常也只抛本地提示，后续关闭仍然安全
+通过 baidu_api_test.dart: 关闭后即使预创建响应迟到，也不能继续定位或再次请求
+通过 baidu_api_test.dart: 取消可立即停止等待中的响应流，并解除订阅
+通过 baidu_api_test.dart: 响应流超时会关闭客户端并阻止后续请求
+通过 baidu_api_test.dart: 连接超时会关闭客户端并阻止后续请求
+通过 baidu_api_test.dart: 空待传列表上传第 0 片，中文路径只编码一次，全程禁用覆盖和重定向
+通过 baidu_api_test.dart: 仅从返回列表选择有效的 HTTPS 百度 PCS 子域
+通过 baidu_api_test.dart: 没有可信上传地址则停在定位步骤，拒绝域名伪装及多余 URI 组件
+通过 baidu_api_test.dart: 连续上传时逐片核对，后一片返回前一片的摘要就停止合并
+通过 baidu_api_test.dart: 跨 4 MiB 只传指定的尾片，预创建与合并始终使用原序完整摘要
+通过 baidu_auth_test.dart: 系统授权仅请求公开参数；随机 state 随请求变化，且有效期取自回调
+通过 baidu_auth_test.dart: 拒绝其他回调、查询串凭据、错配/重复值、无网盘授权或无有效期限，不泄露原文
+通过 baidu_auth_test.dart: 浏览器超时后即使收到同一个 state 的成功回调也拒绝
+通过 baidu_auth_test.dart: 放弃绑定和授权拒绝都不保存，过期回调不能复用
+通过 baidu_auth_test.dart: 安全存储损坏时不把丢失的授权内容出现在异常中
+通过 baidu_auth_test.dart: Android 无法验证域名时明确说明版本限制
+通过 baidu_auth_test.dart: 旧版 iOS 不降低回调安全要求，直传登录给出版本提示
+通过 baidu_auth_test.dart: 安全存储按应用和账本隔离，重启保留有效期、同意和收据，解绑只清指定连接
+通过 baidu_auth_test.dart: 只接受已登记的应用目录、公开 AppKey 与受控 HTTPS 回调域名
+通过 baidu_auth_test.dart: 用户必须可识别，提示文字不暴露完整账号或换行
+通过 baidu_backup_test.dart: 未绑定不联网；核对时取消不落盘，绑定本身不能上传，手动只发最新完整账本
+通过 baidu_backup_test.dart: 安全存储读取超时可重试，迟到的凭据不生效
+通过 baidu_backup_test.dart: 仅授权本账本，打开时使用当日快照；重启、短暂失焦和同日重复打开不重传
+通过 baidu_backup_test.dart: 打开时尚未开启、排队等待中才获得的授权只能下次生效
+通过 baidu_backup_test.dart: 旧授权读取挂起时，回到前台的新批次可完成本地及两个网盘的当日备份
+通过 baidu_backup_test.dart: 失焦前读取的旧授权即使先返回也不能参与恢复后的自动上传
+通过 baidu_backup_test.dart: 两个网盘旧上传尚未结束时先生成新快照，结束后不漏掉新一天的上传
+通过 baidu_backup_test.dart: 百度网络缓慢时另一本账本的 WebDAV 不等待，已存百度授权可直接核对
+通过 baidu_backup_test.dart: 凌晨先手动再记一笔，返回前台仍上传当天第一份自动快照
+通过 baidu_backup_test.dart: 打开期间被替换的另一账本快照不会发送
+通过 baidu_backup_test.dart: 授权期满不联网，重新绑定不继承开关或回执
+通过 baidu_backup_test.dart: 授权接口拒绝、账号错配均不能发出账本，服务端失效后停止重复尝试
+通过 baidu_backup_test.dart: 跳转系统授权时会离开前台，取消或返回旧页面后不得写入账号
+通过 baidu_backup_test.dart: 上传中解绑会断开请求，不让迟到的回执改动授权状态
+通过 baidu_backup_test.dart: 上传中退后台会断开请求，不让迟到的回执改动授权状态
+通过 baidu_integration_test.dart: 官方简化授权回调 → 核对账号 → 上传最新账本 → 完成回执 → 重启日备份 → 文件恢复
+通过 baidu_native_test.dart: 两端只用系统浏览器，授权通道不带开发者密钥、不记录回调
+通过 baidu_native_test.dart: Android 仅允许系统默认的通用 HTTPS 浏览器接收授权参数
+通过 baidu_native_test.dart: Android 12 以下明确拒绝，域名未验证或回调默认处理器不匹配时禁止授权
+通过 baidu_native_test.dart: Android 仅为完整有效的公开配置启用主 Activity 的精确 HTTPS 回调
+通过 baidu_native_test.dart: Android 只取回调域名与路径，等待期间失去系统验证时不再接受返回值
+通过 baidu_native_test.dart: Android 只接收一次与当前请求匹配的唯一 state，放弃也检查原状态
+通过 baidu_native_test.dart: iOS 只接收一次与当前请求匹配的唯一 state，放弃也检查原状态
+通过 baidu_native_test.dart: iOS 冷启动与运行中都清除授权链接，其他网页仍交给父类
+通过 baidu_native_test.dart: iOS 三种构建默认保留钥匙串，百度可选配置只追加关联域名

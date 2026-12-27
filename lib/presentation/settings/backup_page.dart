@@ -7,6 +7,7 @@ import '../../application/ledger_store.dart';
 import '../../domain/ledger.dart';
 import '../../domain/webdav_account.dart';
 import '../shared/ui.dart';
+import 'baidu_panel.dart';
 
 /// 只显示当前账本的备份和授权状态，不直接读写文件或创建网络请求。
 class BackupPage extends StatefulWidget {
@@ -55,9 +56,9 @@ class _BackupPageState extends State<BackupPage> {
   Future<void> _share() async {
     if (!await confirm(
           context,
-          '选择网盘保存？',
-          '将生成「${book.name}」的完整 JSON 快照，包含明文金额和备注。请在系统面板中只选择你信任的网盘客户端。',
-          action: '继续选择',
+          '分享账本文件？',
+          '将生成「${book.name}」的完整 JSON 快照，包含明文金额和备注。请只选择你信任的应用，分享不代表网盘已保存。',
+          action: '继续分享',
           destructive: false,
         ) ||
         !_current) {
@@ -180,24 +181,40 @@ class _BackupPageState extends State<BackupPage> {
             else ...[
               _local(state),
               gap(14),
+              BaiduPanel(
+                backups: controller.baidu,
+                book: book,
+                current: () => _current,
+              ),
+              gap(14),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('夸克网盘', style: colors.strong),
+                    gap(6),
+                    Text('暂不支持账号绑定和直接上传。', style: colors.small),
+                  ],
+                ),
+              ),
+              gap(14),
+              _remote(state),
+              gap(14),
               Panel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                       children: [
-                        Expanded(
-                          child: Text('百度网盘 · 夸克网盘', style: colors.strong),
-                        ),
+                        Expanded(child: Text('导出当前账本', style: colors.strong)),
                         TextButton(
                           onPressed: _busy ? null : () => _run(_share),
-                          child: const Text('选择网盘'),
+                          child: const Text('分享文件'),
                         ),
                       ],
                     ),
                     Text(
-                      _shareMessage ??
-                          '先登录网盘客户端，再选择网盘并确认保存。若客户端不接收 JSON，可另存文件后上传。',
+                      _shareMessage ?? '生成 JSON 并交给其他应用。需在接收方确认保存，不会绑定网盘。',
                       style: colors.small,
                     ),
                     if (_exported case final file?)
@@ -213,8 +230,6 @@ class _BackupPageState extends State<BackupPage> {
                   ],
                 ),
               ),
-              gap(14),
-              _remote(state),
             ],
           ],
         );

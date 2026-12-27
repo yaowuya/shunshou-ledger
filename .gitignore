@@ -35,7 +35,20 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+
+# Local builds and flattened previews. Keep the editable icon SVGs and demo sources.
 /artifacts/*.apk
+/artifacts/*.aab
+/artifacts/*.html
+/artifacts/app-icon-preview/*.png
+
+# Machine-specific settings and local environment files
+/.superpowers/
+/.claude/settings.local.json
+.env
+.env.*
+!.env.example
+!.env.*.example
 
 # Symbolication related
 app.*.symbols

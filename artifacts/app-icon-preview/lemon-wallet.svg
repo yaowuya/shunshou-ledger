@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title id="title">顺手记 · 柠檬黄钱包</title>
+  <rect width="180" height="180" fill="#FFDF54"/>
+  <g transform="translate(-2 0)">
+    <path d="M31 73Q31 58 45 54L119 34Q132 31 134 46L138 80H31Z" fill="#2441AA"/>
+    <rect x="50" y="44" width="81" height="65" rx="8" transform="rotate(-12 90 77)" fill="#FF9853"/>
+    <rect x="47" y="50" width="89" height="62" rx="8" transform="rotate(-6 91 81)" fill="#FFFEF2"/>
+    <path d="M31 67h97q20 0 20 18v43q0 16-16 16H49q-18 0-18-18Z" fill="#2749C1"/>
+    <path d="M31 67q2-7 13-7h85q18 0 18 17v45q0 16-16 16H48q-17 0-17-17Z" fill="#3862F0"/>
+    <path d="M50 84h29M50 101h17" fill="none" stroke="#E9F0FF" stroke-linecap="round" stroke-width="7.5"/>
+    <path d="M120 82h29q6 0 6 6v30q0 6-6 6h-29a21 21 0 0 1 0-42Z" fill="#2545B8"/>
+    <path d="M120 78h29q6 0 6 6v30q0 6-6 6h-29a21 21 0 0 1 0-42Z" fill="#FFFEF3"/>
+    <path d="M126 88v22m-11-11h22" stroke="#345AEC" fill="none" stroke-width="7.4" stroke-linecap="round"/>
+  </g>
+</svg>

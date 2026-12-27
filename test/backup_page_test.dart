@@ -7,7 +7,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shunshou_ledger/domain/backup.dart';
 import 'package:shunshou_ledger/application/backup_actions.dart';
 import 'package:shunshou_ledger/application/backup_controller.dart';
+import 'package:shunshou_ledger/application/baidu_backup.dart';
+import 'package:shunshou_ledger/data/platform/baidu_auth.dart';
+import 'package:shunshou_ledger/data/remote/baidu_api.dart';
+import 'package:shunshou_ledger/domain/baidu.dart';
 import 'package:shunshou_ledger/presentation/settings/backup_page.dart';
+import 'package:shunshou_ledger/presentation/settings/settings_page.dart';
 import 'package:shunshou_ledger/data/remote/webdav.dart';
 import 'package:shunshou_ledger/data/remote/webdav_vault.dart';
 import 'package:shunshou_ledger/domain/webdav_account.dart';
@@ -15,6 +20,48 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
 import 'package:shunshou_ledger/application/ledger_store.dart';
+
+class _BaiduLogin implements BaiduAuth {
+  final pending = Completer<BaiduToken?>();
+  @override
+  Future<BaiduToken?> authorize(BaiduConfig config) => pending.future;
+  @override
+  void cancel() {
+    if (!pending.isCompleted) pending.complete(null);
+  }
+}
+
+class _Drive implements BaiduApi {
+  final files = <Uint8List>[];
+  Completer<void>? hold;
+  bool closed = false;
+  BaiduError? accountError;
+  @override
+  Future<BaiduUser> user(String token) async {
+    if (accountError case final error?) throw error;
+    return BaiduUser('123456789', '模拟用户');
+  }
+
+  @override
+  Future<String> upload({
+    required String token,
+    required String appName,
+    required String filename,
+    required Uint8List bytes,
+  }) async {
+    expect(token, 'granted-test');
+    expect(appName, '合成测试');
+    files.add(bytes);
+    closed = false;
+    await hold?.future;
+    return '23456789';
+  }
+
+  @override
+  void close() {
+    closed = true;
+  }
+}
 
 class _SlowVault extends WebDavVault {
   final writing = Completer<void>();
@@ -65,6 +112,7 @@ void main() {
     WidgetTester t, {
     Future<void> Function(BackupSnapshot file)? preview,
     WebDavVault vault = const WebDavVault(),
+    BaiduBackups? baidu,
   }) async {
     FlutterSecureStorage.setMockInitialValues({});
     t.view.devicePixelRatio = 1;
@@ -74,7 +122,12 @@ void main() {
     await store.setBudget(20000);
     final dav = _Endpoint();
     final dir = Directory.systemTemp.createTempSync('backup-screen-');
-    final controller = BackupController(dir, dav: dav, vault: vault);
+    final controller = BackupController(
+      dir,
+      dav: dav,
+      vault: vault,
+      baidu: baidu,
+    );
     addTearDown(() {
       controller.dispose();
       store.dispose();
@@ -260,6 +313,203 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  final config = BaiduConfig.parse('publicTest', '合成测试', 'login.example.org')!;
+  testWidgets('通过应用内绑定确认后直接上传，不经分享；自动授权与解绑分别确认', (t) async {
+    final auth = _BaiduLogin();
+    final api = _Drive();
+    final pan = BaiduBackups(config, auth: auth, api: () => api);
+    final (store, controller, dav) = await display(t, baidu: pan);
+    expect(find.text('绑定百度网盘'), findsOneWidget);
+    await tap(t, find.text('绑定百度网盘'));
+    expect(find.text('取消绑定'), findsOneWidget);
+    controller.suspend();
+    auth.pending.complete(
+      BaiduToken('granted-test', DateTime.now().add(const Duration(days: 30))),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('6789'), findsWidgets);
+    await tap(t, find.text('确认绑定'));
+    expect(pan.status(store.book).user!.uk, '123456789');
+    expect(pan.status(store.book).automatic, isFalse);
+    expect(api.files, isEmpty);
+    await tap(t, find.text('立即备份'));
+    await tap(t, find.text('取消'));
+    expect(api.files, isEmpty);
+    await store.setBudget(24500);
+    await tap(t, find.text('立即备份'));
+    await tap(t, find.text('确认备份'));
+    expect(api.files.single, Backup.encode(store.book, csv: false));
+    expect(dav.sent, isEmpty);
+    expect(find.textContaining('23456789'), findsOneWidget);
+    await t.pump(const Duration(seconds: 2));
+    await tap(t, find.byType(Switch));
+    await tap(t, find.text('开启上传'));
+    expect(pan.status(store.book).automatic, isTrue);
+    expect(api.files, hasLength(1));
+    await tap(t, find.text('解除绑定'));
+    await tap(t, find.text('确认解绑'));
+    expect(pan.status(store.book).user, isNull);
+    expect(find.text('绑定百度网盘'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('用户离开浏览器后可取消等待，不会无故绑定或上传', (t) async {
+    final auth = _BaiduLogin();
+    final api = _Drive();
+    final pan = BaiduBackups(config, auth: auth, api: () => api);
+    final (store, _, _) = await display(t, baidu: pan);
+    await tap(t, find.text('绑定百度网盘'));
+    await tap(t, find.text('取消绑定'));
+    expect(auth.pending.isCompleted, isTrue);
+    expect(pan.status(store.book).user, isNull);
+    expect(find.text('绑定百度网盘'), findsOneWidget);
+    expect(api.files, isEmpty);
+  });
+
+  testWidgets('手动传输等待中可取消，迟到的成功回执不显示为已上传', (t) async {
+    final auth = _BaiduLogin();
+    final api = _Drive()..hold = Completer<void>();
+    final pan = BaiduBackups(config, auth: auth, api: () => api);
+    final (store, _, _) = await display(t, baidu: pan);
+    auth.pending.complete(
+      BaiduToken('granted-test', DateTime.now().add(const Duration(days: 30))),
+    );
+    await tap(t, find.text('绑定百度网盘'));
+    await tap(t, find.text('确认绑定'));
+    await tap(t, find.text('立即备份'));
+    await tap(t, find.text('确认备份'));
+    expect(api.closed, isFalse);
+    await tap(t, find.text('取消上传'));
+    expect(api.closed, isTrue);
+    api.hold!.complete();
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 2));
+    expect(pan.status(store.book).fileId, isNull);
+    expect(find.textContaining('23456789'), findsNothing);
+  });
+
+  for (final leave in [false, true]) {
+    testWidgets('小屏展开七份记录滚离百度面板不取消上传，${leave ? '离开页面' : '滚回后点取消'}才中止', (
+      t,
+    ) async {
+      final auth = _BaiduLogin();
+      final api = _Drive()..hold = Completer<void>();
+      final pan = BaiduBackups(config, auth: auth, api: () => api);
+      final (store, controller, _) = await display(t, baidu: pan);
+      final today = DateTime.now();
+      await t.runAsync(() async {
+        for (var i = 1; i <= 6; i++) {
+          await controller.onOpen(
+            store.books,
+            DateTime(today.year, today.month, today.day - i),
+          );
+        }
+      });
+      auth.pending.complete(
+        BaiduToken('granted-test', today.add(const Duration(days: 1))),
+      );
+      await pan.bind(store.book, confirm: (_) async => true);
+      t.view.physicalSize = const Size(320, 300);
+      await t.pumpAndSettle();
+      await tap(t, find.text('自动备份记录（7/7）'));
+      await t.scrollUntilVisible(find.text('立即备份'), 180);
+      await tap(t, find.text('立即备份'));
+      await tap(t, find.text('确认备份'));
+      expect(api.files, hasLength(1));
+      expect(api.closed, isFalse);
+      final position = t
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      final offset = position.pixels;
+      position.jumpTo(0);
+      await t.pumpAndSettle();
+      expect(find.text('备份与网盘').hitTestable(), findsOneWidget);
+      expect(api.closed, isFalse);
+      if (leave) {
+        await t.pumpWidget(const SizedBox());
+      } else {
+        position.jumpTo(offset);
+        await t.pumpAndSettle();
+        await tap(t, find.text('取消上传'));
+      }
+      expect(api.closed, isTrue);
+      api.hold!.complete();
+      await t.pumpAndSettle();
+      await t.pump(const Duration(seconds: 2));
+      expect(pan.status(store.book).fileId, isNull);
+    });
+  }
+
+  testWidgets('百度授权自然到期后设置首页提示重新绑定，详情只提示一次', (t) async {
+    var now = DateTime(2026, 12, 27);
+    final expiry = now.add(const Duration(days: 1));
+    final auth = _BaiduLogin()
+      ..pending.complete(BaiduToken('granted-test', expiry));
+    final api = _Drive();
+    final pan = BaiduBackups(
+      config,
+      auth: auth,
+      api: () => api,
+      clock: () => now,
+    );
+    final (store, controller, _) = await display(t, baidu: pan);
+    await pan.bind(store.book, confirm: (_) async => true);
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SettingsPage(store: store, backups: controller, onHome: () {}),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('备份与网盘'),
+      190,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('每日自动备份 · 百度网盘 · WebDAV'), findsOneWidget);
+    now = expiry;
+    await t.runAsync(() => controller.onOpen(store.books, now));
+    await t.pumpAndSettle();
+    expect(find.textContaining('重新绑定'), findsOneWidget);
+    expect(find.text('每日自动备份 · 百度网盘 · WebDAV'), findsNothing);
+    await tap(t, find.text('备份与网盘'));
+    expect(find.text('授权已失效，请重新绑定。'), findsOneWidget);
+    expect(find.text('重新绑定'), findsOneWidget);
+    expect(api.files, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('上传核对时旧授权失效，仅呈现一次错误和重新绑定入口', (t) async {
+    final auth = _BaiduLogin()
+      ..pending.complete(
+        BaiduToken('granted-test', DateTime.now().add(const Duration(days: 1))),
+      );
+    final api = _Drive();
+    final pan = BaiduBackups(config, auth: auth, api: () => api);
+    final (store, _, _) = await display(t, baidu: pan);
+    await pan.bind(store.book, confirm: (_) async => true);
+    api.accountError = const BaiduError('百度网盘授权已失效，请重新授权', expired: true);
+    await expectLater(pan.uploadNow(store.book), throwsA(isA<BaiduError>()));
+    await t.pumpAndSettle();
+    expect(find.textContaining('授权已失效'), findsOneWidget);
+    expect(find.text('重新绑定'), findsOneWidget);
+    expect(api.files, isEmpty);
+  });
+
+  testWidgets('未配置官方应用时明确不能绑定百度或夸克，分享不是直传', (t) async {
+    final (_, _, dav) = await display(t);
+    expect(find.text('百度网盘'), findsOneWidget);
+    expect(find.textContaining('此版本尚未配置百度网盘'), findsOneWidget);
+    expect(find.text('绑定百度网盘'), findsNothing);
+    expect(find.text('夸克网盘'), findsOneWidget);
+    expect(find.textContaining('暂不支持账号绑定'), findsOneWidget);
+    expect(find.text('分享文件'), findsOneWidget);
+    expect(find.text('选择网盘'), findsNothing);
+    expect(dav.sent, isEmpty);
+    expect(dav.probes, 0);
+  });
+
   testWidgets('网盘分享先确认，只交给系统当前完整快照，不把面板打开误报为上传成功', (t) async {
     final (store, controller, dav) = await display(t);
     final bridge = t.binding.defaultBinaryMessenger;
@@ -270,12 +520,12 @@ void main() {
       return true;
     });
     addTearDown(() => bridge.setMockMethodCallHandler(channel, null));
-    await tap(t, find.text('选择网盘'));
+    await tap(t, find.text('分享文件'));
     await tap(t, find.text('取消'));
     expect(requests, isEmpty);
     await store.setBudget(34500);
-    await tap(t, find.text('选择网盘'));
-    await tap(t, find.text('继续选择'));
+    await tap(t, find.text('分享文件'));
+    await tap(t, find.text('继续分享'));
     for (var i = 0; i < 80 && requests.isEmpty; i++) {
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),

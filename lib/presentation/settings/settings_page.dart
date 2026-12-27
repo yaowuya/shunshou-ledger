@@ -526,7 +526,13 @@ class _SettingsState extends State<SettingsPage> {
               listenable: backups,
               builder: (context, _) {
                 final status = backups.status(book);
-                final problem = status.localError ?? status.remoteError;
+                final baidu = backups.baidu?.status(book);
+                final problem =
+                    status.localError ??
+                    (baidu?.expired == true
+                        ? '百度网盘授权已失效，请重新绑定'
+                        : baidu?.error) ??
+                    status.remoteError;
                 return Panel(
                   onTap: () => openBackups(backups),
                   child: Row(
@@ -539,7 +545,10 @@ class _SettingsState extends State<SettingsPage> {
                           children: [
                             Text('备份与网盘', style: colors.strong),
                             Text(
-                              problem ?? '每日自动备份 · 百度、夸克和 WebDAV',
+                              problem ??
+                                  (backups.baidu == null
+                                      ? '每日自动备份 · WebDAV · 文件分享'
+                                      : '每日自动备份 · 百度网盘 · WebDAV'),
                               style: colors.small.copyWith(
                                 color: problem == null
                                     ? colors.muted

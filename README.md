@@ -28,7 +28,9 @@
 
 - **本地自动备份**：只在打开应用或从后台返回前台时检查所有账本。每个账本在本地日期当天首次检查时保存一份完整 JSON，不在后台、午夜或每次记账时执行。当天再打开不会改写已验证的快照；需要保存当天后续变更，请手动备份。未打开的日期不补建。失败时保留旧文件，下次打开再试。
 - **自动备份记录**：每个账本单独保留最近 7 份。展开后可以点日期预览恢复，或点右侧按钮另存。手动、升级前和覆盖前的快照仍在「最近本地快照」，不参与轮换，设置顶部「快照数」只统计这组。卸载会删除两类本地快照。
-- **百度网盘、夸克网盘**：先在网盘客户端登录。点「选择网盘」并确认后，顺手记生成当前账本的完整本地快照，在系统分享面板选择相应客户端，再在客户端确认保存。不同版本对 JSON 文件支持不同，未显示时可先「另存这份快照」，再从网盘上传。分享面板打开不代表云端已保存。
+- **百度网盘直传（需开发者配置）**：在已开通的版本中点「绑定百度网盘」，通过系统浏览器登录百度并在顺手记核对账号。点「立即备份」会把当前完整账本直接上传至本人网盘的「我的应用数据」目录，收到文件回执后显示时间及文件 ID，不需要再用网盘客户端接收。可为本账本单独开启「每日自动上传」。纯 App 授权通常有效 30 天，失效后需重新绑定。解除绑定只清除此账本的本机凭据，不删除网盘文件。未配置的构建不会发起百度授权或上传。[开发者接入和验证](docs/网盘直传接入.md)
+- **夸克网盘**：暂未取得适用于第三方移动应用的正式授权及写入接口，不能直接绑定或上传。
+- **分享文件**：在「导出当前账本」中生成最新的 JSON，通过系统分享面板交给其他应用。需要在接收方确认保存；这不是账号绑定，也不是网盘上传回执。
 - **WebDAV**：在要上传的账本内填入已有的 HTTPS 目录（例如 `https://example.com/dav/backup/`，使用标准域名或 Punycode）、用户名和应用密码。服务器需支持 Basic 认证、`PROPFIND` 和 `PUT`，证书须受系统信任。使用最终目录地址，不跟随重定向。「测试并保存」只验证目录，连接信息存入设备安全存储，不写进账本或快照。手动「立即上传」发送最新完整账本。可按账本开启「每日自动上传」，只在下次打开或返回前台时上传当日自动快照；已记录当天上传成功时不再自动上传。断开连接移除本机凭据，**不会自动删除云端文件**。
 - **恢复云端备份**：从网盘下载 JSON 后，使用「从本地文件导入」预览。HTTPS 只保护传输，云端文件本身没有额外加密，请使用可信的私有目录。
 
@@ -54,9 +56,9 @@
 |---|---|---|
 | `app/` | 组装应用、主题、路由及前台生命周期 | [启动](lib/app/ledger_app.dart)、[导航](lib/app/app_shell.dart) |
 | `presentation/` | 以功能组织页面、输入控制和通用控件 | [概览](lib/presentation/overview/overview_page.dart)、[统计](lib/presentation/analytics/analytics_page.dart)、[设置](lib/presentation/settings/settings_page.dart) |
-| `application/` | 串行提交、手动备份与恢复、前台备份和授权管理 | [账本](lib/application/ledger_store.dart)、[恢复](lib/application/backup_actions.dart)、[自动备份](lib/application/backup_controller.dart) |
+| `application/` | 串行提交、手动备份与恢复、前台备份和授权管理 | [账本](lib/application/ledger_store.dart)、[恢复](lib/application/backup_actions.dart)、[自动备份](lib/application/backup_controller.dart)、[百度绑定与上传](lib/application/baidu_backup.dart) |
 | `domain/` | 纯 Dart 账本校验、查询、统计和导入规则 | [账本](lib/domain/ledger.dart)、[统计](lib/domain/report.dart)、[备份格式](lib/domain/backup.dart) |
-| `data/` | 读写设备文件、系统分享、安全存储和 WebDAV 协议 | [持久化](lib/data/local/ledger_file.dart)、[每日快照](lib/data/local/daily_backup.dart)、[系统交接](lib/data/platform/backup_transfer.dart)、[WebDAV](lib/data/remote/webdav.dart) |
+| `data/` | 读写设备文件、系统分享、安全存储和直传协议 | [持久化](lib/data/local/ledger_file.dart)、[每日快照](lib/data/local/daily_backup.dart)、[分享](lib/data/platform/backup_transfer.dart)、[百度授权](lib/data/platform/baidu_auth.dart)、[百度网盘](lib/data/remote/baidu_api.dart)、[WebDAV](lib/data/remote/webdav.dart) |
 
 [分层测试](test/layers_test.dart)检查依赖方向、循环引用和未接入的源码。表现层只使用应用层和领域层，应用层组合数据层和领域层，数据层不引用页面或应用控制器。无需 Flutter 运行时即可在命令行核对领域计算。
 

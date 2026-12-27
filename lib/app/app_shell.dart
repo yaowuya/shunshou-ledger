@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../presentation/analytics/analytics_page.dart';
 import '../application/backup_controller.dart';
+import '../application/baidu_backup.dart';
 import '../presentation/bills/bills_page.dart';
 import '../presentation/entry/entry_page.dart';
 import '../domain/filter.dart';
@@ -36,7 +37,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final directory = widget.store.directory;
     _backups =
         widget.backups ??
-        (directory == null ? null : BackupController(directory));
+        (directory == null
+            ? null
+            : BackupController(directory, baidu: BaiduBackups.fromBuild()));
     WidgetsBinding.instance.addObserver(this);
     schedule();
     WidgetsBinding.instance.addPostFrameCallback((_) {
