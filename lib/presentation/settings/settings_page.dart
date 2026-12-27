@@ -629,20 +629,10 @@ class _AppearancePanel extends StatelessWidget {
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
           children: [
-            _Option(
-              '跟随系统',
-              '随手机自动切换原版白瓷与黑夜模式',
-              preference.value == Appearance.system,
-              () => pick(Appearance.system),
-            ),
-            gap(10),
-            _Option(
-              '卡通版',
-              '固定使用亮黄配色，不随系统切换',
-              preference.value == Appearance.cartoon,
-              () => pick(Appearance.cartoon),
-            ),
+            for (final option in Appearance.values)
+              _option(ctx, option, () => pick(option)),
           ],
         );
       },
@@ -655,12 +645,61 @@ class _AppearancePanel extends StatelessWidget {
     }
   }
 
+  Widget _option(BuildContext context, Appearance option, VoidCallback onTap) {
+    final colors = context.palette;
+    final active = preference.value == option;
+    final palette = option.fixedPalette;
+    final swatches = palette == null
+        ? [porcelain.surface, porcelain.accent, night.accent, night.canvas]
+        : [palette.canvas, palette.mist, palette.accent, palette.ink];
+    return Semantics(
+      container: true,
+      button: true,
+      selected: active,
+      hint: palette == null
+          ? '随系统切换浅色与深色'
+          : palette.brightness == Brightness.dark
+          ? '固定深色'
+          : '固定浅色',
+      child: Panel(
+        onTap: onTap,
+        color: active ? colors.mist : colors.surface,
+        border: active ? colors.accent : colors.line,
+        radius: 16,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+        child: Row(
+          children: [
+            Icon(
+              active
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked,
+              color: active ? colors.accent : colors.muted,
+              size: 20,
+            ),
+            gap(10),
+            Expanded(child: Text(option.label, style: colors.strong)),
+            for (final color in swatches) ...[
+              gap(4),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colors.ink.withValues(alpha: .14)),
+                ),
+                child: const SizedBox.square(dimension: 17),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Appearance>(
     valueListenable: preference,
     builder: (context, mode, _) {
       final colors = context.palette;
-      final label = mode == Appearance.cartoon ? '卡通版' : '跟随系统';
       return Panel(
         onTap: () => _choose(context),
         child: Row(
@@ -668,7 +707,12 @@ class _AppearancePanel extends StatelessWidget {
             const BadgeIcon(Icons.palette_outlined, size: 34),
             gap(10),
             Expanded(child: Text('主题外观', style: colors.strong)),
-            Pill('$label ›', fg: colors.accent, bg: colors.mist, height: 27),
+            Pill(
+              '${mode.label} ›',
+              fg: colors.accent,
+              bg: colors.mist,
+              height: 27,
+            ),
           ],
         ),
       );

@@ -60,7 +60,8 @@ void main() {
   );
   final grid = under(page, find.byType(GridView));
   final cells = under(grid, find.byType(Panel));
-  final queue = under(page, find.byType(ListView));
+  final queue = under(page, find.byKey(const ValueKey('entry-receipt')));
+  final allReceipts = find.byKey(const ValueKey('all-receipts'));
   final header = under(
     page,
     find.byWidgetPredicate((w) => w is Panel && w.hero),
@@ -297,6 +298,9 @@ void main() {
     );
     expect(chosen, findsOneWidget);
     expect(under(chosen, label(name)), findsOneWidget);
+    final check = find.byIcon(Icons.check_rounded);
+    expect(under(grid, check), findsOneWidget);
+    expect(under(chosen, check), findsOneWidget);
     for (final scope in [chosen, header]) {
       expect(
         t.widget<CatIcon>(under(scope, find.byType(CatIcon))).code,
@@ -305,8 +309,16 @@ void main() {
     }
   }
 
+  const undoNotice = '离开记账页前，可以撤销最近一次删除。';
+  Future<void> requestDelete(Finder more) async {
+    await hit(more);
+    expect(under(sheet, label('账单操作')), findsOneWidget);
+    await tap('删除这笔账单', inView: sheet);
+    expect(under(dialog, label(undoNotice)), findsOneWidget);
+  }
+
   Future<void> remove(String name) async {
-    await hit(under(queue, find.byTooltip('删除$name')).first);
+    await requestDelete(under(queue, find.byTooltip('更多操作，$name')).first);
     await tap('确认删除', inView: dialog);
   }
 
@@ -457,35 +469,34 @@ void main() {
     expect(names(), defaults);
     await hit(last);
     expect(names(), ['其他支出', '意外丢失', '烂账损失']);
+    expect(under(header, label(meal())), findsOneWidget);
+    expect(under(grid, find.byIcon(Icons.check_rounded)), findsNothing);
     await choose('意外丢失');
     selected('其他杂项', '意外丢失');
   });
-  scenario('B24 重选生活开支恢复首项且保留金额', () async {
+  scenario('B24 重选生活开支保留买菜和金额', () async {
     await group('生活开支');
     await choose('买菜');
     await keys('6');
     await tap('生活开支 · 11');
-    selected('生活开支', '日常用品');
+    selected('生活开支', '买菜');
     value('6');
   });
-  scenario('B25 重选常用后只有早餐有选中边框', () async {
+  scenario('B25 重选常用后只有水果有勾选和边框', () async {
     await choose('水果');
     selected('生活开支', '水果');
     await tap('常用 · 12');
-    selected('一日三餐', '早餐');
-    expect(
-      t
-          .widgetList<Panel>(cells)
-          .skip(1)
-          .every((c) => c.border == Colors.transparent),
-      isTrue,
-    );
+    selected('生活开支', '水果');
+    for (final (i, cell) in t.widgetList<Panel>(cells).indexed) {
+      expect(cell.border, defaults[i] == '水果' ? blue : Colors.transparent);
+    }
   });
   scenario(
     'B26 改名换图标并跨组移至首位的菜场可入账',
     () async {
       await group('购物消费');
       expect(names().first, '菜场');
+      await choose('菜场');
       selected('购物消费', '菜场', icon: category('水果').icon);
       await save('7');
       checkBill(rows().single, '菜场', 700);
@@ -593,7 +604,18 @@ void main() {
     await tap('昨天');
     await addNote('补贴');
     await tap('收入');
-    await choose('奖金收入');
+    await group('人情收礼');
+    await hit(find.byTooltip('搜索分类'));
+    final search = find.byKey(const ValueKey('entry-category-search'));
+    await t.enterText(search, '买菜');
+    await t.pumpAndSettle();
+    expect(under(sheet, label('没有匹配的分类')), findsOneWidget);
+    await t.enterText(search, '奖金');
+    await t.pumpAndSettle();
+    expect(under(sheet, label('职业收入')), findsOneWidget);
+    await tap('奖金收入', inView: sheet);
+    expect(sheet, findsNothing);
+    selected('职业收入', '奖金收入');
     value('8+2', '=');
     await save('=');
     checkBill(rows().single, '奖金收入', 1000, date: ago(1), note: '补贴');
@@ -621,13 +643,18 @@ void main() {
     ...store.book.categories,
     Category(id: 'trip', name: '旅行', icon: category('飞机').icon, income: false),
   ]);
-  scenario('B36 空大类清除分类摘要并显示添加引导', () async {
-    expect(under(header, find.byType(CatIcon)), findsOneWidget);
+  scenario('B36 空大类保留分类摘要并显示添加引导', () async {
+    final original = meal();
+    selected('一日三餐', original);
     await keys('6');
     await group('旅行');
     expect(active('旅行 · 0'), isTrue);
-    expect(under(header, find.byType(CatIcon)), findsNothing);
-    expect(under(header, label(meal())), findsNothing);
+    expect(under(header, label('一日三餐')), findsOneWidget);
+    expect(under(header, label(original)), findsOneWidget);
+    expect(
+      t.widget<CatIcon>(under(header, find.byType(CatIcon))).code,
+      category(original).icon,
+    );
     expect(grid, findsNothing);
     expect(label(emptyMessage), findsOneWidget);
     value('6');
@@ -1505,14 +1532,28 @@ void main() {
     await checkNote('原文');
   });
 
-  Finder chip(String price) => find.ancestor(
-    of: under(queue, label(price)),
-    matching: under(queue, find.byType(Panel)),
-  );
-  Future<void> recall(String price) => tap(price, inView: queue);
+  Finder receiptLine(String price, {Finder? inView}) {
+    final scope = inView ?? queue;
+    return find.ancestor(
+      of: under(scope, label(price)),
+      matching: under(scope, find.byType(Panel)),
+    );
+  }
+
+  Future<void> recall(String price, {Finder? inView}) =>
+      tap('修改', inView: receiptLine(price, inView: inView));
   void highlighted(String price, [bool yes = true]) {
-    final p = t.widget<Panel>(chip(price));
+    final target = receiptLine(price);
+    final p = t.widget<Panel>(target);
     expect((p.border, p.color), yes ? (blue, mist) : (line, white));
+    expect(under(target, label(yes ? '取消修改' : '修改')), findsOneWidget);
+  }
+
+  Future<void> openReceipts(int count) async {
+    await tap('已记 $count 笔', inView: queue);
+    expect(under(sheet, label('本次已记')), findsOneWidget);
+    expect(allReceipts, findsOneWidget);
+    expect(t.widget<ListView>(allReceipts).semanticChildCount, count);
   }
 
   Future<void> breakfast({String amount = '8', bool yesterday = false}) async {
@@ -1545,7 +1586,7 @@ void main() {
       money(row.cents, signed: incoming),
       '${isoDay(row.date)}  ${clock(row.date)}',
       if (row.note.isNotEmpty) row.note,
-      '删除后无法撤销。',
+      undoNotice,
     ]) {
       expect(under(dialog, label(text)), findsOneWidget);
     }
@@ -1610,10 +1651,14 @@ void main() {
     await tap('收入');
     await save('1000');
     final y = ago(1);
-    expect(
-      t.widgetList<Text>(under(queue, find.byType(Text))).map((w) => w.data),
-      ['已记 2 笔', '${y.month}/${y.day}·工资收入', '+¥1,000.00', '早餐', '¥8.00'],
-    );
+    final salary = receiptLine('+¥1,000.00');
+    final breakfastLine = receiptLine('¥8.00');
+    expect(under(queue, label('已记 2 笔')), findsOneWidget);
+    expect(under(queue, label('支出 ¥8.00')), findsOneWidget);
+    expect(under(queue, label('收入 +¥1,000.00')), findsOneWidget);
+    expect(under(salary, label('${y.month}/${y.day}·工资收入')), findsOneWidget);
+    expect(under(breakfastLine, label('早餐')), findsOneWidget);
+    expect(t.getRect(salary).bottom, lessThan(t.getRect(breakfastLine).top));
     expect(
       t.widget<Text>(under(queue, label('+¥1,000.00'))).style!.color,
       green,
@@ -1625,18 +1670,23 @@ void main() {
     for (var i = 1; i <= 8; i++) {
       await save('$i');
     }
-    expect(label('已记 8 笔').hitTestable(), findsOneWidget);
-    expect(label('¥1.00').hitTestable(), findsNothing);
-    await t.drag(queue, const Offset(-1500, 0));
+    expect(under(queue, label('¥8.00')).hitTestable(), findsOneWidget);
+    expect(under(queue, label('¥1.00')), findsNothing);
+    await openReceipts(8);
+    expect(under(sheet, label('支出 ¥36.00')), findsOneWidget);
+    final oldest = under(allReceipts, label('¥1.00')).hitTestable();
+    expect(oldest, findsNothing);
+    await t.drag(allReceipts, const Offset(0, -350));
     await t.pumpAndSettle();
-    expect(label('¥1.00').hitTestable(), findsOneWidget);
-    expect(label('已记 8 笔').hitTestable(), findsNothing);
+    expect(oldest, findsOneWidget);
+    expect(under(allReceipts, label('¥8.00')).hitTestable(), findsNothing);
   }
 
-  scenario('B142 横滑八笔回填最早一笔，其他流水不变', () async {
+  scenario('B142 展开八笔上滑修改最早一笔，其他流水不变', () async {
     await scrollOldest();
     final original = rows().map((r) => r.toJson()).toList();
-    await recall('¥1.00');
+    await recall('¥1.00', inView: allReceipts);
+    expect(sheet, findsNothing);
     value('1.00');
     highlighted('¥1.00');
     expect(rows().map((r) => r.toJson()), original);
@@ -1650,24 +1700,28 @@ void main() {
       200,
       100,
     ]);
-  });
+  }, size: compact);
   scenario('B143 滑到最早再新增自动回首显示九笔及最新金额', () async {
     await scrollOldest();
+    await closeModal('关闭');
     await save('99');
     final count = label('已记 9 笔').hitTestable();
     expect(count, findsOneWidget);
-    expect(label('¥99.00').hitTestable(), findsOneWidget);
-    expect(
-      t.getRect(chip('¥99.00')).left,
-      closeTo(
-        t.getRect(find.ancestor(of: count, matching: find.byType(Pill))).right +
-            6,
-        1,
-      ),
+    expect(under(queue, label('¥99.00')).hitTestable(), findsOneWidget);
+    final preview = t.getRect(receiptLine('¥99.00'));
+    final counter = t.getRect(
+      find.ancestor(of: count, matching: find.byType(Pill)),
     );
+    expect(preview.left, closeTo(counter.right + 5, 1));
+    expect(preview.center.dy, closeTo(counter.center.dy, 1));
     expect(rows(), hasLength(9));
     expect(rows().first.cents, 9900);
-  });
+    await openReceipts(9);
+    expect(under(sheet, label('支出 ¥135.00')), findsOneWidget);
+    final latest = receiptLine('¥99.00', inView: allReceipts);
+    expect(t.getRect(latest).top, closeTo(t.getRect(allReceipts).top, 1));
+    expect(under(allReceipts, label('¥1.00')).hitTestable(), findsNothing);
+  }, size: compact);
   scenario('B144 回填前天奖金收入和月奖备注', () async {
     await tap('前天');
     await tap('收入');
@@ -1705,17 +1759,19 @@ void main() {
     expect(label('已保存「早餐 ¥9.00」'), findsOneWidget);
     expect(label('已记 2 笔'), findsOneWidget);
     expect(under(queue, label('¥8.00')), findsNothing);
+    expect(under(queue, label('支出 ¥21.00')), findsOneWidget);
     expect(
-      t.getRect(chip('¥9.00')).left,
-      lessThan(t.getRect(chip('¥12.00')).left),
+      t.getRect(receiptLine('¥9.00')).bottom,
+      lessThan(t.getRect(receiptLine('¥12.00')).top),
     );
     expect(rows(), hasLength(2));
     expect(rows().first.id, old.id);
     checkBill(rows().first, '早餐', 900);
+    selected('行车交通', '打车');
   });
-  scenario('B148 再点高亮取消草稿，重填仍是原值', () async {
+  scenario('B148 点取消修改退出高亮，重填仍是原值', () async {
     await tempEdit();
-    await recall('¥8.00');
+    await tap('取消修改', inView: receiptLine('¥8.00'));
     highlighted('¥8.00', false);
     blank();
     expect(label('备注'), findsOneWidget);
@@ -1727,31 +1783,55 @@ void main() {
   });
   scenario('B149 从未提交编辑切换条目重新加载原账', () async {
     await pair(yesterday: true);
+    final original = rows().map((r) => r.toJson()).toList();
     await recall('¥8.00');
     await keys('7');
     await recall('¥12.00');
+    expect(under(dialog, label('切换修改的账单？')), findsOneWidget);
+    await tap('继续填写', inView: dialog);
+    value('7', '保存');
+    highlighted('¥8.00');
+    checkDate(ago(1));
+    await recall('¥12.00');
+    await tap('切换修改', inView: dialog);
     value('12.00');
     checkDate(today);
     selected('行车交通', '打车');
+    await keys('7');
     await recall('¥8.00');
+    await tap('切换修改', inView: dialog);
     value('8.00');
     checkDate(ago(1));
     selected('一日三餐', '早餐');
     expect(rows().map((r) => r.cents), [1200, 800]);
+    expect(rows().map((r) => r.toJson()), original);
   });
-  scenario('B150 未存打车草稿被回填替换，取消后只留买菜', () async {
+  scenario('B150 取消或保存回执修改均恢复未存打车草稿，明细只留买菜', () async {
     await choose('买菜');
     await save('5');
+    final id = rows().single.id;
     await choose('打车');
+    await tap('昨天');
     await keys('7');
     await addNote('未存');
-    await recall('¥5.00');
-    value('5.00');
-    selected('生活开支', '买菜');
-    expect(label('备注'), findsOneWidget);
-    await tap('取消');
-    blank();
-    await fromEntryToBills();
+    for (final action in ['取消', '保存']) {
+      await recall('¥5.00');
+      value('5.00');
+      selected('生活开支', '买菜');
+      checkDate(today);
+      expect(label('备注'), findsOneWidget);
+      await tap(action);
+      value('7', '保存');
+      selected('行车交通', '打车');
+      checkDate(ago(1));
+      await checkNote('未存');
+      expect(rows().single.id, id);
+      checkBill(rows().single, '买菜', 500);
+    }
+    await hit(find.byType(RoundBack));
+    await tap('放弃填写', inView: dialog);
+    await tap('明细');
+    expect(find.byType(BillsPage), findsOneWidget);
     checkBill(rows().single, '买菜', 500);
     checkRow(rows().single, '¥5.00');
     expect(label('打车'), findsNothing);
@@ -1768,7 +1848,7 @@ void main() {
       of: label('${y.month}/${y.day}·工资收入'),
       matching: under(queue, find.byType(Panel)),
     );
-    await hit(under(target, find.byTooltip('删除工资收入')));
+    await requestDelete(under(target, find.byTooltip('更多操作，工资收入')));
     checkSummary(rows().first);
     expect(under(dialog, label('第二笔')), findsOneWidget);
     expect(under(dialog, label('第一笔')), findsNothing);
@@ -1778,7 +1858,7 @@ void main() {
   scenario('B153 无备注地铁支出确认框只显示该笔摘要', () async {
     await choose('地铁');
     await save('2');
-    await hit(find.byTooltip('删除地铁'));
+    await requestDelete(find.byTooltip('更多操作，地铁'));
     final row = rows().single;
     checkBill(row, '地铁', 200);
     checkSummary(row);
@@ -1789,7 +1869,7 @@ void main() {
         '地铁',
         '¥2.00',
         '${isoDay(today)}  ${clock(row.date)}',
-        '删除后无法撤销。',
+        undoNotice,
         '取消',
         '确认删除',
       ],
@@ -1800,7 +1880,7 @@ void main() {
     await recall('¥8.00');
     await keys('9');
     for (final way in ['关闭', '遮罩', '返回']) {
-      await hit(find.byTooltip('删除早餐'));
+      await requestDelete(find.byTooltip('更多操作，早餐'));
       checkSummary(rows().single);
       await closeModal(way);
       expect(page, findsOneWidget);
@@ -1811,7 +1891,7 @@ void main() {
   });
   scenario('B157 删除正在修改的唯一账单，确认原值并清空编辑态', () async {
     await tempEdit();
-    await hit(find.byTooltip('删除早餐'));
+    await requestDelete(find.byTooltip('更多操作，早餐'));
     checkSummary(rows().single);
     expect(under(dialog, label('¥8.00')), findsOneWidget);
     expect(under(dialog, label('临时')), findsNothing);
@@ -1855,17 +1935,29 @@ void main() {
       await save('10');
     }
     final morning = rows().last;
+    final evening = rows().first;
     expect(label('已记 2 笔'), findsOneWidget);
-    final buttons = find.byTooltip('删除买菜');
-    await hit(buttons.last);
+    final buttons = under(queue, find.byTooltip('更多操作，买菜'));
+    expect(buttons, findsNWidgets(2));
+    await requestDelete(buttons.last);
     expect(under(dialog, label('早市')), findsOneWidget);
     await tap('取消', inView: dialog);
-    await hit(buttons.first);
+    await requestDelete(buttons.first);
     expect(under(dialog, label('晚市')), findsOneWidget);
     await tap('确认删除');
     expect(label('已记 1 笔'), findsOneWidget);
     expect(rows().single.id, morning.id);
     checkBill(rows().single, '买菜', 1000, note: '早市');
+    await tap('撤销');
+    expect(label('撤销'), findsNothing);
+    expect(under(queue, label('已记 2 笔')), findsOneWidget);
+    expect(under(queue, label('支出 ¥20.00')), findsOneWidget);
+    expect(rows().map((r) => r.toJson()), [evening.toJson(), morning.toJson()]);
+    await requestDelete(buttons.first);
+    expect(under(dialog, label('晚市')), findsOneWidget);
+    await tap('确认删除');
+    expect(rows().single.toJson(), morning.toJson());
+    expect(under(queue, label('支出 ¥10.00')), findsOneWidget);
   });
   scenario('B218 回填后直接运算使用原金额替换同一笔', () async {
     await breakfast(amount: '19');
@@ -1883,7 +1975,7 @@ void main() {
     expect(rows().single.id, id);
     checkBill(rows().single, '早餐', 2100);
   });
-  scenario('B219 取消地铁编辑保留前天打车供新记', () async {
+  scenario('B219 取消地铁编辑恢复原分类日期，再选前天打车新记', () async {
     await choose('地铁');
     await save('3');
     await recall('¥3.00');
@@ -1891,16 +1983,23 @@ void main() {
     await tap('前天');
     await choose('打车');
     await addNote('临时');
+    value('5+2', '=');
+    selected('行车交通', '打车');
+    checkDate(ago(2));
     await tap('取消');
     highlighted('¥3.00', false);
     blank();
-    selected('行车交通', '打车');
-    checkDate(ago(2));
+    expect(active('常用 · 12'), isTrue);
+    selected('行车交通', '地铁');
+    checkDate(today);
     expect(label('备注'), findsOneWidget);
     checkBill(rows().single, '地铁', 300);
+    await tap('前天');
+    await choose('打车');
     await save('1');
     expect(rows(), hasLength(2));
     checkBill(rows().first, '打车', 100, date: ago(2));
+    checkBill(rows().last, '地铁', 300);
   });
 
   scenario(
@@ -2273,7 +2372,9 @@ void main() {
       await tap('收入');
       await tap('筛选');
       await tap('本月');
-      await t.enterText(find.byType(TextField), '奖金');
+      final search = find.byKey(const ValueKey('bills-search'));
+      final editor = under(search, find.byType(EditableText));
+      await t.enterText(search, '奖金');
       await t.pumpAndSettle();
       await tap('收起');
       await tap('记一笔');
@@ -2281,17 +2382,27 @@ void main() {
       await save('6');
       await tap('返回');
       expect(active('收入'), isTrue);
-      expect(find.textContaining('「奖金」 · 1 笔'), findsOneWidget);
+      expect(label('本月'), findsNothing);
+      expect(
+        under(find.byTooltip('移除日期筛选'), label('本月至今')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        under(find.byTooltip('移除收支筛选'), label('仅收入')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(search.hitTestable(), findsOneWidget);
+      expect(controller(editor).text, '奖金');
+      expect(label('共 1 笔 · 收入 +¥8.00'), findsOneWidget);
       expect(label('奖金收入'), findsOneWidget);
       expect(label('打车'), findsNothing);
-      expect(find.byType(TextField), findsNothing);
       await tap('筛选');
       expect(active('本月'), isTrue);
-      expect(
-        t.widget<TextField>(find.byType(TextField)).controller!.text,
-        '奖金',
-      );
+      expect(controller(editor).text, '奖金');
       await tap('重置筛选');
+      expect(controller(editor).text, isEmpty);
+      expect(find.byTooltip('移除日期筛选'), findsNothing);
+      expect(find.byTooltip('移除收支筛选'), findsNothing);
       checkRow(rows().first, '¥6.00');
       checkBill(rows().first, '打车', 600);
     },
@@ -2460,10 +2571,15 @@ void main() {
     await diskSave('8', 1);
     final before = rows().single;
     await beginSave('9');
-    await t.tap(under(queue, label('¥8.00')));
+    // 写入期间回执会吸收点击，仍向上一笔金额的位置派发一次真实点击。
+    await t.tapAt(t.getCenter(under(queue, label('¥8.00'))));
     await t.pump();
+    value('9');
+    expect(under(queue, label('取消修改')), findsNothing);
     expect(rows().single.id, before.id);
     await waitFile(() => rows().length > 1);
+    blank();
+    expect(under(queue, label('修改')).hitTestable(), findsNWidgets(2));
     expect(label('已记 2 笔'), findsOneWidget);
     expect(rows(), hasLength(2));
     expect(rows().last.toJson(), before.toJson());
@@ -2637,8 +2753,12 @@ void main() {
       expect(label('已记 $n 笔').hitTestable(), findsOneWidget);
     }
     expect(rows().map((r) => r.cents), [200, 100]);
+    expect(under(queue, label('¥2.00')).hitTestable(), findsOneWidget);
+    expect(under(queue, label('¥1.00')), findsNothing);
+    await openReceipts(2);
+    expect(under(sheet, label('支出 ¥3.00')), findsOneWidget);
     for (final text in ['¥1.00', '¥2.00']) {
-      expect(under(queue, label(text)).hitTestable(), findsOneWidget);
+      expect(under(allReceipts, label(text)).hitTestable(), findsOneWidget);
     }
   }, size: const Size(360, 480));
   scenario('B207 窄屏快捷日期月日备注同行且隐藏图标可点', detailsRow, size: const Size(320, 640));
@@ -2760,7 +2880,10 @@ void main() {
     }
     expect(find.bySemanticsLabel('退格'), findsOneWidget);
     await save('5');
-    expect(t.semantics.find(find.byTooltip('删除早餐')).tooltip, '删除早餐');
+    final more = find.byTooltip('更多操作，早餐');
+    expect(t.semantics.find(more).tooltip, '更多操作，早餐');
+    await hit(more);
+    expect(find.bySemanticsLabel(RegExp('删除这笔账单')), findsOneWidget);
   }, semantics: true);
 
   Future<void> lunchSalary() async {

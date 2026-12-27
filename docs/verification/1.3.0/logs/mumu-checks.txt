@@ -1,0 +1,13 @@
+52-mint canvas #f2f8f5: 575534 px; accent #026c4b: 4155 px
+53-mint-entry canvas #f2f8f5: 711526 px; accent #026c4b: 8258 px
+56-midnight canvas #101110: 630700 px; accent #c1f968: 4155 px
+57-midnight-entry canvas #101110: 858102 px; accent #c1f968: 8258 px
+60-coast canvas #edf5ff: 575529 px; accent #004fbe: 4155 px
+61-coast-entry canvas #edf5ff: 711594 px; accent #004fbe: 8258 px
+64-receipt canvas #ebe9e2: 575529 px; accent #b5321d: 4155 px
+65-receipt-entry canvas #ebe9e2: 711596 px; accent #b5321d: 8258 px
+tap=记一笔 same bounds for four fixed themes: ['[397, 1728, 683, 1854]', '[397, 1728, 683, 1854]', '[397, 1728, 683, 1854]', '[397, 1728, 683, 1854]']
+see=常用 · 12 same bounds for four fixed themes: ['[75, 483, 276, 579]', '[75, 483, 276, 579]', '[75, 483, 276, 579]', '[75, 483, 276, 579]']
+see=4 笔 same bounds for four fixed themes: ['[841, 357, 990, 441]', '[841, 357, 990, 441]', '[841, 357, 990, 441]', '[841, 357, 990, 441]']
+Process log scans: 19 samples / 7 PIDs; 0 exception/crash/overflow markers
+UAT APK SHA-256 e56de5422ca94a3f07dfe03127a7bc97af8d8c47786c130f8b80b3d3cdb685d5

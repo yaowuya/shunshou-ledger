@@ -1,0 +1,4 @@
+1 mintSpace matched setup.py and reference palette.dart: 19 colors, 4 chart colors and brightness.
+2 midnightBeat matched setup.py and reference palette.dart: 19 colors, 4 chart colors and brightness. onDanger uses onAction for contrast.
+4 blueCoast matched setup.py and reference palette.dart: 19 colors, 4 chart colors and brightness.
+5 weekendReceipt matched setup.py and reference palette.dart: 19 colors, 4 chart colors and brightness.

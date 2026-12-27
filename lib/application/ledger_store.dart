@@ -124,15 +124,37 @@ class LedgerStore extends ChangeNotifier {
   Future<void> setBudget(int cents) =>
       _change((b) => b.copyWith(budget: cents));
 
-  /// 新增或替换同编号流水，延迟保存时传入编辑开始时的 [bookId]。
-  Future<void> save(Tx tx, {String? bookId}) => _change(
-    (b) => b.copyWith(rows: [tx, ...b.rows.where((r) => r.id != tx.id)]),
-    bookId: bookId,
-  );
+  // 流水不可变。保留原实例的其他操作（例如新增另一笔）不妨碍用户继续修改。
+  void _checkRow(Book book, String id, Tx? expected) {
+    if (expected != null &&
+        (expected.id != id || !book.rows.contains(expected))) {
+      throw const FormatException('这笔账单已变动，请重新核对');
+    }
+  }
 
-  /// 按流水编号删除，延迟确认时传入确认前的 [bookId]。
-  Future<void> delete(String id, {String? bookId}) => _change(
-    (b) => b.copyWith(rows: b.rows.where((r) => r.id != id).toList()),
-    bookId: bookId,
-  );
+  /// 新增或替换同编号流水。编辑时传入开始时的账本与原记录。
+  Future<void> save(Tx tx, {String? bookId, Tx? expected}) {
+    return _change((book) {
+      _checkRow(book, tx.id, expected);
+      return book.copyWith(
+        rows: [tx, ...book.rows.where((r) => r.id != tx.id)],
+      );
+    }, bookId: bookId);
+  }
+
+  /// 按流水编号删除。可撤销的回执只允许删除刚才确认过的原流水。
+  Future<void> delete(String id, {String? bookId, Tx? expected}) {
+    return _change((book) {
+      _checkRow(book, id, expected);
+      return book.copyWith(rows: book.rows.where((r) => r.id != id).toList());
+    }, bookId: bookId);
+  }
+
+  /// 撤销时与写入在同一队列检查编号，不能覆盖此后恢复或导入的同编号记录。
+  Future<void> restoreDeleted(Tx tx, {required String bookId}) => _change((b) {
+    if (b.rows.any((row) => row.id == tx.id)) {
+      throw const FormatException('这笔账单已存在，未覆盖现有记录');
+    }
+    return b.copyWith(rows: [tx, ...b.rows]);
+  }, bookId: bookId);
 }

@@ -1,0 +1,48 @@
+2026-12-27T21:59:41+08:00 Flutter exit code 0, complete 1063 tests
+Per-file counts vs 1.2.0. No prior suites removed or reduced.
+analytics_test.dart: 9 -> 9
+app_test.dart: 3 -> 3
+appearance_test.dart: 2 -> 3
+backup_actions_test.dart: 3 -> 3
+backup_controller_test.dart: 12 -> 12
+backup_page_test.dart: 8 -> 8
+backup_test.dart: 27 -> 27
+bills_filters_test.dart: 0 -> 8
+bills_test.dart: 155 -> 155
+books_test.dart: 61 -> 61
+boundary_test.dart: 5 -> 5
+catalog_test.dart: 114 -> 114
+categories_test.dart: 1 -> 1
+daily_backup_test.dart: 11 -> 11
+dates_test.dart: 3 -> 3
+entry_components_test.dart: 0 -> 12
+entry_input_test.dart: 9 -> 9
+entry_layout_test.dart: 8 -> 8
+entry_test.dart: 1 -> 1
+experience_edges_test.dart: 6 -> 6
+experience_test.dart: 7 -> 7
+files_test.dart: 87 -> 87
+filter_test.dart: 2 -> 2
+first_launch_test.dart: 7 -> 7
+home_test.dart: 92 -> 92
+journey_test.dart: 10 -> 10
+keypad_test.dart: 5 -> 5
+large_book_test.dart: 1 -> 1
+layers_test.dart: 1 -> 1
+ledger_test.dart: 9 -> 9
+overview_test.dart: 3 -> 3
+query_reuse_test.dart: 8 -> 8
+receipt_safety_test.dart: 0 -> 3
+record_test.dart: 161 -> 161
+report_test.dart: 4 -> 4
+settings_test.dart: 5 -> 5
+stats_test.dart: 182 -> 182
+theme_test.dart: 4 -> 5
+webdav_test.dart: 12 -> 12
+Project 199 + Extended 864
+Runner fingerprint ad8d249983049ac944d8d646dc8658f5a312fc068e7b28b54aa530b13b7aa7c1
+Unique acceptance IDs 1220. Bound checks 1174
+PASS trial overlay matches candidate for 41 files
+PASS package overlay matches candidate for 41 files
+PASS mumu overlay matches candidate for 41 files
+PASS all application Dart files equal 34

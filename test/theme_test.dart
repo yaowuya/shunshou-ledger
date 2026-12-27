@@ -17,9 +17,10 @@ void main() {
   Future<void> launch(
     WidgetTester t, {
     Brightness brightness = Brightness.light,
+    Size size = const Size(360, 640),
   }) async {
     t.view.devicePixelRatio = 1;
-    t.view.physicalSize = const Size(360, 640);
+    t.view.physicalSize = size;
     addTearDown(t.view.reset);
     t.platformDispatcher.platformBrightnessTestValue = brightness;
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -85,6 +86,75 @@ void main() {
     expect(theme(t).brightness, Brightness.dark);
     await brightness(t, Brightness.light);
     expect(theme(t).scaffoldBackgroundColor, canvas);
+  });
+
+  testWidgets('320×568 可选四款固定配色，系统明暗变化后仍保持选中与文字对比度', (t) async {
+    const presets = [
+      ('薄荷留白', 0xfff2f8f5, 0xff026c4b, Brightness.light),
+      ('午夜节拍', 0xff101110, 0xffc1f968, Brightness.dark),
+      ('蓝调海岸', 0xffedf5ff, 0xff004fbe, Brightness.light),
+      ('周末小票', 0xffebe9e2, 0xffb5321d, Brightness.light),
+    ];
+    await launch(t, size: const Size(320, 568));
+    await tap(t, '设置');
+    await t.scrollUntilVisible(
+      find.text('主题外观'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tap(t, '主题外观');
+    expect(find.text('桃桃手账'), findsNothing);
+    for (final (label, background, accent, expected) in presets) {
+      expect(find.text(label).hitTestable(), findsOneWidget, reason: label);
+      await tap(t, label);
+      expect(find.text('$label ›'), findsOneWidget);
+      for (final system in [Brightness.light, Brightness.dark]) {
+        await brightness(t, system);
+        final selected = theme(t);
+        expect(selected.brightness, expected);
+        expect(selected.scaffoldBackgroundColor, Color(background));
+        expect(selected.colorScheme.primary, Color(accent));
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          expected == Brightness.dark ? Brightness.light : Brightness.dark,
+        );
+      }
+      final colors = theme(t).extension<LedgerPalette>()!;
+      for (final (fg, bg) in [
+        (colors.ink, colors.surface),
+        (colors.ink, colors.mist),
+        (colors.accent, colors.mist),
+        (colors.onAction, colors.action),
+        (colors.onAccent, colors.accent),
+        (colors.onDanger, colors.danger),
+      ]) {
+        final levels = [fg.computeLuminance(), bg.computeLuminance()]..sort();
+        expect(
+          (levels.last + .05) / (levels.first + .05),
+          greaterThanOrEqualTo(4.5),
+          reason: '$label $fg / $bg',
+        );
+      }
+      await tap(t, '主题外观');
+      for (final name in ['跟随系统', '卡通版', ...presets.map((p) => p.$1)]) {
+        expect(
+          t.getSemantics(find.text(name)),
+          isSemantics(
+            isButton: true,
+            hasTapAction: true,
+            isSelected: name == label,
+            hint: name == '跟随系统'
+                ? '随系统切换浅色与深色'
+                : name == '午夜节拍'
+                ? '固定深色'
+                : '固定浅色',
+          ),
+          reason: name,
+        );
+      }
+    }
+    await tap(t, '跟随系统');
+    expect(theme(t).scaffoldBackgroundColor, night.canvas);
   });
 
   testWidgets('切换明暗时账本选择面板实时更新，保留正在输入的名称', (t) async {

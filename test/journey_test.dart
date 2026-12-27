@@ -48,12 +48,12 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('明细默认只露出分类，展开搜索和时间后可收起并保留条件', (t) async {
+  testWidgets('明细搜索常驻，时间栏收起后仍可逐项移除条件', (t) async {
     await open(t);
     t.view.physicalSize = const Size(320, 640);
     await t.pumpAndSettle();
     await tap(t, '明细');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('全部时间'), findsNothing);
     expect(find.text('自定义日期'), findsNothing);
     final category = find.text('全部分类');
@@ -64,13 +64,15 @@ void main() {
     await tap(t, '筛选');
     expect(find.text('全部时间'), findsOneWidget);
     expect(find.text('自定义日期'), findsOneWidget);
-    expect(t.getTopLeft(find.text('按时间 ↓')).dy - top, greaterThan(75));
+    expect(t.getTopLeft(find.text('按时间 ↓')).dy - top, greaterThan(50));
     await tap(t, '今天');
     await t.enterText(find.byType(TextField), 'NightSnack');
     await t.pumpAndSettle();
     await tap(t, '收起');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('今天'), findsNothing);
+    expect(find.byTooltip('移除日期筛选'), findsOneWidget);
+    expect(find.byTooltip('移除分类筛选'), findsOneWidget);
     expect(find.text('早餐'), findsOneWidget);
     expect(find.text('买菜'), findsNothing);
     expect(find.text('重置筛选'), findsOneWidget);
@@ -89,7 +91,7 @@ void main() {
     );
     await tap(t, '收起');
     await tap(t, '重置筛选');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('买菜'), findsOneWidget);
     await tap(t, '筛选');
     expect(
@@ -98,7 +100,8 @@ void main() {
     );
     await tap(t, '概览');
     await tap(t, '明细');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    expect(find.text('全部时间'), findsNothing);
     expect(t.takeException(), isNull);
   });
   testWidgets('首次输入即无结果，搜索框保留光标并能继续输入或退格', (t) async {
@@ -149,8 +152,9 @@ void main() {
   testWidgets('概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类', (t) async {
     await open(t);
     await tap(t, '3 笔 ›');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('本月'), findsNothing);
+    expect(find.byTooltip('移除日期筛选'), findsOneWidget);
     await tap(t, '筛选');
     expect(
       t

@@ -23,23 +23,37 @@ class BillsPage extends StatefulWidget {
   State<BillsPage> createState() => _BillsPageState();
 }
 
+enum _Period {
+  all('全部时间', ''),
+  today('今天', '仅今天'),
+  yesterday('昨天', '仅昨天'),
+  week('近7天', '近 7 天'),
+  month('本月', '本月至今'),
+  custom('自定义日期', '指定日期');
+
+  const _Period(this.title, this.tag);
+  final String title, tag;
+}
+
 class _BillsPageState extends State<BillsPage> {
   final search = TextEditingController();
   late bool? income = widget.initial.income;
   late DateSpan? custom = widget.initial.range;
-  late int period = widget.initial.currentMonth
-      ? 3
+  late _Period period = widget.initial.currentMonth
+      ? _Period.month
       : custom == null
-      ? 0
-      : 4;
+      ? _Period.all
+      : _Period.custom;
   DateSpan? get range {
     final today = widget.clock();
+    DateTime ago(int n) => DateTime(today.year, today.month, today.day - n);
     return switch (period) {
-      1 => DateSpan(today, today),
-      2 => DateSpan(DateTime(today.year, today.month, today.day - 6), today),
-      3 => monthToDate(today),
-      4 => custom,
-      _ => null,
+      _Period.all => null,
+      _Period.today => DateSpan(today, today),
+      _Period.yesterday => DateSpan(ago(1), ago(1)),
+      _Period.week => DateSpan(ago(6), today),
+      _Period.month => monthToDate(today),
+      _Period.custom => custom,
     };
   }
 
@@ -69,7 +83,7 @@ class _BillsPageState extends State<BillsPage> {
   void reset() {
     setState(() {
       resetCategory();
-      period = 0;
+      period = _Period.all;
       custom = null;
       income = null;
       amount = false;
@@ -77,13 +91,13 @@ class _BillsPageState extends State<BillsPage> {
     });
   }
 
-  Future<void> pick(int index) async {
-    if (index == 4) {
+  Future<void> pick(_Period option) async {
+    if (option == _Period.custom) {
       final next = await chooseSpan(context, initial: range);
       if (!mounted || next == null) return;
       custom = next;
     }
-    setState(() => period = index);
+    setState(() => period = option);
   }
 
   @override
@@ -112,14 +126,48 @@ class _BillsPageState extends State<BillsPage> {
         : activeRange.days == 1
         ? isoDay(activeRange.start)
         : activeRange.label;
-    final specific = label != null && (child != null || parents?.length != 1);
+    final groupId = child == null && parents?.length == 1
+        ? parents!.single
+        : null;
+    final categoryId = child ?? groupId;
+    final selectedCategory = categoryId != null
+        ? book.cat(categoryId).name
+        : parents == null
+        ? null
+        : label ?? '组合分类';
+    final compact =
+        MediaQuery.sizeOf(context).width < 360 &&
+        activeRange != null &&
+        income != null &&
+        selectedCategory != null;
+    final direction = income == null
+        ? null
+        : income!
+        ? '仅收入'
+        : '仅支出';
+    final ambiguous =
+        selectedCategory == period.tag || selectedCategory == direction;
     final hasFilter =
-        period != 0 ||
+        activeRange != null ||
         income != null ||
-        parents != null ||
-        child != null ||
+        selectedCategory != null ||
         search.text.isNotEmpty;
     final blank = book.rows.isEmpty && !hasFilter;
+
+    Widget tag(String text, String tooltip, VoidCallback onRemove) => Tooltip(
+      message: tooltip,
+      child: Pill(
+        text,
+        active: true,
+        fg: colors.accent,
+        bg: colors.mist,
+        horizontal: compact ? 4 : 7,
+        height: 36,
+        icon: Icons.close_rounded,
+        onTap: onRemove,
+      ),
+    );
+
     return BillList(
       store: widget.store,
       result: result,
@@ -151,21 +199,105 @@ class _BillsPageState extends State<BillsPage> {
               horizontal: 10,
             ),
           ),
+          gap(10),
+          // Android 上输入框不能把标题、统计和空结果一起并入自己的点击区域。
+          Semantics(
+            container: true,
+            child: SearchBox(
+              search,
+              '搜索分类、金额或备注',
+              (_) => setState(() {}),
+              key: const ValueKey('bills-search'),
+            ),
+          ),
+          gap(8),
+          Row(
+            children: [
+              Expanded(
+                child: Strip(
+                  [
+                    if (activeRange != null)
+                      tag(period.tag, '移除日期筛选', () => pick(_Period.all)),
+                    if (direction != null)
+                      tag(
+                        direction,
+                        '移除收支筛选',
+                        () => setState(() => income = null),
+                      ),
+                    if (selectedCategory != null)
+                      tag(
+                        ambiguous ? '分类 · $selectedCategory' : selectedCategory,
+                        '移除分类筛选',
+                        () => setState(resetCategory),
+                      ),
+                    Pill(
+                      '全部分类',
+                      active: selectedCategory == null,
+                      onTap: () => setState(resetCategory),
+                    ),
+                    for (final g in groups)
+                      if (g.id != groupId)
+                        Pill(
+                          g.name,
+                          onTap: () => setState(() {
+                            resetCategory();
+                            parents = {g.id};
+                          }),
+                        ),
+                  ],
+                  // 改选或收起时回到开头，横滑浏览也不会把当前条件留在屏外。
+                  key: ValueKey((
+                    filtersOpen,
+                    period,
+                    income,
+                    groupId,
+                    child,
+                    label,
+                  )),
+                ),
+              ),
+              gap(6),
+              Semantics(
+                expanded: filtersOpen,
+                child: Pill(
+                  filtersOpen ? '收起' : '筛选',
+                  icon: compact
+                      ? null
+                      : filtersOpen
+                      ? Icons.keyboard_arrow_up
+                      : Icons.tune_rounded,
+                  horizontal: 7,
+                  fg: colors.accent,
+                  bg: colors.mist,
+                  active: filtersOpen || hasFilter,
+                  accent: true,
+                  onTap: toggleFilters,
+                ),
+              ),
+            ],
+          ),
+          if (filtersOpen) ...[
+            gap(8),
+            Strip([
+              for (final option in _Period.values)
+                Pill(
+                  option.title,
+                  height: 32,
+                  horizontal: 7,
+                  active: period == option,
+                  accent: true,
+                  onTap: () => pick(option),
+                ),
+            ]),
+          ],
           if (hasFilter) ...[
             gap(5),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    [
-                      rangeText,
-                      if (!filtersOpen && search.text.trim().isNotEmpty)
-                        '「${search.text.trim()}」',
-                      '${filtered.length} 笔',
-                    ].join(' · '),
+                    '$rangeText · ${filtered.length} 笔',
                     style: colors.small,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (filtered.isNotEmpty)
@@ -176,7 +308,7 @@ class _BillsPageState extends State<BillsPage> {
                       onTap: reset,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          vertical: 5,
+                          vertical: 8,
                           horizontal: 7,
                         ),
                         child: Text(
@@ -189,80 +321,7 @@ class _BillsPageState extends State<BillsPage> {
               ],
             ),
           ],
-          gap(10),
-          Row(
-            children: [
-              Expanded(
-                child: Strip([
-                  Pill(
-                    '全部分类',
-                    active: parents == null && child == null,
-                    onTap: () => setState(resetCategory),
-                  ),
-                  if (specific)
-                    Pill(
-                      label!,
-                      active: true,
-                      onTap: () => setState(resetCategory),
-                    ),
-                  for (final g in groups)
-                    Pill(
-                      g.name,
-                      active: !specific && parents?.contains(g.id) == true,
-                      onTap: () => setState(() {
-                        resetCategory();
-                        parents = {g.id};
-                      }),
-                    ),
-                ]),
-              ),
-              gap(8),
-              Semantics(
-                expanded: filtersOpen,
-                child: Pill(
-                  filtersOpen ? '收起' : '筛选',
-                  icon: filtersOpen
-                      ? Icons.keyboard_arrow_up
-                      : Icons.tune_rounded,
-                  horizontal: 10,
-                  fg: colors.accent,
-                  bg: colors.mist,
-                  active: filtersOpen || period != 0 || search.text.isNotEmpty,
-                  accent: true,
-                  onTap: toggleFilters,
-                ),
-              ),
-            ],
-          ),
-          if (filtersOpen) ...[
-            gap(10),
-            SearchBox(
-              search,
-              '搜索分类、备注或金额',
-              (_) => setState(() {}),
-              // 条件摘要和空结果卡会同时增删，保持输入框的焦点与光标。
-              key: const ValueKey('bills-search'),
-            ),
-            gap(10),
-            Strip([
-              for (final (i, text) in [
-                '全部时间',
-                '今天',
-                '近7天',
-                '本月',
-                '自定义日期',
-              ].indexed)
-                Pill(
-                  text,
-                  height: 30,
-                  horizontal: 10,
-                  active: period == i,
-                  accent: true,
-                  onTap: () => pick(i),
-                ),
-            ]),
-          ],
-          gap(12),
+          gap(hasFilter ? 5 : 10),
           Panel(
             color: colors.pale,
             border: colors.pale,
@@ -271,9 +330,13 @@ class _BillsPageState extends State<BillsPage> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    '共 ${filtered.length} 笔${income == true ? '' : ' · 支出 ${money(expense)}'}${income == true || incoming > 0 ? ' · 收入 ${money(incoming, signed: true)}' : ''}',
-                    style: colors.small.copyWith(color: colors.ink),
+                  child: Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Text(
+                      '共 ${filtered.length} 笔${income == true ? '' : ' · 支出 ${money(expense)}'}${income == true || incoming > 0 ? ' · 收入 ${money(incoming, signed: true)}' : ''}',
+                      style: colors.small.copyWith(color: colors.ink),
+                    ),
                   ),
                 ),
                 Pill(

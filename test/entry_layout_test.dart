@@ -237,8 +237,12 @@ void main() {
     expect(find.text('常用 · 12'), findsNothing);
     expect(find.text('工资收入'), findsWidgets);
     await tap(t, '支出');
+    await t.ensureVisible(find.text('生活开支 · 11'));
+    await t.pumpAndSettle();
     await tap(t, '生活开支 · 11');
     expect(items, findsNWidgets(11));
+    await t.ensureVisible(find.text('常用 · 12'));
+    await t.pumpAndSettle();
     await tap(t, '常用 · 12');
     expect(items, findsNWidgets(12));
   });

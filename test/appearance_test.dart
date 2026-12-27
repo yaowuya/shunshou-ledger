@@ -41,6 +41,18 @@ void main() {
     expect((await LedgerStore.open(temp)).appearance.value, Appearance.system);
   });
 
+  test('四款新配色以独立名称保存在本机，重新打开后恢复原选择', () async {
+    final preference = await AppearancePreference.open(temp);
+    final file = File('${temp.path}/appearance.txt');
+    for (final name in ['mint', 'midnight', 'coast', 'receipt']) {
+      expect(Appearance.values.map((mode) => mode.name), contains(name));
+      final mode = Appearance.values.byName(name);
+      await preference.select(mode);
+      expect(await file.readAsString(), name);
+      expect((await AppearancePreference.open(temp)).value, mode);
+    }
+  });
+
   test('主题文件异常不阻塞账本，失败不发布，连续请求按顺序保留最后的选择', () async {
     final store = await LedgerStore.open(temp);
     await store.setBudget(25000);

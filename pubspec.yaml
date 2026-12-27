@@ -1,7 +1,7 @@
 name: shunshou_ledger
 description: 顺手记 · 离线收支账本
 publish_to: 'none'
-version: 1.2.0+5
+version: 1.3.0+6
 
 environment:
   sdk: ^3.13.7

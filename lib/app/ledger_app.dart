@@ -83,9 +83,8 @@ class _ThemedApp extends StatelessWidget {
   final AppearancePreference appearance;
   final Widget home;
 
-  static final _light = _theme(porcelain);
+  static final _themes = <Appearance, ThemeData>{};
   static final _dark = _theme(night);
-  static final _cartoon = _theme(cartoon);
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Appearance>(
@@ -97,11 +96,12 @@ class _ThemedApp extends StatelessWidget {
       locale: const Locale('zh', 'CN'),
       supportedLocales: const [Locale('zh', 'CN')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: mode == Appearance.cartoon ? _cartoon : _light,
-      darkTheme: _dark,
-      themeMode: mode == Appearance.cartoon
-          ? ThemeMode.light
-          : ThemeMode.system,
+      theme: _themes.putIfAbsent(
+        mode,
+        () => _theme(mode.fixedPalette ?? porcelain),
+      ),
+      // 只有跟随系统提供第二套配色，固定主题始终使用自身的亮度。
+      darkTheme: mode == Appearance.system ? _dark : null,
       themeAnimationDuration: Duration.zero,
       builder: (context, content) {
         final dark = Theme.of(context).brightness == Brightness.dark;

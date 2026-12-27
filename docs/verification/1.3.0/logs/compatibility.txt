@@ -1,0 +1,6 @@
+Additional local compatibility check on a separate copy with pre-existing work.
+Not included in the release, not added to the 1063 tests.
+flutter analyze --no-pub lib test
+No issues found! (ran in 91.1s)
+flutter test --no-pub --concurrency=2 -r expanded
+01:45 +266: All tests passed!

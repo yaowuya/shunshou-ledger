@@ -1,0 +1,21 @@
+PASS package com.shunshou.shunshou_ledger 1.3.0+6
+PASS dedicated MuMu build com.shunshou.shunshou_ledger.uatux130
+PASS same local signer as 1.2.0 and MuMu UAT
+PASS unchanged permission set vs 1.2.0: ['android.permission.INTERNET', 'com.shunshou.shunshou_ledger.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION']
+PASS 16KiB ZIP alignment
+PASS production FileProvider authority
+PASS 43 equal source, resource and metadata files across UAT and production, two Android config files checked below
+PASS only UAT label / package in android/app/build.gradle.kts
+PASS only UAT label / package in android/app/src/main/AndroidManifest.xml
+PASS ZIP CRC all entries both APKs
+PASS embedded assets equal source and UAT
+PASS includes project license
+PASS no raw ledger, keys or database files
+lib/x86_64/libapp.so UAT=86ea1fee16b82f10b9b19a5e339d05c78dc0ee9f7912c4e4e49a17a71eac48a9 production=86ea1fee16b82f10b9b19a5e339d05c78dc0ee9f7912c4e4e49a17a71eac48a9 equal=True
+lib/x86_64/libflutter.so UAT=e6beeeec001ce089cdec4c5758d146660f720afdc255e58f68d54c9652bdfdab production=e6beeeec001ce089cdec4c5758d146660f720afdc255e58f68d54c9652bdfdab equal=True
+assets/flutter_assets/assets/categories.json UAT=3cdbbc3135405d35f3a9fe11649072bc0e95674fbf08d86fee01ea6a40e308df production=3cdbbc3135405d35f3a9fe11649072bc0e95674fbf08d86fee01ea6a40e308df equal=True
+PASS no local paths, checked testing markers or UAT identifier in production APK []
+PASS portable generated registrant URI for 3 ABIs
+PASS archived production APK byte-for-byte copy
+shunshou-ledger-1.3.0.apk 56320654 bytes SHA-256 97dd9e0e9e2e39ad3669823ab078d2cda94084baf03aa2828b7d293c59dde6cc
+app-release.apk 21504378 bytes SHA-256 e56de5422ca94a3f07dfe03127a7bc97af8d8c47786c130f8b80b3d3cdb685d5

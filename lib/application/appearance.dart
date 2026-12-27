@@ -4,8 +4,18 @@ import 'package:flutter/foundation.dart';
 
 import '../data/local/appearance_file.dart';
 
-/// 跟随系统亮度或固定使用卡通配色。
-enum Appearance { system, cartoon }
+/// 仅跟随系统时按设备亮度切换。枚举名用于本机存储，与显示名称无关。
+enum Appearance {
+  system('跟随系统'),
+  cartoon('卡通版'),
+  mint('薄荷留白'),
+  midnight('午夜节拍'),
+  coast('蓝调海岸'),
+  receipt('周末小票');
+
+  const Appearance(this.label);
+  final String label;
+}
 
 /// 应用级偏好，不进入账本、迁移版本或导出快照。只保存选择，不保存手机当前亮度。
 class AppearancePreference extends ChangeNotifier
@@ -25,9 +35,9 @@ class AppearancePreference extends ChangeNotifier
   static Future<AppearancePreference> open(Directory directory) async {
     final file = AppearanceFile(directory);
     final preference = AppearancePreference._(file);
-    if (await file.read() == Appearance.cartoon.name) {
-      preference._value = Appearance.cartoon;
-    }
+    final name = await file.read();
+    preference._value =
+        Appearance.values.asNameMap()[name] ?? Appearance.system;
     return preference;
   }
 

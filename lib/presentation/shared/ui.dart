@@ -540,12 +540,17 @@ Future<bool> confirm(
     false;
 
 /// 记账队列、明细左滑和详情页都显示同一笔流水的信息，再由用户确认。
-Future<bool> confirmDeleteBill(BuildContext context, Book book, Tx tx) {
+Future<bool> confirmDeleteBill(
+  BuildContext context,
+  Book book,
+  Tx tx, {
+  bool canUndo = false,
+}) {
   final c = book.cat(tx.categoryId);
   return confirm(
     context,
     '删除这笔${tx.income ? '收入' : '支出'}？',
-    '删除后无法撤销。',
+    canUndo ? '离开记账页前，可以撤销最近一次删除。' : '删除后无法撤销。',
     summary: Builder(
       builder: (ctx) => Panel(
         color: ctx.palette.canvas,

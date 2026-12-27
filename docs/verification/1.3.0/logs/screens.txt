@@ -1,0 +1,9 @@
+00:00 +0: loading [checkout]/build/ux130/focus/test/screen_check_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: mobile 320/568 1.0 mint
+00:15 +1: mobile 360/592 1.0 midnight
+00:23 +2: mobile 390/844 1.0 coast
+00:30 +3: mobile 320/568 1.3 receipt
+00:35 +4: mobile 430/920 1.0 receipt
+00:39 +5: (tearDownAll)
+00:39 +5: All tests passed!

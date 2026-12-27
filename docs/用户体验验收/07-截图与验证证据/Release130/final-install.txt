@@ -1,0 +1,13 @@
+2026-12-27T22:01:14+08:00
+package: name='com.shunshou.shunshou_ledger.uatux130' versionCode='6' versionName='1.3.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+Existing dedicated UAT SHA-256 verified 7b2d985aff660173e51e5e5f483db3d0f6dbee1b7d5fd5152d7715e288986925
+Final UAT SHA-256 e56de5422ca94a3f07dfe03127a7bc97af8d8c47786c130f8b80b3d3cdb685d5
+All 34 runtime Dart sources match production candidate.
+UAT signature verified. No app data cleared.
+MuMu Android 15 / 1080x1920 / 480 dpi
+Performing Streamed Install
+
+Success: streamed 21504378 bytes
+
+Success
+PASS installed base.apk SHA-256 matches final UAT.
