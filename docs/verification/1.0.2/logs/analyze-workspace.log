@@ -1,0 +1,51 @@
+Analyzing shunshou-ledger...
+
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:120:19 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:120:19 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:120:19 - invalid_use_of_protected_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:120:19 - invalid_use_of_protected_member
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\books_test.dart:148:26 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\books_test.dart:148:26 - invalid_use_of_protected_member
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\catalog_test.dart:163:19 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\catalog_test.dart:163:19 - invalid_use_of_protected_member
+   info - Unnecessary braces in a string interpolation. Try removing the braces - docs\用户体验验收\04-自动化验收脚本\catalog_test.dart:1333:23 - unnecessary_brace_in_string_interps
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\experience_test.dart:42:21 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\experience_test.dart:42:21 - invalid_use_of_protected_member
+warning - The declaration '_simple' isn't referenced. Try removing the declaration of '_simple' - docs\用户体验验收\04-自动化验收脚本\files_test.dart:25:7 - unused_element
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\files_test.dart:204:25 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\files_test.dart:204:25 - invalid_use_of_protected_member
+warning - Unused import: 'dart:math'. Try removing the import directive - docs\用户体验验收\04-自动化验收脚本\home_test.dart:5:8 - unused_import
+warning - Unused import: 'dart:ui'. Try removing the import directive - docs\用户体验验收\04-自动化验收脚本\home_test.dart:6:8 - unused_import
+warning - Unused import: 'package:flutter/rendering.dart'. Try removing the import directive - docs\用户体验验收\04-自动化验收脚本\home_test.dart:10:8 - unused_import
+warning - Unused import: 'package:shunshou_ledger/entry.dart'. Try removing the import directive - docs\用户体验验收\04-自动化验收脚本\home_test.dart:14:8 - unused_import
+warning - The declaration '_footer' isn't referenced. Try removing the declaration of '_footer' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:24:7 - unused_element
+warning - The declaration '_legend' isn't referenced. Try removing the declaration of '_legend' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:27:7 - unused_element
+warning - The declaration '_colors' isn't referenced. Try removing the declaration of '_colors' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:28:7 - unused_element
+warning - The declaration '_lastMonth' isn't referenced. Try removing the declaration of '_lastMonth' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:31:7 - unused_element
+warning - The declaration '_batch' isn't referenced. Try removing the declaration of '_batch' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:49:10 - unused_element
+warning - The declaration '_inRow' isn't referenced. Try removing the declaration of '_inRow' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:62:8 - unused_element
+warning - The declaration '_hero' isn't referenced. Try removing the declaration of '_hero' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:66:12 - unused_element
+warning - The declaration '_ring' isn't referenced. Try removing the declaration of '_ring' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:69:12 - unused_element
+warning - The declaration 'home' isn't referenced. Try removing the declaration of 'home' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:84:16 - unused_element
+warning - The declaration 'back' isn't referenced. Try removing the declaration of 'back' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:116:16 - unused_element
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\home_test.dart:117:26 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:117:26 - invalid_use_of_protected_member
+warning - The declaration 'selected' isn't referenced. Try removing the declaration of 'selected' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:129:8 - unused_element
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - docs\用户体验验收\04-自动化验收脚本\home_test.dart:209:11 - curly_braces_in_flow_control_structures
+warning - Unused import: 'dart:convert'. Try removing the import directive - docs\用户体验验收\04-自动化验收脚本\record_test.dart:3:8 - unused_import
+warning - Unused import: 'package:flutter/rendering.dart'. Try removing the import directive - docs\用户体验验收\04-自动化验收脚本\record_test.dart:7:8 - unused_import
+warning - The value of the local variable 'compact' isn't used. Try removing the variable or using it - docs\用户体验验收\04-自动化验收脚本\record_test.dart:27:9 - unused_local_variable
+warning - The value of the local variable 'writeError' isn't used. Try removing the variable or using it - docs\用户体验验收\04-自动化验收脚本\record_test.dart:43:9 - unused_local_variable
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\record_test.dart:125:21 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\record_test.dart:125:21 - invalid_use_of_protected_member
+warning - Unused import: 'dart:ui'. Try removing the import directive - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:3:8 - unused_import
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:27:1 - library_private_types_in_public_api
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:29:1 - library_private_types_in_public_api
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:30:1 - library_private_types_in_public_api
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:31:1 - library_private_types_in_public_api
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:156:21 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:156:21 - invalid_use_of_protected_member
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:267:7 - curly_braces_in_flow_control_structures
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:278:51 - library_private_types_in_public_api
+
+47 issues found. (ran in 131.8s)

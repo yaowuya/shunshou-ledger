@@ -1,0 +1,9 @@
+baseline: 1 Android PNG captures (size and SHA-256 match log), 1 process checks with zero markers, 0 interrupted checks
+walkthrough: 32 Android PNG captures (size and SHA-256 match log), 7 process checks with zero markers, 2 interrupted checks
+recheck: 18 Android PNG captures (size and SHA-256 match log), 4 process checks with zero markers, 3 interrupted checks
+recheck/queue: 5 Android PNG captures (size and SHA-256 match log), 1 process checks with zero markers, 0 interrupted checks
+keyboard: 10 Android PNG captures (size and SHA-256 match log), 5 process checks with zero markers, 2 interrupted checks
+android-focus: 4 Android PNG captures (size and SHA-256 match log), 1 process checks with zero markers, 0 interrupted checks
+filters: 20 Android PNG captures (size and SHA-256 match log), 4 process checks with zero markers, 5 interrupted checks
+final: 56 Android PNG captures (size and SHA-256 match log), 14 process checks with zero markers, 3 interrupted checks
+Total 146 PNG captures

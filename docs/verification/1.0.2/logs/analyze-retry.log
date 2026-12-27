@@ -1,0 +1,40 @@
+Analyzing shunshou-ledger...
+
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:150:19 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:150:19 - invalid_use_of_protected_member
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:697:9 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:700:9 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:1116:9 - curly_braces_in_flow_control_structures
+   info - Unnecessary braces in a string interpolation. Try removing the braces - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:2054:15 - unnecessary_brace_in_string_interps
+   info - Unnecessary braces in a string interpolation. Try removing the braces - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:2338:15 - unnecessary_brace_in_string_interps
+   info - Unnecessary braces in a string interpolation. Try removing the braces - docs\用户体验验收\04-自动化验收脚本\bills_test.dart:2342:43 - unnecessary_brace_in_string_interps
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\books_test.dart:149:26 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\books_test.dart:149:26 - invalid_use_of_protected_member
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\catalog_test.dart:182:19 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\catalog_test.dart:182:19 - invalid_use_of_protected_member
+   info - Unnecessary braces in a string interpolation. Try removing the braces - docs\用户体验验收\04-自动化验收脚本\catalog_test.dart:952:23 - unnecessary_brace_in_string_interps
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\files_test.dart:271:25 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\files_test.dart:271:25 - invalid_use_of_protected_member
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - docs\用户体验验收\04-自动化验收脚本\files_test.dart:445:7 - curly_braces_in_flow_control_structures
+   info - Unnecessary braces in a string interpolation. Try removing the braces - docs\用户体验验收\04-自动化验收脚本\files_test.dart:1049:21 - unnecessary_brace_in_string_interps
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\files_test.dart:1121:23 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\files_test.dart:1121:23 - invalid_use_of_protected_member
+   info - Unnecessary braces in a string interpolation. Try removing the braces - docs\用户体验验收\04-自动化验收脚本\files_test.dart:2014:12 - unnecessary_brace_in_string_interps
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\home_test.dart:123:26 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\home_test.dart:123:26 - invalid_use_of_protected_member
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - docs\用户体验验收\04-自动化验收脚本\home_test.dart:215:11 - curly_braces_in_flow_control_structures
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\record_test.dart:125:21 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\record_test.dart:125:21 - invalid_use_of_protected_member
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:29:1 - library_private_types_in_public_api
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:31:1 - library_private_types_in_public_api
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:32:1 - library_private_types_in_public_api
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:33:1 - library_private_types_in_public_api
+warning - The member 'handlePopRoute' can only be used within 'package:flutter/src/widgets/binding.dart' or a test - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:158:21 - invalid_use_of_visible_for_testing_member
+warning - The member 'handlePopRoute' can only be used within instance members of subclasses of 'WidgetsBinding' - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:158:21 - invalid_use_of_protected_member
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:269:7 - curly_braces_in_flow_control_structures
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:280:51 - library_private_types_in_public_api
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:1472:3 - library_private_types_in_public_api
+   info - Unnecessary braces in a string interpolation. Try removing the braces - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:1483:56 - unnecessary_brace_in_string_interps
+   info - Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private - docs\用户体验验收\04-自动化验收脚本\stats_test.dart:1497:26 - library_private_types_in_public_api
+
+36 issues found. (ran in 24.3s)

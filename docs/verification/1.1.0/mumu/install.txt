@@ -1,0 +1,14 @@
+2026-12-27T00:06:38+08:00
+APK SHA256 6ad3be601688e6549b4e00bf08e3e875e1ae23982cff34cd0f7bf160077dd87d
+package: name='com.shunshou.shunshou_ledger.uatskin110b' versionCode='4' versionName='1.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='com.shunshou.shunshou_ledger.uatskin110b.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'顺手记验收'
+Android 15
+Physical size: 1080x1920
+Physical density: 480
+Performing Streamed Install
+Success: streamed 54409286 bytes
+Success
+package:com.shunshou.shunshou_ledger.uatskin110b

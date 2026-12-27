@@ -1,0 +1,14 @@
+2026-12-26T23:50:30+08:00  flutter test --no-pub -r expanded docs/用户体验验收/04-自动化验收脚本/record_test.dart docs/用户体验验收/04-自动化验收脚本/bills_test.dart docs/用户体验验收/04-自动化验收脚本/catalog_test.dart docs/用户体验验收/04-自动化验收脚本/books_test.dart --name "^(B135|B181|B184|B186|C154|C35|E191|E59) "
+00:00 +0: loading ./docs/用户体验验收/04-自动化验收脚本/record_test.dart
+00:00 +0: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: (setUpAll)
+00:00 +0: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: B135 生僻字按可见字符保存，回填后缩短再存 (variant: TargetPlatform.android)
+00:02 +1: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: B135 生僻字按可见字符保存，回填后缩短再存 (variant: TargetPlatform.android)
+00:03 +2: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: B135 生僻字按可见字符保存，回填后缩短再存 (variant: TargetPlatform.android)
+00:03 +3: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: B135 生僻字按可见字符保存，回填后缩短再存 (variant: TargetPlatform.android)
+00:04 +4: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: B135 生僻字按可见字符保存，回填后缩短再存 (variant: TargetPlatform.android)
+00:04 +5: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: B181 明细进入仅改日期备注，返回后重开无草稿 (variant: TargetPlatform.android)
+00:05 +6: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: B184 设置进入填金额备注再点左上返回可继续或放弃 (variant: TargetPlatform.android)
+00:06 +7: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: B186 编辑后系统返回原详情仍为昨天六元和原备注 (variant: TargetPlatform.android)
+00:06 +8: ./docs/用户体验验收/04-自动化验收脚本/record_test.dart: (tearDownAll)
+00:06 +8: All tests passed!
+2026-12-26T23:50:46+08:00  EXIT 0

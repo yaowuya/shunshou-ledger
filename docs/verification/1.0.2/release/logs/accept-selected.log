@@ -1,0 +1,39 @@
+00:00 +0: loading D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/boundary_test.dart
+00:00 +0: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: (setUpAll)
+00:00 +0: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 冲突账单经JSON恢复后重导原文件
+00:00 +1: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 冲突账单经CSV恢复后重导原文件
+00:00 +2: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 两行数字不能拼成另一笔金额
+00:03 +3: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: 可见计数内的备注应当能保存
+00:06 +4: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/boundary_test.dart: (tearDownAll)
+00:06 +4: loading D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/experience_test.dart
+00:08 +4: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/experience_test.dart: (setUpAll)
+00:09 +4: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/experience_test.dart: 确认备注后返回防止无提示丢失草稿
+00:15 +5: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/experience_test.dart: 同名的大类与汇总筛选应可区分
+00:16 +6: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/experience_test.dart: (tearDownAll)
+00:16 +6: loading D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/bills_test.dart
+00:17 +6: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/bills_test.dart: (setUpAll)
+00:17 +6: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/bills_test.dart: C60 删除多余的末字符即时恢复一笔结果
+00:21 +7: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/bills_test.dart: C70 模拟键盘出现和轻点汇总空白收起
+00:24 +8: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/bills_test.dart: (tearDownAll)
+00:24 +8: loading D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/home_test.dart
+00:27 +8: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/home_test.dart: (setUpAll)
+00:27 +8: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/home_test.dart: 概览导航 明细搜索模拟系统键盘边距时底栏消失，收起恢复选中
+00:33 +9: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/home_test.dart: (tearDownAll)
+00:34 +9: loading D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/books_test.dart
+00:37 +9: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/books_test.dart: (setUpAll)
+00:38 +9: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/books_test.dart: E196 预算写盘未完成时连点保存只关闭一次并能重开
+00:46 +10: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/books_test.dart: (tearDownAll)
+00:46 +10: loading D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/catalog_test.dart
+00:49 +10: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/catalog_test.dart: (setUpAll)
+00:49 +10: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/catalog_test.dart: E187 收入子类用尽应提示添加且不得列出支出常用项
+00:56 +11: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/catalog_test.dart: (tearDownAll)
+00:56 +11: loading D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/record_test.dart
+01:00 +11: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/record_test.dart: (setUpAll)
+01:02 +11: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/record_test.dart: B39 清空收入子类后切收入应提示添加且不显示支出项 (variant: TargetPlatform.android)
+01:08 +12: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/record_test.dart: (tearDownAll)
+01:08 +12: loading D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/files_test.dart
+01:11 +12: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/files_test.dart: (setUpAll)
+01:11 +12: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/files_test.dart: 320 宽小屏备份横滑切范围并滚动到文件名、大小和操作按钮
+01:17 +13: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/files_test.dart: 280 宽小屏备份横滑切范围并滚动到文件名、大小和操作按钮
+01:22 +14: D:/01-code/shunshou-ledger/docs/用户体验验收/04-自动化验收脚本/files_test.dart: (tearDownAll)
+01:22 +14: All tests passed!

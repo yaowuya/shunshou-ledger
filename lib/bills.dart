@@ -8,9 +8,17 @@ import 'store.dart';
 import 'ui.dart';
 
 class BillsPage extends StatefulWidget {
-  const BillsPage({super.key, required this.store, required this.initial});
+  const BillsPage({
+    super.key,
+    required this.store,
+    required this.initial,
+    this.clock = DateTime.now,
+    this.onBack,
+  });
+  final DateTime Function() clock;
   final LedgerStore store;
   final BillsQuery initial;
+  final VoidCallback? onBack;
   @override
   State<BillsPage> createState() => _BillsPageState();
 }
@@ -19,18 +27,33 @@ class _BillsPageState extends State<BillsPage> {
   final search = TextEditingController();
   late bool? income = widget.initial.income;
   late DateSpan? custom = widget.initial.range;
-  late int period = custom == null ? 0 : 4;
-  DateSpan? get range => switch (period) {
-    1 => DateSpan(daysAgo(0), daysAgo(0)),
-    2 => DateSpan(daysAgo(6), daysAgo(0)),
-    3 => monthToDate(daysAgo(0)),
-    4 => custom,
-    _ => null,
-  };
+  late int period = widget.initial.currentMonth
+      ? 3
+      : custom == null
+      ? 0
+      : 4;
+  DateSpan? get range {
+    final today = widget.clock();
+    return switch (period) {
+      1 => DateSpan(today, today),
+      2 => DateSpan(DateTime(today.year, today.month, today.day - 6), today),
+      3 => monthToDate(today),
+      4 => custom,
+      _ => null,
+    };
+  }
+
   late Set<String>? parents = widget.initial.parents;
   late String? child = widget.initial.childId;
   late String? label = widget.initial.label;
-  bool amount = false;
+  bool amount = false, filtersOpen = false;
+  final _results = BillQueryCache();
+
+  void toggleFilters() {
+    if (filtersOpen) FocusScope.of(context).unfocus();
+    setState(() => filtersOpen = !filtersOpen);
+  }
+
   @override
   void dispose() {
     search.dispose();
@@ -65,30 +88,47 @@ class _BillsPageState extends State<BillsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final book = widget.store.book;
-    final filtered = BillsQuery(
-      income: income,
-      range: range,
-      parents: parents,
-      childId: child,
-    ).apply(book, search: search.text, amount: amount);
+    final activeRange = range;
+    final result = _results.resolve(
+      book,
+      BillsQuery(
+        income: income,
+        range: activeRange,
+        parents: parents,
+        childId: child,
+      ),
+      search: search.text,
+      amount: amount,
+    );
+    final filtered = result.rows;
     final groups = book.categories.where(
       (c) => c.primary && (income == null || c.income == income),
     );
-    final expense = filtered.total(false), incoming = filtered.total(true);
-    final today = daysAgo(0);
+    final expense = result.expense, incoming = result.income;
+    final rangeText = activeRange == null
+        ? '全部时间'
+        : activeRange.days == 1
+        ? isoDay(activeRange.start)
+        : activeRange.label;
     final specific = label != null && (child != null || parents?.length != 1);
+    final hasFilter =
+        period != 0 ||
+        income != null ||
+        parents != null ||
+        child != null ||
+        search.text.isNotEmpty;
+    final blank = book.rows.isEmpty && !hasFilter;
     return BillList(
       store: widget.store,
-      rows: filtered,
-      amount: amount,
+      result: result,
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Heading(
             '账单明细',
-            subtitle:
-                '${today.year}年${today.month}月 · 全账本 ${book.rows.length} 笔',
+            onBack: widget.onBack,
             trailing: Segments(
               const ['全部', '支出', '收入'],
               income == null
@@ -98,54 +138,134 @@ class _BillsPageState extends State<BillsPage> {
                   : 1,
               (i) => setState(() {
                 income = [null, false, true][i];
-                resetCategory();
+                // 同向或切回“全部”时保留已有分类。反向分类才需要清除。
+                if (income != null &&
+                    ((child != null && book.cat(child!).income != income) ||
+                        (parents != null &&
+                            !parents!.any(
+                              (id) => book.cat(id).income == income,
+                            )))) {
+                  resetCategory();
+                }
               }),
               horizontal: 10,
             ),
           ),
-          gap(16),
-          SearchBox(search, '搜索分类、备注或金额', (_) => setState(() {})),
-          gap(10),
-          Strip([
-            for (final (i, text) in [
-              '全部时间',
-              '今天',
-              '近7天',
-              '本月',
-              period == 4 ? range!.label : '自定义日期',
-            ].indexed)
-              Pill(
-                text,
-                height: 30,
-                horizontal: 10,
-                active: period == i,
-                accent: true,
-                onTap: () => pick(i),
-              ),
-          ]),
-          gap(8),
-          Strip([
-            Pill(
-              '全部分类',
-              active: parents == null && child == null,
-              onTap: () => setState(resetCategory),
+          if (hasFilter) ...[
+            gap(5),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    [
+                      rangeText,
+                      if (!filtersOpen && search.text.trim().isNotEmpty)
+                        '「${search.text.trim()}」',
+                      '${filtered.length} 笔',
+                    ].join(' · '),
+                    style: colors.small,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (filtered.isNotEmpty)
+                  Semantics(
+                    container: true,
+                    button: true,
+                    child: InkWell(
+                      onTap: reset,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 5,
+                          horizontal: 7,
+                        ),
+                        child: Text(
+                          '重置筛选',
+                          style: colors.small.copyWith(color: colors.accent),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            if (specific)
-              Pill(label!, active: true, onTap: () => setState(resetCategory)),
-            for (final g in groups)
-              Pill(
-                g.name,
-                active: !specific && parents?.contains(g.id) == true,
-                onTap: () => setState(() {
-                  resetCategory();
-                  parents = {g.id};
-                }),
+          ],
+          gap(10),
+          Row(
+            children: [
+              Expanded(
+                child: Strip([
+                  Pill(
+                    '全部分类',
+                    active: parents == null && child == null,
+                    onTap: () => setState(resetCategory),
+                  ),
+                  if (specific)
+                    Pill(
+                      label!,
+                      active: true,
+                      onTap: () => setState(resetCategory),
+                    ),
+                  for (final g in groups)
+                    Pill(
+                      g.name,
+                      active: !specific && parents?.contains(g.id) == true,
+                      onTap: () => setState(() {
+                        resetCategory();
+                        parents = {g.id};
+                      }),
+                    ),
+                ]),
               ),
-          ]),
+              gap(8),
+              Semantics(
+                expanded: filtersOpen,
+                child: Pill(
+                  filtersOpen ? '收起' : '筛选',
+                  icon: filtersOpen
+                      ? Icons.keyboard_arrow_up
+                      : Icons.tune_rounded,
+                  horizontal: 10,
+                  fg: colors.accent,
+                  bg: colors.mist,
+                  active: filtersOpen || period != 0 || search.text.isNotEmpty,
+                  accent: true,
+                  onTap: toggleFilters,
+                ),
+              ),
+            ],
+          ),
+          if (filtersOpen) ...[
+            gap(10),
+            SearchBox(
+              search,
+              '搜索分类、备注或金额',
+              (_) => setState(() {}),
+              // 条件摘要和空结果卡会同时增删，保持输入框的焦点与光标。
+              key: const ValueKey('bills-search'),
+            ),
+            gap(10),
+            Strip([
+              for (final (i, text) in [
+                '全部时间',
+                '今天',
+                '近7天',
+                '本月',
+                '自定义日期',
+              ].indexed)
+                Pill(
+                  text,
+                  height: 30,
+                  horizontal: 10,
+                  active: period == i,
+                  accent: true,
+                  onTap: () => pick(i),
+                ),
+            ]),
+          ],
           gap(12),
           Panel(
-            color: pale,
-            border: pale,
+            color: colors.pale,
+            border: colors.pale,
             radius: 16,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Row(
@@ -153,32 +273,56 @@ class _BillsPageState extends State<BillsPage> {
                 Expanded(
                   child: Text(
                     '共 ${filtered.length} 笔${income == true ? '' : ' · 支出 ${money(expense)}'}${income == true || incoming > 0 ? ' · 收入 ${money(incoming, signed: true)}' : ''}',
-                    style: small.copyWith(color: ink),
+                    style: colors.small.copyWith(color: colors.ink),
                   ),
                 ),
                 Pill(
                   amount ? '按金额 ↓' : '按时间 ↓',
                   horizontal: 6,
-                  bg: pale,
-                  fg: blue,
+                  bg: colors.pale,
+                  fg: colors.accent,
                   onTap: () => setState(() => amount = !amount),
                 ),
               ],
             ),
           ),
           gap(16),
-          if (filtered.isEmpty)
+          if (blank)
+            Panel(
+              child: Column(
+                children: [
+                  gap(10),
+                  const BadgeIcon(Icons.receipt_long_outlined),
+                  gap(10),
+                  Text('这个账本还没有记录', style: colors.strong),
+                  gap(14),
+                  Pill(
+                    '记录第一笔',
+                    fg: colors.accent,
+                    bg: colors.mist,
+                    onTap: () => openEntry(context, widget.store),
+                  ),
+                  gap(10),
+                ],
+              ),
+            )
+          else if (filtered.isEmpty)
             Panel(
               padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 12),
               child: Column(
                 children: [
-                  const Icon(Icons.search_off_rounded, color: muted, size: 32),
+                  Icon(Icons.search_off_rounded, color: colors.muted, size: 32),
                   gap(12),
-                  const Text('翻遍账本也没找到这笔呢', style: strong),
+                  Text('没有符合条件的账单', style: colors.strong),
                   gap(6),
-                  const Text('换个关键词、分类或日期范围试试吧 🌿', style: small),
+                  Text('试试其他关键词、分类或日期范围', style: colors.small),
                   gap(14),
-                  Pill('重置筛选', fg: blue, bg: mist, onTap: reset),
+                  Pill(
+                    '重置筛选',
+                    fg: colors.accent,
+                    bg: colors.mist,
+                    onTap: reset,
+                  ),
                 ],
               ),
             ),
@@ -192,16 +336,16 @@ class BillList extends StatefulWidget {
   const BillList({
     super.key,
     required this.store,
-    required this.rows,
+    required this.result,
     required this.header,
-    this.amount = false,
     this.footer,
   });
   final LedgerStore store;
-  final List<Tx> rows;
+  final BillResult result;
+  List<Tx> get rows => result.rows;
+  bool get amount => result.amount;
   final Widget header;
   final Widget? footer;
-  final bool amount;
   @override
   State<BillList> createState() => _BillListState();
 }
@@ -211,12 +355,6 @@ class _BillListState extends State<BillList> {
   @override
   Widget build(BuildContext context) {
     final rows = widget.rows;
-    final dates = <DateTime, (int, int)>{};
-    for (final t in rows) {
-      final k = day(t.date);
-      final (out, inc) = dates[k] ?? (0, 0);
-      dates[k] = t.income ? (out, inc + t.cents) : (out + t.cents, inc);
-    }
     return ListView.builder(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: screenPadding,
@@ -224,12 +362,16 @@ class _BillListState extends State<BillList> {
       itemBuilder: (context, i) {
         if (i == 0) return widget.header;
         if (i > rows.length) return widget.footer ?? const SizedBox.shrink();
+        final colors = context.palette;
+        final edge = BorderSide(color: colors.line);
         final tx = rows[i - 1];
-        final d = day(tx.date);
-        final first = i == 1 || !widget.amount && day(rows[i - 2].date) != d;
+        final d = tx.date;
+        final first =
+            i == 1 || !widget.amount && dayKey(rows[i - 2].date) != dayKey(d);
         final last =
-            i == rows.length || !widget.amount && day(rows[i].date) != d;
-        final (out, inc) = dates[d]!;
+            i == rows.length ||
+            !widget.amount && dayKey(rows[i].date) != dayKey(d);
+        final (out, inc) = widget.result.totalsOn(d);
         const radius = Radius.circular(22);
         final shape = BorderRadius.vertical(
           top: first ? radius : Radius.zero,
@@ -248,7 +390,7 @@ class _BillListState extends State<BillList> {
                       flex: 2,
                       child: fit(
                         '${d.year == DateTime.now().year ? '' : '${d.year}年'}${dayTitle(d)}',
-                        strong,
+                        colors.strong,
                       ),
                     ),
                     gap(6),
@@ -263,16 +405,16 @@ class _BillListState extends State<BillList> {
                             if (inc > 0)
                               Pill(
                                 money(inc, signed: true),
-                                bg: mint,
-                                fg: green,
+                                bg: colors.mint,
+                                fg: colors.income,
                                 height: 24,
                                 horizontal: 9,
                               ),
                             if (out > 0)
                               Pill(
                                 money(out),
-                                bg: peach,
-                                fg: orange,
+                                bg: colors.peach,
+                                fg: colors.expense,
                                 height: 24,
                                 horizontal: 9,
                               ),
@@ -288,23 +430,29 @@ class _BillListState extends State<BillList> {
             Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: white,
+                color: colors.surface,
                 borderRadius: shape,
                 border: Border(
-                  left: const BorderSide(color: line),
-                  right: const BorderSide(color: line),
-                  top: const BorderSide(color: line),
-                  bottom: last
-                      ? const BorderSide(color: line)
-                      : BorderSide.none,
+                  left: edge,
+                  right: edge,
+                  top: first ? edge : BorderSide.none,
+                  bottom: last ? edge : BorderSide.none,
                 ),
               ),
-              child: _SwipeBill(
-                store: widget.store,
-                tx: tx,
-                showDate: widget.amount,
-                isOpen: open == tx.id,
-                onChange: (v) => setState(() => open = v ? tx.id : null),
+              // 圆角边框各边必须同色，行间分隔线在外框内单独绘制。
+              child: Container(
+                decoration: first
+                    ? null
+                    : BoxDecoration(
+                        border: Border(top: BorderSide(color: colors.divider)),
+                      ),
+                child: _SwipeBill(
+                  store: widget.store,
+                  tx: tx,
+                  showDate: widget.amount,
+                  isOpen: open == tx.id,
+                  onChange: (v) => setState(() => open = v ? tx.id : null),
+                ),
               ),
             ),
           ],
@@ -315,15 +463,12 @@ class _BillListState extends State<BillList> {
 }
 
 Future<bool> _delete(BuildContext context, LedgerStore store, Tx tx) async {
-  if (!await confirm(
-    context,
-    '确认删除这笔${tx.income ? '收入' : '支出'}？',
-    '${store.book.cat(tx.categoryId).name} · ${money(tx.cents)}，删除后将无法恢复。',
-  )) {
+  final book = store.book;
+  if (!await confirmDeleteBill(context, book, tx)) {
     return false;
   }
   try {
-    await store.delete(tx.id);
+    await store.delete(tx.id, bookId: book.id);
     return true;
   } catch (e) {
     if (context.mounted) toast(context, errorText(e));
@@ -345,12 +490,13 @@ class _SwipeBill extends StatelessWidget {
   final ValueChanged<bool> onChange;
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final c = store.book.cat(tx.categoryId);
     final line2 = [
       if (showDate) isoDay(tx.date),
       clock(tx.date),
       store.book.parent(tx).name,
-      if (tx.note.isNotEmpty) tx.note,
+      if (!showDate && tx.note.isNotEmpty) tx.note,
     ].join(' · ');
     double distance = 0;
     return GestureDetector(
@@ -373,7 +519,7 @@ class _SwipeBill extends StatelessWidget {
                       width: 64,
                       height: double.infinity,
                       child: Material(
-                        color: edit ? blue : orange,
+                        color: edit ? colors.accent : colors.danger,
                         child: InkWell(
                           onTap: () {
                             onChange(false);
@@ -386,7 +532,9 @@ class _SwipeBill extends StatelessWidget {
                           child: Center(
                             child: Text(
                               edit ? '编辑' : '删除',
-                              style: strong.copyWith(color: white),
+                              style: colors.strong.copyWith(
+                                color: edit ? colors.onAccent : colors.onDanger,
+                              ),
                             ),
                           ),
                         ),
@@ -400,7 +548,7 @@ class _SwipeBill extends StatelessWidget {
             curve: Curves.easeOut,
             transform: Matrix4.translationValues(isOpen ? -128 : 0, 0, 0),
             child: Material(
-              color: white,
+              color: colors.surface,
               child: InkWell(
                 onTap: () {
                   if (isOpen) {
@@ -431,17 +579,24 @@ class _SwipeBill extends StatelessWidget {
                           children: [
                             Text(
                               c.name,
-                              style: strong,
+                              style: colors.strong,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             gap(3),
                             Text(
                               line2,
-                              style: small,
-                              maxLines: 1,
+                              style: colors.small,
+                              maxLines: showDate || tx.note.isNotEmpty ? 2 : 1,
                               overflow: TextOverflow.ellipsis,
                             ),
+                            if (showDate && tx.note.isNotEmpty)
+                              Text(
+                                tx.note,
+                                style: colors.small,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                           ],
                         ),
                       ),
@@ -452,7 +607,10 @@ class _SwipeBill extends StatelessWidget {
                         ),
                         child: fit(
                           money(tx.cents, signed: tx.income),
-                          figure(15, tx.income ? green : ink),
+                          colors.figure(
+                            15,
+                            tx.income ? colors.income : colors.ink,
+                          ),
                         ),
                       ),
                     ],
@@ -482,6 +640,7 @@ class DetailPage extends StatelessWidget {
             children: [const RoundBack(), gap(28), const Text('这笔账单已删除')],
           );
         }
+        final colors = context.palette;
         final c = store.book.cat(tx.categoryId);
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -490,10 +649,10 @@ class DetailPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const RoundBack(),
-                Text('账单详情', style: strong.copyWith(fontSize: 16)),
+                Text('账单详情', style: colors.strong.copyWith(fontSize: 16)),
                 Pill(
                   '再记一笔',
-                  fg: ink,
+                  fg: colors.ink,
                   onTap: () => openEntry(context, store, repeat: tx),
                 ),
               ],
@@ -509,20 +668,20 @@ class DetailPage extends StatelessWidget {
                   gap(14),
                   Text(
                     '${store.book.parent(tx).name} / ${c.name}',
-                    style: strong,
+                    style: colors.strong,
                     textAlign: TextAlign.center,
                   ),
                   gap(5),
                   fit(
                     money(tx.cents, signed: tx.income),
-                    figure(32, tx.income ? green : ink),
+                    colors.figure(32, tx.income ? colors.income : colors.ink),
                   ),
                   gap(18),
                   FittedBox(
                     child: Pill(
                       '每一笔记录，都是对生活的关照 🌿',
-                      bg: tx.income ? mint : peach,
-                      fg: tx.income ? green : orange,
+                      bg: tx.income ? colors.mint : colors.peach,
+                      fg: tx.income ? colors.income : colors.expense,
                     ),
                   ),
                 ],
@@ -537,16 +696,17 @@ class DetailPage extends StatelessWidget {
                     ('所属账本', store.book.name),
                     ('备注说明', tx.note.isEmpty ? '无' : tx.note),
                   ]) ...[
-                    if (label != '记录时间') const Divider(height: 28),
+                    if (label != '记录时间')
+                      Divider(height: 28, color: colors.divider),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(label, style: small),
+                        Text(label, style: colors.small),
                         gap(14),
                         Expanded(
                           child: Text(
                             val,
-                            style: strong.copyWith(fontSize: 13),
+                            style: colors.strong.copyWith(fontSize: 13),
                             textAlign: TextAlign.right,
                           ),
                         ),
@@ -565,7 +725,7 @@ class DetailPage extends StatelessWidget {
                     '删除账单',
                     height: 46,
                     size: 14,
-                    fg: orange,
+                    fg: colors.expense,
                     onTap: () async {
                       if (await _delete(context, store, tx) &&
                           context.mounted) {

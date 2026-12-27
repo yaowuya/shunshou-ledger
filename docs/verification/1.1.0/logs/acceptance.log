@@ -1,0 +1,114 @@
+2026-12-26T23:37:22+08:00  python -I -X utf8 docs/用户体验验收/04-自动化验收脚本/accept.py --run release-110
+bills_test.dart C35 月初本月只显示首日一个日期 未验证
+books_test.dart E59 模拟跨月后回到概览沿用预算并清零已用进度 失败 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with text "剩余 ¥800.00" (considering only
+hit-testable widgets with a RenderBox): []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _see (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/books_test.dart:82:5)
+#5      _extension#1.remaining (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/books_test.dart:260:5)
+#6      _budgetTests.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%A
+
+experience_test.dart 联查中餐的新增修改复制取消删除与确认删除 通过
+experience_test.dart 首屏五次点击记录中餐 320 通过
+experience_test.dart 首屏五次点击记录中餐 360 通过
+experience_test.dart 首屏五次点击记录中餐 390 通过
+experience_test.dart 统计触控区域和误触间隔 通过 记一笔 Size(95.2, 42.0)
+1 Size(76.3, 36.0)
++ Size(35.1, 36.0)
+− Size(35.1, 36.0)
+保存 Size(76.3, 79.0)
+备注 Size(66.7, 34.0)
+中餐 Size(71.0, 66.3)
+加减间距 6.0
+experience_test.dart 确认备注后返回防止无提示丢失草稿 通过
+experience_test.dart 同名的大类与汇总筛选应可区分 通过
+
+bills_test.dart C154 概览生活开支组合含本月买菜和超市购物 失败 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: ['生活开支']
+  Actual: MappedIterable<Pill, String>:['生活＋购物']
+   Which: at location [0] is '生活＋购物' instead of '生活开支'
+
+When the exception was thrown, this was the stack:
+#4      BillActions.onlyCategory (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/bills_test.dart:185:7)
+#5      navigation.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/bills_test.dart:2110:7)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      Tes
+
+
+
+catalog_test.dart E191 收入无子类时误选可见的支出早餐仍被存储校验拦截 失败 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.last (dart:core/iterable.dart:679:7)
+#1      _LastFinderMixin.filter (package:flutter_test/src/finders.dart:1410:28)
+#3      ExpandIterator.moveNext (dart:_internal/iterable.dart:507:21)
+#4      SetBase.addAll (dart:collection/set.dart:58:23)
+#5      _Set.addAll (dart:_compact_hash:1162:11)
+#6      new LinkedHashSet.of (dart:collection/linked_hash_set.dart:193:27)
+#7      Iterable.toSet (dart:core/iterable.dart:532:21)
+#8      _DescendantFinderMixin.allCandidates (package:flutter_test/src/finders.dart:1782:10)
+#9      ChainedFinderMixin.allCandidates (package:flutter_test/src/finders.dart:1363:55)
+#10     FinderBase.evaluate (package:flutter_test/s
+record_test.dart B135 生僻字输入计数与账本长度差异，拒绝后缩短再存 (variant: TargetPlatform.android) 失败 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _WidgetPredicateWidgetFinder:<Found 0 widgets with 文字「账单金额、日期、备注或编号无效」: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/record_test.dart:1482:5)
+<asynchronous suspension>
+#5      main.scenario.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/record_test.dart:190:11)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (
+record_test.dart B181 明细进入仅改日期备注，返回后重开无草稿 (variant: TargetPlatform.android) 失败 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "BillsPage": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/record_test.dart:2177:5)
+<asynchronous suspension>
+#5      main.scenario.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/record_test.dart:190:11)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutte
+record_test.dart B184 设置进入填金额备注再点左上返回直接丢弃 (variant: TargetPlatform.android) 失败 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: no matching candidates
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "Dialog": [
+            Dialog(dependencies: [InheritedCupertinoTheme, MediaQuery, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#e73b3]]),
+          ]>
+   Which: means one was found but none were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/record_test.dart:2198:5)
+<asynchronous suspension>
+#5      main.scenario.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%A
+record_test.dart B186 编辑后系统返回原详情仍为昨天六元和原备注 (variant: TargetPlatform.android) 失败 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "DetailPage": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.checkDetailDate (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/record_test.dart:1133:5)
+#5      main.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6/04-%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC/record_test.dart:2237:13)
+<asynchronous suspension>
+#6      main.scenario.<anonymous closure> (file:///./docs/%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C%E9%AA%8C%E6%94%B6
+Flutter 983 通过 975　失败 7　未验证 1
+用例 1207 通过 1117　失败 7　未验证 83
+ .\docs\用户体验验收\05-验收执行记录\release-110
+
+Flutter 未全通过，退出码 1，见测试索引
+2026-12-26T23:42:06+08:00  EXIT 1

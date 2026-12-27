@@ -93,6 +93,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final range = _rangeFor(widget.book, _period, daysAgo(0), _custom);
     if (_report?.book != widget.book ||
         _report?.range.start != range.start ||
@@ -112,12 +113,18 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         Heading('统计分析', subtitle: '${range.label} · ${data.rows.length} 笔'),
         gap(16),
         _tabs(
+          colors,
           const ['支出结构', '收支结余', '收入来源', '消费洞察'],
           _lens,
           (index) => setState(() => _lens = index),
         ),
         gap(10),
-        _tabs(const ['本月', '季度', '本年', '历年', '自定义'], _period, _choosePeriod),
+        _tabs(
+          colors,
+          const ['本月', '季度', '本年', '历年', '自定义'],
+          _period,
+          _choosePeriod,
+        ),
         gap(16),
         if (empty != null)
           Panel(
@@ -128,11 +135,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               children: [
                 const BadgeIcon(Icons.bar_chart_rounded, size: 46),
                 gap(12),
-                Text('这段时间还没有$empty', style: strong),
+                Text('这段时间还没有$empty', style: colors.strong),
                 gap(6),
-                const Text(
+                Text(
                   '换个时间范围，或记一笔再来看看。',
-                  style: small,
+                  style: colors.small,
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -153,6 +160,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
   }
 
   List<Widget> _habits(_Report data) {
+    final colors = context.palette;
     final peak = data.peak;
     return [
       Panel(
@@ -161,14 +169,14 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             Row(
               spacing: 8,
               children: [
-                const Expanded(child: Text('高频消费排行', style: strong)),
+                Expanded(child: Text('高频消费排行', style: colors.strong)),
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Pill(
                       '按笔数 · 前 ${data.frequent.length} 名',
-                      bg: peach,
-                      fg: orange,
+                      bg: colors.peach,
+                      fg: colors.expense,
                       height: 26,
                     ),
                   ),
@@ -177,10 +185,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             ),
             gap(4),
             ...ListTile.divideTiles(
-              color: line,
+              color: colors.divider,
               tiles: [
                 for (final item in data.frequent)
                   _detail(
+                    colors,
                     '${data.book.cat(item.category.parentId!).name} · ${item.category.name}',
                     '${item.count} 笔 · 笔均 ${money(item.average)}',
                     money(item.cents),
@@ -200,29 +209,34 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            _section('单月支出峰值', _Scale.month.title(peak.range.start)),
-            fit(money(peak.expense), figure(25)),
+            _section(colors, '单月支出峰值', _Scale.month.title(peak.range.start)),
+            fit(money(peak.expense), colors.figure(25)),
             Row(
               spacing: 6,
               children: [
                 Expanded(
                   child: Text(
                     '占本期支出的 ${_share(peak.expense, data.expense)}',
-                    style: small,
+                    style: colors.small,
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: blue, size: 18),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.accent,
+                  size: 18,
+                ),
               ],
             ),
           ],
         ),
       ),
       gap(18),
-      _section('大额支出', '按单笔金额排序'),
+      _section(colors, '大额支出', '按单笔金额排序'),
       gap(10),
-      _list([
+      _list(colors, [
         for (final tx in data.largest)
           _detail(
+            colors,
             data.book.cat(tx.categoryId).name,
             '${isoDay(tx.date)}  ${clock(tx.date)}',
             money(tx.cents),
@@ -234,11 +248,12 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           ),
       ]),
       gap(8),
-      const Text('点一笔支出，查看当天的同类明细。', style: small),
+      Text('点一笔支出，查看当天的同类明细。', style: colors.small),
     ];
   }
 
   List<Widget> _income(_Report data) {
+    final colors = context.palette;
     final first = data.sources.first;
     final count = data.sources.fold<int>(0, (sum, g) => sum + g.count);
     return [
@@ -247,11 +262,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         padding: EdgeInsets.zero,
         onTap: () => _open(data, income: true),
         child: Ink(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [white, white, mint],
+              colors: [colors.surface, colors.surface, colors.mint],
             ),
           ),
           padding: const EdgeInsets.all(18),
@@ -261,35 +276,38 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             children: [
               Row(
                 children: [
-                  const Expanded(child: Text('期间总收入', style: small)),
+                  Expanded(child: Text('期间总收入', style: colors.small)),
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Pill(
                         '$count 笔收入',
-                        bg: mint,
-                        fg: green,
+                        bg: colors.mint,
+                        fg: colors.income,
                         height: 26,
                       ),
                     ),
                   ),
                 ],
               ),
-              fit(money(data.income, signed: true), figure(30, green)),
+              fit(
+                money(data.income, signed: true),
+                colors.figure(30, colors.income),
+              ),
               Text(
                 data.sources.length == 1
                     ? '收入全部来自「${first.category.name}」。'
                     : '主要来源是「${first.category.name}」，占本期收入的 ${_share(first.cents, data.income)}。',
-                style: small,
+                style: colors.small,
               ),
             ],
           ),
         ),
       ),
       gap(18),
-      _section('收入构成', '${data.sources.length} 个来源'),
+      _section(colors, '收入构成', '${data.sources.length} 个来源'),
       gap(10),
-      _list([
+      _list(colors, [
         for (final source in data.sources)
           _categoryRow(
             data,
@@ -298,22 +316,24 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           ),
       ]),
       gap(18),
-      _section('年度收入记录', '所选范围内'),
+      _section(colors, '年度收入记录', '所选范围内'),
       gap(10),
-      _list([
+      _list(colors, [
         for (final year in data.incomeHistory)
           _detail(
+            colors,
             '${year.range.start.year}年',
             '${year.incomeCount} 笔收入',
             money(year.income, signed: true),
             () => _open(data, range: year.range, income: true),
-            color: green,
+            color: colors.income,
           ),
       ]),
     ];
   }
 
   List<Widget> _cashFlow(_Report data) {
+    final colors = context.palette;
     final fixed = data.byNature[_Nature.fixed]!;
     final deficit = data.net < 0;
     final note = data.income == 0
@@ -340,11 +360,17 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(deficit ? '收支缺口' : '净结余（收入减支出）', style: small),
+                        Text(
+                          deficit ? '收支缺口' : '净结余（收入减支出）',
+                          style: colors.small,
+                        ),
                         gap(5),
                         fit(
                           money(data.net, signed: data.net > 0),
-                          figure(28, deficit ? orange : green),
+                          colors.figure(
+                            28,
+                            deficit ? colors.expense : colors.income,
+                          ),
                         ),
                       ],
                     ),
@@ -355,8 +381,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       fit: BoxFit.scaleDown,
                       child: Pill(
                         '储蓄率 ${_share(data.net, data.income)}',
-                        bg: pale,
-                        fg: ink,
+                        bg: colors.pale,
+                        fg: colors.ink,
                       ),
                     ),
                   ),
@@ -368,6 +394,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               children: [
                 Expanded(
                   child: _stat(
+                    colors,
                     '期间总支出',
                     money(data.expense),
                     onTap: () => _open(data, income: false),
@@ -375,9 +402,10 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 ),
                 Expanded(
                   child: _stat(
+                    colors,
                     '期间总收入',
                     money(data.income, signed: data.income > 0),
-                    color: green,
+                    color: colors.income,
                     onTap: () => _open(data, income: true),
                   ),
                 ),
@@ -398,6 +426,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         children: [
           Expanded(
             child: _stat(
+              colors,
               '日均支出',
               money(data.daily),
               onTap: () => _open(data, income: false),
@@ -405,6 +434,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           ),
           Expanded(
             child: _stat(
+              colors,
               '餐饮占比',
               _share(data.meals, data.expense),
               onTap: data.meals == 0
@@ -414,6 +444,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           ),
           Expanded(
             child: _stat(
+              colors,
               '刚性占比',
               _share(fixed, data.expense),
               onTap: fixed == 0
@@ -425,18 +456,22 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       ),
       gap(14),
       Panel(
-        color: mist,
+        color: colors.mist,
         radius: 16,
         padding: const EdgeInsets.all(13),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            const Icon(Icons.lightbulb_outline_rounded, color: blue, size: 18),
+            Icon(
+              Icons.lightbulb_outline_rounded,
+              color: colors.accent,
+              size: 18,
+            ),
             Expanded(
               child: Text(
                 '$note\n日均支出按 ${data.range.days} 天计算，餐饮占比按一日三餐估算。',
-                style: small.copyWith(color: ink),
+                style: colors.small.copyWith(color: colors.ink),
               ),
             ),
           ],
@@ -446,6 +481,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
   }
 
   List<Widget> _categories(_Report data) {
+    final colors = context.palette;
     final ids = data.parents.map((g) => g.category.id).toSet();
     final expanded = _expanded ?? {ids.first};
     final all = expanded.containsAll(ids);
@@ -480,10 +516,10 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: _secondary
-                    ? Text('共 ${children.length} 个子类', style: small)
+                    ? Text('共 ${children.length} 个子类', style: colors.small)
                     : Pill(
                         all ? '全部收起' : '全部展开',
-                        fg: blue,
+                        fg: colors.accent,
                         onTap: () =>
                             setState(() => _expanded = all ? <String>{} : ids),
                       ),
@@ -510,7 +546,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             ),
         ]),
         gap(10),
-        _list([
+        _list(colors, [
           for (final g in children)
             _categoryRow(
               data,
@@ -519,7 +555,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             ),
         ]),
       ] else
-        _list([
+        _list(colors, [
           for (final g in data.parents)
             _categoryRow(
               data,
@@ -543,6 +579,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     required VoidCallback onTap,
     bool? expanded,
   }) {
+    final colors = context.palette;
     final category = g.category;
     final nature = _Nature.of(category.parentId ?? category.id);
     final tag = category.primary
@@ -567,8 +604,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(category.name, style: strong),
-                          Text('$tag · ${g.count} 笔', style: small),
+                          Text(category.name, style: colors.strong),
+                          Text('$tag · ${g.count} 笔', style: colors.small),
                         ],
                       ),
                     ),
@@ -576,7 +613,10 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       flex: 4,
                       child: fit(
                         money(g.cents, signed: category.income),
-                        figure(15, category.income ? green : ink),
+                        colors.figure(
+                          15,
+                          category.income ? colors.income : colors.ink,
+                        ),
                         alignment: Alignment.centerRight,
                       ),
                     ),
@@ -587,7 +627,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                         null => Icons.chevron_right_rounded,
                       },
                       size: 18,
-                      color: muted,
+                      color: colors.muted,
                     ),
                   ],
                 ),
@@ -599,15 +639,17 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                         value: g.cents / total,
                         minHeight: 9,
                         borderRadius: BorderRadius.circular(6),
-                        backgroundColor: pale,
-                        color: category.income ? green : nature.color,
+                        backgroundColor: colors.pale,
+                        color: category.income
+                            ? colors._incomeMark
+                            : nature.color(colors),
                       ),
                     ),
                     SizedBox(
                       width: 48,
                       child: fit(
                         _share(g.cents, total),
-                        mono(ink),
+                        colors.mono(colors.ink),
                         alignment: Alignment.centerRight,
                       ),
                     ),
@@ -621,9 +663,13 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           Row(
             spacing: 6,
             children: [
-              Expanded(child: fit('占比前三二级分类', small)),
+              Expanded(child: fit('占比前三二级分类', colors.small)),
               Flexible(
-                child: _link('看大类明细', () => _open(data, category: category)),
+                child: _link(
+                  colors,
+                  '看大类明细',
+                  () => _open(data, category: category),
+                ),
               ),
             ],
           ),
@@ -637,7 +683,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       .where((s) => s.category.parentId == category.id)
                       .take(3))
                 Material(
-                  color: pale,
+                  color: colors.pale,
                   borderRadius: BorderRadius.circular(16),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
@@ -654,13 +700,15 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                           Flexible(
                             child: Text(
                               item.category.name,
-                              style: small.copyWith(color: ink),
+                              style: colors.small.copyWith(color: colors.ink),
                             ),
                           ),
-                          Flexible(child: fit(money(item.cents), mono())),
-                          const Icon(
+                          Flexible(
+                            child: fit(money(item.cents), colors.mono()),
+                          ),
+                          Icon(
                             Icons.chevron_right_rounded,
-                            color: blue,
+                            color: colors.accent,
                             size: 14,
                           ),
                         ],
@@ -677,6 +725,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
   }
 
   Widget _structure(_Report data) {
+    final colors = context.palette;
     void expenses() => _open(data, income: false);
     return Panel(
       hero: true,
@@ -694,16 +743,21 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('期间总支出', style: small),
+                      Text('期间总支出', style: colors.small),
                       gap(4),
-                      fit(money(data.expense), figure(28)),
+                      fit(money(data.expense), colors.figure(28)),
                     ],
                   ),
                 ),
               ),
               Expanded(
                 flex: 2,
-                child: _stat('日均支出', money(data.daily), onTap: expenses),
+                child: _stat(
+                  colors,
+                  '日均支出',
+                  money(data.daily),
+                  onTap: expenses,
+                ),
               ),
             ],
           ),
@@ -719,7 +773,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       Expanded(
                         flex: part.value,
                         child: ColoredBox(
-                          color: part.key.color,
+                          color: part.key.color(colors),
                           child: const SizedBox.expand(),
                         ),
                       ),
@@ -733,9 +787,10 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               for (final part in data.byNature.entries)
                 Expanded(
                   child: _stat(
+                    colors,
                     part.key.label,
                     _share(part.value, data.expense),
-                    dot: part.key.color,
+                    dot: part.key.color(colors),
                     onTap: part.value == 0
                         ? null
                         : () => _open(data, income: false, nature: part.key),
@@ -747,6 +802,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       ),
     );
   }
+}
+
+extension on LedgerPalette {
+  Color get _expenseMark => chart[0];
+  Color get _incomeMark => chart[3];
 }
 
 class _CashChart extends StatefulWidget {
@@ -767,6 +827,7 @@ class _CashChartState extends State<_CashChart> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     return Panel(
       radius: 16,
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
@@ -775,24 +836,25 @@ class _CashChartState extends State<_CashChart> {
         children: [
           Row(
             children: [
-              Expanded(child: fit('${scale.label}收支对比', strong)),
+              Expanded(child: fit('${scale.label}收支对比', colors.strong)),
               IconButton(
                 tooltip: table ? '查看柱状图' : '查看收支表',
                 onPressed: () => setState(() => table = !table),
                 icon: Icon(
                   table ? Icons.bar_chart_rounded : Icons.table_rows_outlined,
-                  color: blue,
+                  color: colors.accent,
                   size: 18,
                 ),
               ),
             ],
           ),
           if (table) ...[
-            _tableRow('时间', '支出', '收入'),
+            _tableRow(colors, '时间', '支出', '收入'),
             for (final bar in bars.reversed)
               InkWell(
                 onTap: () => widget.open(bar.range, null),
                 child: _tableRow(
+                  colors,
                   scale.title(bar.range.start),
                   money(bar.expense),
                   money(bar.income, signed: bar.income > 0),
@@ -803,12 +865,16 @@ class _CashChartState extends State<_CashChart> {
               spacing: 6,
               children: [
                 Expanded(
-                  child: fit(scale.title(selected.range.start), mono(ink)),
+                  child: fit(
+                    scale.title(selected.range.start),
+                    colors.mono(colors.ink),
+                  ),
                 ),
                 Flexible(
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: _link(
+                      colors,
                       '查看明细',
                       () => widget.open(selected.range, null),
                     ),
@@ -818,7 +884,8 @@ class _CashChartState extends State<_CashChart> {
             ),
             gap(4),
             LayoutBuilder(
-              builder: (context, constraints) {
+              builder: (ctx, constraints) {
+                final chartColors = ctx.palette;
                 final minWidth = scale == _Scale.year ? 48.0 : 35.0;
                 final width = (constraints.maxWidth / bars.length).clamp(
                   minWidth,
@@ -828,12 +895,14 @@ class _CashChartState extends State<_CashChart> {
                   scrollDirection: Axis.horizontal,
                   reverse: true,
                   child: Row(
-                    children: [for (final bar in bars) _pair(bar, width)],
+                    children: [
+                      for (final bar in bars) _pair(chartColors, bar, width),
+                    ],
                   ),
                 );
               },
             ),
-            const Divider(height: 18, color: line),
+            Divider(height: 18, color: colors.divider),
             Row(
               spacing: 10,
               children: [
@@ -850,10 +919,14 @@ class _CashChartState extends State<_CashChart> {
                               mainAxisSize: MainAxisSize.min,
                               spacing: 5,
                               children: [
-                                _dot(income ? green : blue),
+                                _dot(
+                                  income
+                                      ? colors._incomeMark
+                                      : colors._expenseMark,
+                                ),
                                 Text(
                                   '${scale.label}${income ? '收入' : '支出'}',
-                                  style: small,
+                                  style: colors.small,
                                 ),
                               ],
                             ),
@@ -865,7 +938,7 @@ class _CashChartState extends State<_CashChart> {
                                     signed: selected.income > 0,
                                   )
                                 : money(selected.expense),
-                            figure(13),
+                            colors.figure(13),
                             alignment: Alignment.center,
                           ),
                         ],
@@ -880,23 +953,36 @@ class _CashChartState extends State<_CashChart> {
     );
   }
 
-  Widget _tableRow(String period, String expense, String income) => Padding(
+  Widget _tableRow(
+    LedgerPalette colors,
+    String period,
+    String expense,
+    String income,
+  ) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
     child: Row(
       spacing: 6,
       children: [
-        Expanded(child: fit(period, small)),
+        Expanded(child: fit(period, colors.small)),
         Expanded(
-          child: fit(expense, mono(ink), alignment: Alignment.centerRight),
+          child: fit(
+            expense,
+            colors.mono(colors.ink),
+            alignment: Alignment.centerRight,
+          ),
         ),
         Expanded(
-          child: fit(income, mono(ink), alignment: Alignment.centerRight),
+          child: fit(
+            income,
+            colors.mono(colors.ink),
+            alignment: Alignment.centerRight,
+          ),
         ),
       ],
     ),
   );
 
-  Widget _pair(_Flow bar, double width) {
+  Widget _pair(LedgerPalette colors, _Flow bar, double width) {
     final isSelected = bar == selected;
     void select() {
       if (bar != selected) setState(() => selected = bar);
@@ -925,16 +1011,16 @@ class _CashChartState extends State<_CashChart> {
               Container(
                 height: 94,
                 decoration: BoxDecoration(
-                  color: isSelected ? mist : null,
-                  border: const Border(bottom: BorderSide(color: line)),
+                  color: isSelected ? colors.mist : null,
+                  border: Border(bottom: BorderSide(color: colors.divider)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   spacing: 3,
                   children: [
-                    _column(bar.expense, blue),
-                    _column(bar.income, green),
+                    _column(bar.expense, colors._expenseMark),
+                    _column(bar.income, colors._incomeMark),
                   ],
                 ),
               ),
@@ -942,7 +1028,7 @@ class _CashChartState extends State<_CashChart> {
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: fit(
                   scale.tick(bar.range.start),
-                  mono(isSelected ? blue : muted, 11),
+                  colors.mono(isSelected ? colors.accent : colors.muted, 11),
                   alignment: Alignment.center,
                 ),
               ),
@@ -963,53 +1049,61 @@ class _CashChartState extends State<_CashChart> {
   );
 }
 
-Widget _tabs(List<String> labels, int selected, ValueChanged<int> choose) =>
-    Row(
-      spacing: 6,
-      children: [
-        for (final (i, label) in labels.indexed)
-          Expanded(
-            flex: label == '自定义' ? 4 : 3,
-            child: Semantics(
-              button: true,
-              selected: i == selected,
-              child: Material(
-                color: i == selected ? ink : white,
-                clipBehavior: Clip.antiAlias,
-                animationDuration: const Duration(milliseconds: 100),
-                shape: StadiumBorder(
-                  side: BorderSide(color: i == selected ? ink : line),
-                ),
-                child: InkWell(
-                  onTap: () => choose(i),
-                  child: SizedBox(
-                    height: 36,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                label,
-                                style: small.copyWith(
-                                  color: i == selected ? white : muted,
-                                  fontWeight: i == selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                ),
-                              ),
-                              if (label == '自定义')
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 14,
-                                  color: i == selected ? white : muted,
-                                ),
-                            ],
+Widget _tabs(
+  LedgerPalette colors,
+  List<String> labels,
+  int selected,
+  ValueChanged<int> choose,
+) => Row(
+  spacing: 6,
+  children: [
+    for (final (i, label) in labels.indexed)
+      Expanded(
+        flex: label == '自定义' ? 4 : 3,
+        child: Semantics(
+          button: true,
+          selected: i == selected,
+          child: Material(
+            color: i == selected ? colors.action : colors.surface,
+            clipBehavior: Clip.antiAlias,
+            animationDuration: const Duration(milliseconds: 100),
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: i == selected ? colors.action : colors.line,
+              ),
+            ),
+            child: InkWell(
+              onTap: () => choose(i),
+              child: SizedBox(
+                height: 36,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            label,
+                            style: colors.small.copyWith(
+                              color: i == selected
+                                  ? colors.onAction
+                                  : colors.muted,
+                              fontWeight: i == selected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
                           ),
-                        ),
+                          if (label == '自定义')
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 14,
+                              color: i == selected
+                                  ? colors.onAction
+                                  : colors.muted,
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -1017,25 +1111,28 @@ Widget _tabs(List<String> labels, int selected, ValueChanged<int> choose) =>
               ),
             ),
           ),
-      ],
-    );
+        ),
+      ),
+  ],
+);
 
-Widget _section(String title, String hint) => Row(
+Widget _section(LedgerPalette colors, String title, String hint) => Row(
   spacing: 8,
   children: [
-    Expanded(child: Text(title, style: strong)),
+    Expanded(child: Text(title, style: colors.strong)),
     Flexible(
-      child: Text(hint, style: small, textAlign: TextAlign.right),
+      child: Text(hint, style: colors.small, textAlign: TextAlign.right),
     ),
   ],
 );
 
 Widget _detail(
+  LedgerPalette colors,
   String title,
   String subtitle,
   String value,
   VoidCallback onTap, {
-  Color color = ink,
+  Color? color,
 }) => InkWell(
   onTap: onTap,
   child: Padding(
@@ -1049,8 +1146,8 @@ Widget _detail(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 3,
             children: [
-              Text(title, style: strong),
-              Text(subtitle, style: small),
+              Text(title, style: colors.strong),
+              Text(subtitle, style: colors.small),
             ],
           ),
         ),
@@ -1058,25 +1155,25 @@ Widget _detail(
           flex: 4,
           child: fit(
             value,
-            figure(15, color),
+            colors.figure(15, color),
             alignment: Alignment.centerRight,
           ),
         ),
-        const Icon(Icons.chevron_right_rounded, size: 17, color: muted),
+        Icon(Icons.chevron_right_rounded, size: 17, color: colors.muted),
       ],
     ),
   ),
 );
 
-Widget _list(List<Widget> rows) => Panel(
+Widget _list(LedgerPalette colors, List<Widget> rows) => Panel(
   padding: const EdgeInsets.symmetric(horizontal: 15),
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: ListTile.divideTiles(tiles: rows, color: line).toList(),
+    children: ListTile.divideTiles(tiles: rows, color: colors.divider).toList(),
   ),
 );
 
-Widget _link(String label, VoidCallback onTap) => InkWell(
+Widget _link(LedgerPalette colors, String label, VoidCallback onTap) => InkWell(
   onTap: onTap,
   borderRadius: BorderRadius.circular(12),
   child: Padding(
@@ -1088,9 +1185,12 @@ Widget _link(String label, VoidCallback onTap) => InkWell(
         children: [
           Text(
             label,
-            style: small.copyWith(color: blue, fontWeight: FontWeight.w600),
+            style: colors.small.copyWith(
+              color: colors.accent,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const Icon(Icons.chevron_right_rounded, size: 16, color: blue),
+          Icon(Icons.chevron_right_rounded, size: 16, color: colors.accent),
         ],
       ),
     ),
@@ -1103,10 +1203,11 @@ Widget _dot(Color color) => DecoratedBox(
 );
 
 Widget _stat(
+  LedgerPalette colors,
   String label,
   String value, {
   Color? dot,
-  Color color = ink,
+  Color? color,
   VoidCallback? onTap,
 }) => Panel(
   radius: 16,
@@ -1122,11 +1223,11 @@ Widget _stat(
           spacing: 4,
           children: [
             if (dot != null) _dot(dot),
-            Text(label, style: small),
+            Text(label, style: colors.small),
           ],
         ),
       ),
-      fit(value, figure(15, color), alignment: Alignment.center),
+      fit(value, colors.figure(15, color), alignment: Alignment.center),
     ],
   ),
 );

@@ -1,0 +1,14 @@
+2026-12-26T23:26:45+08:00  flutter test --no-pub -r expanded tool/ledger_benchmark_test.dart
+00:00 +0: loading ./tool/ledger_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 20000 笔合成流水，预热 3 次后取 11 次耗时
+all-by-time median_us=6491 p90_us=6796 samples_us=[5716, 6037, 6260, 6350, 6469, 6491, 6546, 6690, 6738, 6796, 6900]
+text-search median_us=40624 p90_us=42474 samples_us=[37576, 38197, 39777, 39957, 40515, 40624, 41113, 41367, 42291, 42474, 49526]
+category-counts median_us=57 p90_us=114 samples_us=[46, 46, 46, 48, 48, 57, 70, 73, 94, 114, 271]
+overview-theme median_us=980677 p90_us=1094309 samples_us=[914401, 932327, 932754, 944333, 944668, 980677, 1022654, 1041898, 1082259, 1094309, 1228701]
+bills-theme median_us=530314 p90_us=610642 samples_us=[473897, 501825, 502408, 503072, 507276, 530314, 561009, 567485, 592050, 610642, 698554]
+amount-input median_us=58296 p90_us=80194 samples_us=[46960, 47905, 52538, 53633, 54596, 58296, 61823, 62285, 67382, 80194, 81610]
+category-grid replacements=14/14
+00:28 +1: (tearDownAll)
+00:28 +1: All tests passed!
+2026-12-26T23:27:20+08:00  EXIT 0

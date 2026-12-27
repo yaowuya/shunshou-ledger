@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shunshou_ledger/filter.dart';
 import 'package:shunshou_ledger/ledger.dart';
 
+import 'legacy_fixture.dart';
+
 void main() {
   setUpAll(
     () => Catalog.load(File('assets/categories.json').readAsStringSync()),
@@ -19,7 +21,7 @@ void main() {
   });
   test('大类、子类、范围、收支类型和搜索条件取交集，金额全局降序', () {
     final now = DateTime(2026, 11, 1);
-    final b = Book.demo(now);
+    final b = legacyBook(now);
     final c = b.leaves.firstWhere((e) => e.name == '日常用品');
     final today = DateSpan(now, now);
     final q = BillsQuery(income: false, range: today, parents: {c.parentId!});

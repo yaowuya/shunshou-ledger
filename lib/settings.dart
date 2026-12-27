@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel, PlatformException;
 
+import 'appearance.dart';
 import 'backup.dart';
 import 'categories.dart';
 import 'ledger.dart';
@@ -12,7 +13,12 @@ import 'store.dart';
 import 'ui.dart';
 
 Future<void> showBudget(BuildContext context, LedgerStore store) =>
-    sheet<void>(context, '设置月度支出预算', _Budget(store));
+    ledgerDialog<void>(
+      context,
+      title: '设置月度支出预算',
+      icon: const BadgeIcon(Icons.pie_chart_outline_rounded, size: 34),
+      body: (_) => _Budget(store),
+    );
 
 class _Budget extends StatefulWidget {
   const _Budget(this.store);
@@ -23,9 +29,12 @@ class _Budget extends StatefulWidget {
 
 class _BudgetState extends State<_Budget> {
   late final field = TextEditingController(
-    text: decimal(widget.store.book.budget),
+    text: widget.store.book.budget == 0
+        ? ''
+        : decimal(widget.store.book.budget),
   );
   String? error;
+  bool saving = false;
   @override
   void dispose() {
     field.dispose();
@@ -33,16 +42,37 @@ class _BudgetState extends State<_Budget> {
   }
 
   Future<void> save() async {
+    if (saving) return;
+    final dialog = ModalRoute.of(context)!;
+    if (!dialog.isCurrent) return;
     final n = parseCents(field.text);
     if (n == null || n < 10000) {
       setState(() => error = '预算至少 100 元，请输入有效金额');
       return;
     }
+    setState(() => saving = true);
     try {
       await widget.store.setBudget(n);
-      if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted) setState(() => error = errorText(e));
+      if (!mounted) return;
+      setState(() {
+        saving = false;
+        error = errorText(e);
+      });
+      return;
+    }
+    if (!mounted || !dialog.isCurrent) return;
+    // Flutter 退场动画开始时已放开遮罩；阻止连点落到下层的导入按钮。
+    final guard = OverlayEntry(
+      builder: (_) => const ModalBarrier(dismissible: false),
+    );
+    Overlay.of(context).insert(guard);
+    try {
+      Navigator.pop(context);
+      await dialog.completed;
+    } finally {
+      guard.remove();
+      guard.dispose();
     }
   }
 
@@ -52,6 +82,7 @@ class _BudgetState extends State<_Budget> {
     children: [
       TextField(
         controller: field,
+        enabled: !saving,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         onSubmitted: (_) => save(),
         decoration: InputDecoration(
@@ -68,43 +99,20 @@ class _BudgetState extends State<_Budget> {
           for (final v in [600000, 1000000, 1500000])
             Pill(
               money(v, whole: true),
-              bg: mist,
-              fg: blue,
+              bg: context.palette.mist,
+              fg: context.palette.accent,
               horizontal: 10,
-              onTap: () => setState(() {
-                field.text = '${v ~/ 100}';
-                error = null;
-              }),
+              onTap: saving
+                  ? null
+                  : () => setState(() {
+                      field.text = '${v ~/ 100}';
+                      error = null;
+                    }),
             ),
         ],
       ),
       gap(24),
-      _Actions('保存预算', save),
-    ],
-  );
-}
-
-class _Actions extends StatelessWidget {
-  const _Actions(this.label, this.submit);
-  final String label;
-  final VoidCallback submit;
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: 10,
-    children: [
-      Expanded(
-        child: Pill(
-          '取消',
-          height: 44,
-          size: 14,
-          bg: pale,
-          onTap: () => Navigator.pop(context),
-        ),
-      ),
-      Expanded(
-        flex: 2,
-        child: Pill(label, active: true, height: 44, size: 14, onTap: submit),
-      ),
+      DialogActions('保存预算', saving ? null : save),
     ],
   );
 }
@@ -148,7 +156,9 @@ class _BookPickerState extends State<_BookPicker> {
     children: [
       for (final b in widget.store.books) ...[
         Panel(
-          border: b.id == widget.store.book.id ? blue : line,
+          border: b.id == widget.store.book.id
+              ? context.palette.accent
+              : context.palette.line,
           radius: 16,
           onTap: () => pick(b),
           child: Row(
@@ -159,16 +169,17 @@ class _BookPickerState extends State<_BookPicker> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(b.name, style: strong),
-                    Text(
-                      '${b.rows.length} 笔 · ${b.id == 'demo' ? '示例账本' : '独立账本'}',
-                      style: small,
-                    ),
+                    Text(b.name, style: context.palette.strong),
+                    Text('${b.rows.length} 笔', style: context.palette.small),
                   ],
                 ),
               ),
               if (b.id == widget.store.book.id)
-                const Icon(Icons.check_circle, color: blue, size: 20),
+                Icon(
+                  Icons.check_circle,
+                  color: context.palette.accent,
+                  size: 20,
+                ),
             ],
           ),
         ),
@@ -196,7 +207,7 @@ class _BookPickerState extends State<_BookPicker> {
         ],
       ),
       gap(10),
-      const Text('新账本从零开始，分类、预算和流水独立保存。', style: small),
+      Text('新账本从零开始，分类、预算和流水独立保存。', style: context.palette.small),
     ],
   );
 }
@@ -282,12 +293,14 @@ class _SettingsState extends State<SettingsPage> {
     bool csv = false, annual = false;
     late String filename;
     final year = DateTime.now().year;
+    final thisYear = book.rows.where((r) => r.date.year == year).length;
     final go = await sheet<bool>(
       context,
       '生成本地备份',
       StatefulBuilder(
         builder: (ctx, update) {
           final y = annual ? year : null;
+          final empty = (annual ? thisYear : book.rows.length) == 0;
           filename = Backup.filename(book, csv: csv, year: y);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -295,9 +308,11 @@ class _SettingsState extends State<SettingsPage> {
               for (final value in [false, true]) ...[
                 _Option(
                   value ? 'CSV 账单明细' : 'JSON 完整账本',
-                  value ? '适合 Excel' : '含分类、图标与预算',
+                  value
+                      ? (empty ? '所选范围没有流水，可备份 JSON' : '适合 Excel')
+                      : '含分类、图标与预算',
                   csv == value,
-                  () => update(() => csv = value),
+                  value && empty ? null : () => update(() => csv = value),
                 ),
                 gap(8),
               ],
@@ -306,32 +321,37 @@ class _SettingsState extends State<SettingsPage> {
                 for (final value in [false, true])
                   Pill(
                     value
-                        ? '仅 $year 年（${book.rows.where((r) => r.date.year == year).length} 笔）'
+                        ? '仅 $year 年（$thisYear 笔）'
                         : '全部记录（${book.rows.length} 笔）',
                     active: annual == value,
                     accent: true,
                     horizontal: 8,
-                    onTap: () => update(() => annual = value),
+                    onTap: () => update(() {
+                      annual = value;
+                      if ((annual ? thisYear : book.rows.length) == 0) {
+                        csv = false;
+                      }
+                    }),
                   ),
               ]),
               gap(12),
               Panel(
-                color: canvas,
+                color: ctx.palette.canvas,
                 radius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(filename, style: strong),
+                    Text(filename, style: ctx.palette.strong),
                     gap(4),
                     Text(
                       '${(Backup.encode(book, csv: csv, year: y).length / 1024).toStringAsFixed(1)} KB · 生成后可另存到设备文件夹',
-                      style: small,
+                      style: ctx.palette.small,
                     ),
                   ],
                 ),
               ),
               gap(20),
-              _Actions('立即备份', () => Navigator.pop(ctx, true)),
+              DialogActions('立即备份', () => Navigator.pop(ctx, true)),
             ],
           );
         },
@@ -351,9 +371,12 @@ class _SettingsState extends State<SettingsPage> {
         builder: (ctx) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(file.uri.pathSegments.last, style: strong),
+            Text(file.uri.pathSegments.last, style: ctx.palette.strong),
             gap(10),
-            const Text('卸载应用会移除本机快照，建议另存一份。文件内含原始账目，请妥善保管。', style: small),
+            Text(
+              '卸载应用会移除本机快照，建议另存一份。文件内含原始账目，请妥善保管。',
+              style: ctx.palette.small,
+            ),
             gap(16),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -385,6 +408,7 @@ class _SettingsState extends State<SettingsPage> {
           '这是一个较大的备份文件',
           '读取和校验可能需要较多内存，请确保设备有足够的可用空间。',
           action: '继续读取',
+          destructive: false,
         )) {
       return;
     }
@@ -399,6 +423,13 @@ class _SettingsState extends State<SettingsPage> {
     if (!mounted) return;
     final expected = book;
     final plan = Backup.preview(expected, bytes);
+    final warnLegacyCsv =
+        !plan.includesSettings &&
+        plan.replaced.rows.every((row) => row.conflictOf == null);
+    String budget(int cents) => cents == 0 ? '未设置' : money(cents, whole: true);
+    final replaceInfo = plan.includesSettings
+        ? '将替换全部流水、分类和图标。月预算：${budget(expected.budget)} → ${budget(plan.replaced.budget)}。'
+        : '将替换全部流水，保留现有预算和分类，并补充缺少的分类。';
     bool replace = false;
     final go = await sheet<bool>(
       context,
@@ -407,14 +438,30 @@ class _SettingsState extends State<SettingsPage> {
         builder: (ctx, update) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(name, style: strong),
+            Text(name, style: ctx.palette.strong),
             gap(8),
             Text(
               replace
                   ? '将用 ${plan.replaced.rows.length} 笔记录覆盖「${book.name}」的 ${book.rows.length} 笔记录'
                   : '识别到 ${plan.added} 笔新记录 · 跳过 ${plan.duplicates} 笔重复',
-              style: small,
+              style: ctx.palette.small,
             ),
+            gap(6),
+            Text(
+              replace
+                  ? replaceInfo
+                  : '新增 ${plan.addedCategories} 个分类，现有预算与流水保持不变。',
+              style: ctx.palette.small.copyWith(
+                color: replace ? ctx.palette.expense : ctx.palette.muted,
+              ),
+            ),
+            if (replace && warnLegacyCsv) ...[
+              gap(6),
+              Text(
+                '旧版 CSV 不保留冲突来源，恢复后再次合并原文件可能重复记账。建议用 JSON 恢复。',
+                style: ctx.palette.small,
+              ),
+            ],
             gap(16),
             _Option(
               '合并去重（推荐）',
@@ -430,7 +477,7 @@ class _SettingsState extends State<SettingsPage> {
               () => update(() => replace = true),
             ),
             gap(20),
-            _Actions('确认导入', () => Navigator.pop(ctx, true)),
+            DialogActions('确认导入', () => Navigator.pop(ctx, true)),
           ],
         ),
       ),
@@ -440,7 +487,7 @@ class _SettingsState extends State<SettingsPage> {
       if (!await confirm(
             context,
             '确认覆盖当前账本？',
-            '将以文件中的数据替换「${book.name}」的全部流水。其他账本不受影响。',
+            '「${expected.name}」$replaceInfo\n覆盖前会保留完整快照。',
             action: '确认覆盖',
           ) ||
           !mounted) {
@@ -458,30 +505,14 @@ class _SettingsState extends State<SettingsPage> {
         context,
         replace
             ? '已恢复 ${plan.replaced.rows.length} 笔流水'
-            : '已导入 ${plan.added} 笔新记录',
+            : '已导入 ${plan.added} 笔新记录，新增 ${plan.addedCategories} 个分类',
       );
     }
   }
 
-  Future<void> reset() async {
-    final expected = book;
-    if (!await confirm(
-          context,
-          '重置本地演示数据？',
-          '将先生成快照，再恢复家庭账本的 6 笔示例、初始分类与月预算。其他账本不受影响。',
-          action: '确认重置',
-        ) ||
-        !mounted) {
-      return;
-    }
-    await snapshot();
-    if (!mounted) return;
-    await store.resetDemo(expected: expected);
-    if (mounted) toast(context, '已恢复示例数据');
-  }
-
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final today = DateTime.now();
     final age = day(book.created).isAfter(day(today))
         ? 1
@@ -499,28 +530,35 @@ class _SettingsState extends State<SettingsPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 BadgeIcon(
-                  create
-                      ? Icons.cloud_download_outlined
-                      : Icons.file_upload_outlined,
-                  bg: create ? mint : mist,
-                  color: create ? green : blue,
+                  create ? Icons.download_rounded : Icons.file_upload_outlined,
+                  bg: create ? colors.mint : colors.mist,
+                  color: create ? colors.income : colors.accent,
                 ),
-                Text(
-                  create ? '${two(today.month)}-${two(today.day)}' : '多格式',
-                  style: small,
+                Flexible(
+                  child: fit(
+                    create ? '${two(today.month)}-${two(today.day)}' : '多格式',
+                    colors.small,
+                    alignment: Alignment.centerRight,
+                  ),
                 ),
               ],
             ),
             gap(14),
-            fit(create ? '生成本地备份' : '从本地文件导入', strong.copyWith(fontSize: 15)),
+            fit(
+              create ? '生成本地备份' : '从本地文件导入',
+              colors.strong.copyWith(fontSize: 15),
+            ),
             gap(4),
-            fit(create ? 'JSON 快照或 CSV' : '随手记 / CSV 表格', small),
+            fit(create ? 'JSON 快照或 CSV' : 'JSON 或 CSV 表格', colors.small),
             gap(14),
-            Pill(
-              create ? '立即备份 ›' : '选择文件 ›',
-              height: 28,
-              bg: create ? mint : mist,
-              fg: create ? green : blue,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Pill(
+                create ? '立即备份 ›' : '选择文件 ›',
+                height: 28,
+                bg: create ? colors.mint : colors.mist,
+                fg: create ? colors.income : colors.accent,
+              ),
             ),
           ],
         ),
@@ -531,9 +569,10 @@ class _SettingsState extends State<SettingsPage> {
       MaterialPageRoute<void>(builder: (_) => CategoriesPage(store: store)),
     );
     final leaves = book.leaves.length;
+    final expenseGroups = book.groups(false);
     final summaries = [
       ('总账单', '${book.rows.length} 笔'),
-      ('分类数', '$leaves 项'),
+      ('子分类数', '$leaves 项'),
       ('快照数', '${history.length} 份'),
     ];
     return AbsorbPointer(
@@ -544,10 +583,10 @@ class _SettingsState extends State<SettingsPage> {
           Heading(
             '账本与设置',
             onBack: widget.onHome,
-            trailing: const Pill(
+            trailing: Pill(
               '本地存储',
-              fg: green,
-              bg: mint,
+              fg: colors.income,
+              bg: colors.mint,
               icon: Icons.lock_outline_rounded,
               height: 27,
             ),
@@ -566,11 +605,11 @@ class _SettingsState extends State<SettingsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('当前账本 · 点击切换或新建 ›', style: small),
+                          Text('当前账本 · 点击切换或新建 ›', style: colors.small),
                           gap(4),
                           Text(
                             book.name,
-                            style: strong.copyWith(fontSize: 20),
+                            style: colors.strong.copyWith(fontSize: 20),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -593,9 +632,15 @@ class _SettingsState extends State<SettingsPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(s.$1, style: small),
+                              Text(s.$1, style: colors.small),
                               gap(4),
-                              fit(s.$2, mono(i == 2 ? green : ink, 14)),
+                              fit(
+                                s.$2,
+                                colors.mono(
+                                  i == 2 ? colors.income : colors.ink,
+                                  14,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -612,20 +657,20 @@ class _SettingsState extends State<SettingsPage> {
             onTap: () => showBudget(context, store),
             child: Row(
               children: [
-                const BadgeIcon(
+                BadgeIcon(
                   Icons.pie_chart_outline_rounded,
-                  color: orange,
-                  bg: peach,
+                  color: colors.expense,
+                  bg: colors.peach,
                   size: 34,
                 ),
                 gap(9),
-                const Expanded(
+                Expanded(
                   flex: 3,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('月度支出预算', style: strong),
-                      Text('首页实时追踪预算剩余', style: small),
+                      Text('月度支出预算', style: colors.strong),
+                      Text('首页实时追踪预算剩余', style: colors.small),
                     ],
                   ),
                 ),
@@ -633,8 +678,10 @@ class _SettingsState extends State<SettingsPage> {
                 Flexible(
                   flex: 2,
                   child: fit(
-                    '${money(book.budget, whole: true)} ›',
-                    figure(14, blue),
+                    book.budget == 0
+                        ? '未设置 ›'
+                        : '${money(book.budget, whole: true)} ›',
+                    colors.figure(14, colors.accent),
                     alignment: Alignment.centerRight,
                   ),
                 ),
@@ -651,22 +698,33 @@ class _SettingsState extends State<SettingsPage> {
                   children: [
                     const BadgeIcon(Icons.grid_view_rounded, size: 34),
                     gap(10),
-                    const Expanded(child: Text('分类与图标管理', style: strong)),
-                    const Pill('管理 ›', fg: blue, bg: mist, height: 27),
+                    Expanded(child: Text('分类与图标管理', style: colors.strong)),
+                    Pill(
+                      '管理 ›',
+                      fg: colors.accent,
+                      bg: colors.mist,
+                      height: 27,
+                    ),
                   ],
                 ),
                 gap(8),
-                const Text('一二级分类增删改与排序，实时同步记一笔', style: small),
+                Text('一二级分类增删改与排序，实时同步记一笔', style: colors.small),
                 gap(12),
                 Strip([
-                  for (final p in book.groups(false).take(3))
-                    Pill(p.name, bg: pale, horizontal: 8, height: 27, fg: ink),
-                  if (leaves > 3)
+                  for (final p in expenseGroups.take(3))
                     Pill(
-                      '+${leaves - 3}',
+                      p.name,
+                      bg: colors.pale,
+                      horizontal: 8,
                       height: 27,
-                      bg: mist,
-                      fg: blue,
+                      fg: colors.ink,
+                    ),
+                  if (expenseGroups.length > 3)
+                    Pill(
+                      '+${expenseGroups.length - 3}',
+                      height: 27,
+                      bg: colors.mist,
+                      fg: colors.accent,
                       horizontal: 8,
                     ),
                 ]),
@@ -674,18 +732,20 @@ class _SettingsState extends State<SettingsPage> {
             ),
           ),
           gap(14),
+          _AppearancePanel(store.appearance),
+          gap(14),
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('最近本地快照', style: strong),
+                Text('最近本地快照', style: colors.strong),
                 gap(6),
                 Text(
                   historyError ??
                       (history.isEmpty
                           ? '暂无快照，点击「生成本地备份」保存第一份'
                           : '点击可恢复预览，右侧按钮另存文件'),
-                  style: small,
+                  style: colors.small,
                 ),
                 for (final file in history) ...[
                   const Divider(height: 18),
@@ -703,7 +763,7 @@ class _SettingsState extends State<SettingsPage> {
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             child: Text(
                               file.uri.pathSegments.last,
-                              style: small.copyWith(color: ink),
+                              style: colors.small.copyWith(color: colors.ink),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -713,10 +773,10 @@ class _SettingsState extends State<SettingsPage> {
                       IconButton(
                         onPressed: () => run(() => saveCopy(file)),
                         tooltip: '另存快照',
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.file_download_outlined,
                           size: 20,
-                          color: blue,
+                          color: colors.accent,
                         ),
                       ),
                     ],
@@ -725,34 +785,92 @@ class _SettingsState extends State<SettingsPage> {
               ],
             ),
           ),
-          if (book.id == 'demo')
-            TextButton(
-              onPressed: () => run(reset),
-              child: const Text('重置本地演示数据', style: TextStyle(color: orange)),
-            ),
         ],
       ),
     );
   }
 }
 
+class _AppearancePanel extends StatelessWidget {
+  const _AppearancePanel(this.preference);
+  final AppearancePreference preference;
+
+  Future<void> _choose(BuildContext context) async {
+    final choice = await ledgerDialog<Appearance>(
+      context,
+      title: '主题外观',
+      icon: const BadgeIcon(Icons.palette_outlined, size: 34),
+      body: (ctx) {
+        void pick(Appearance option) {
+          if (ModalRoute.of(ctx)?.isCurrent == true) Navigator.pop(ctx, option);
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Option(
+              '跟随系统',
+              '随手机自动切换原版白瓷与黑夜模式',
+              preference.value == Appearance.system,
+              () => pick(Appearance.system),
+            ),
+            gap(10),
+            _Option(
+              '卡通版',
+              '固定使用亮黄配色，不随系统切换',
+              preference.value == Appearance.cartoon,
+              () => pick(Appearance.cartoon),
+            ),
+          ],
+        );
+      },
+    );
+    if (choice == null) return;
+    try {
+      await preference.select(choice);
+    } on FileSystemException {
+      if (context.mounted) toast(context, '无法保存主题，已保留原设置');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<Appearance>(
+    valueListenable: preference,
+    builder: (context, mode, _) {
+      final colors = context.palette;
+      final label = mode == Appearance.cartoon ? '卡通版' : '跟随系统';
+      return Panel(
+        onTap: () => _choose(context),
+        child: Row(
+          children: [
+            const BadgeIcon(Icons.palette_outlined, size: 34),
+            gap(10),
+            Expanded(child: Text('主题外观', style: colors.strong)),
+            Pill('$label ›', fg: colors.accent, bg: colors.mist, height: 27),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 class _Option extends StatelessWidget {
   const _Option(this.title, this.detail, this.active, this.action);
   final String title, detail;
   final bool active;
-  final VoidCallback action;
+  final VoidCallback? action;
   @override
   Widget build(BuildContext context) => Panel(
     onTap: action,
-    color: active ? mist : white,
-    border: active ? blue : line,
+    color: active ? context.palette.mist : context.palette.surface,
+    border: active ? context.palette.accent : context.palette.line,
     radius: 16,
     padding: const EdgeInsets.all(13),
     child: Row(
       children: [
         Icon(
           active ? Icons.radio_button_checked : Icons.radio_button_off,
-          color: active ? blue : muted,
+          color: active ? context.palette.accent : context.palette.muted,
           size: 20,
         ),
         gap(10),
@@ -760,8 +878,15 @@ class _Option extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: strong),
-              Text(detail, style: small),
+              Text(
+                title,
+                style: action == null
+                    ? context.palette.strong.copyWith(
+                        color: context.palette.muted,
+                      )
+                    : context.palette.strong,
+              ),
+              Text(detail, style: context.palette.small),
             ],
           ),
         ),

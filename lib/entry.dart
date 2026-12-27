@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'dates.dart';
 import 'keypad.dart';
@@ -28,10 +29,11 @@ class EntryPage extends StatefulWidget {
 }
 
 class _EntryPageState extends State<EntryPage> {
-  final note = TextEditingController();
+  String note = '';
   final queue = <Tx>[];
   final queueScroll = ScrollController();
-  Keypad keypad = Keypad();
+  final keypad = Keypad();
+  late final amountFocus = FocusNode(onKeyEvent: _amountKey);
   late final String bookId = widget.store.book.id;
   Book get book => widget.store.books.firstWhere((b) => b.id == bookId);
   DateTime? pickedDate;
@@ -51,21 +53,14 @@ class _EntryPageState extends State<EntryPage> {
     '医疗': '照顾好身体，比什么都重要 🌿',
     '工资收入': '辛苦啦，这是认真生活的回馈 ✨',
   };
-  List<Category> get common {
-    final result = <Category>[];
-    final leaves = book.leaves.where((c) => !c.income).toList();
-    for (final name in ['早餐', '中餐', '晚餐', '日常用品', '买菜', '打车', '零食', '医疗']) {
-      final c = leaves.where((e) => e.name == name).firstOrNull;
-      if (c != null) result.add(c);
-    }
-    for (final c in leaves) {
-      if (result.length >= 8) break;
-      if (!result.contains(c)) result.add(c);
-    }
-    return result;
+  // 连续录入期间保持点选位置稳定，下一次进入再更新排序。
+  late final List<Category> common = book.commonExpenses;
+
+  List<Category> get options {
+    if (group != null) return book.children(group!);
+    return income ? const [] : common;
   }
 
-  List<Category> get options => group == null ? common : book.children(group!);
   @override
   void initState() {
     super.initState();
@@ -73,13 +68,17 @@ class _EntryPageState extends State<EntryPage> {
     if (tx != null) {
       load(tx, repeat: widget.repeat != null);
     } else {
-      changeType(false);
+      final meal = book.mealAt(DateTime.now());
+      // 常用已排满时只替换末格，不打乱前面常点的分类。
+      if (meal != null && !common.contains(meal)) common.last = meal;
+      selected = meal ?? common.firstOrNull;
     }
   }
 
   @override
   void dispose() {
-    note.dispose();
+    amountFocus.dispose();
+    keypad.dispose();
     queueScroll.dispose();
     super.dispose();
   }
@@ -98,75 +97,46 @@ class _EntryPageState extends State<EntryPage> {
     selected = book.cat(tx.categoryId);
     group = selected!.parentId;
     pickedDate = repeat ? null : day(tx.date);
-    keypad = Keypad(tx.cents);
-    note.text = tx.note;
+    keypad.load(tx.cents);
+    note = tx.note;
   }
 
   void clear() {
     editing = null;
-    keypad = Keypad();
-    note.clear();
+    keypad.clear();
+    note = '';
+  }
+
+  // 使用页面键盘时，Android 冷启动可能还没有系统输入连接。
+  // 仅处理金额框里的普通按键，选区、粘贴等快捷键仍交给 TextField。
+  KeyEventResult _amountKey(FocusNode node, KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    if (busy ||
+        event is KeyUpEvent ||
+        keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        keyboard.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.character;
+    if (event.logicalKey == LogicalKeyboardKey.backspace) {
+      press('back');
+    } else if (key != null &&
+        key.length == 1 &&
+        '0123456789.+-='.contains(key)) {
+      press(key);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
   }
 
   void press(String k) {
-    FocusManager.instance.primaryFocus?.unfocus();
     try {
-      setState(() {
-        keypad.press(k);
-      });
+      keypad.press(k);
     } on FormatException catch (e) {
       toast(context, e.message);
     }
-  }
-
-  Future<void> inputAmount() async {
-    var input = keypad.value;
-    String? error;
-    final result = await sheet<Keypad>(
-      context,
-      '输入金额',
-      StatefulBuilder(
-        builder: (ctx, update) {
-          void accept() {
-            final text = input.trim().replaceAll('−', '-');
-            if (!RegExp(
-              r'^\d{1,9}(?:\.\d{0,2})?(?:[+-]\d{1,9}(?:\.\d{0,2})?)?$',
-            ).hasMatch(text)) {
-              update(() => error = '请输入金额或加减算式，最多两位小数');
-              return;
-            }
-            final next = Keypad();
-            for (final key in text.split('')) {
-              next.press(key);
-            }
-            Navigator.pop(ctx, next);
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                initialValue: keypad.value,
-                onChanged: (v) => input = v,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                onFieldSubmitted: (_) => accept(),
-                decoration: InputDecoration(
-                  prefixText: '¥ ',
-                  errorText: error,
-                  hintText: '0.00',
-                ),
-              ),
-              gap(16),
-              FilledButton(onPressed: accept, child: const Text('确定')),
-            ],
-          );
-        },
-      ),
-    );
-    if (mounted && result != null) setState(() => keypad = result);
   }
 
   Future<void> save() async {
@@ -176,7 +146,7 @@ class _EntryPageState extends State<EntryPage> {
       return;
     }
     if (keypad.cents == 0) {
-      Navigator.pop(context);
+      await Navigator.maybePop(context);
       return;
     }
     final c = selected;
@@ -206,7 +176,7 @@ class _EntryPageState extends State<EntryPage> {
           ),
         ),
       ),
-      note: note.text.trim(),
+      note: note,
     );
     final action = editing == null ? '已记下' : '已保存';
     FocusManager.instance.primaryFocus?.unfocus();
@@ -232,12 +202,7 @@ class _EntryPageState extends State<EntryPage> {
   }
 
   Future<void> remove(Tx tx) async {
-    if (!await confirm(
-          context,
-          '确认删除这笔${tx.income ? '收入' : '支出'}？',
-          '删除后将无法恢复',
-        ) ||
-        !mounted) {
+    if (!await confirmDeleteBill(context, book, tx) || !mounted) {
       return;
     }
     try {
@@ -255,19 +220,35 @@ class _EntryPageState extends State<EntryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final changedNote =
+        note.isNotEmpty && note != (editing ?? widget.repeat)?.note;
+    return PopScope(
+      canPop: !changedNote || busy,
+      onPopInvokedWithResult: (popped, _) async {
+        if (popped || !changedNote || busy) return;
+        final discard = await confirm(
+          context,
+          '放弃这笔记录？',
+          '金额和备注还未保存，退出后需要重新填写。',
+          action: '放弃填写',
+          secondary: '继续填写',
+        );
+        if (discard && context.mounted) Navigator.pop(context);
+      },
+      child: _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     return PageFrame(
       child: LayoutBuilder(
         builder: (context, box) {
+          final colors = context.palette;
           final compact = box.maxHeight < 710;
-          final spacing = compact ? 8.0 : 12.0;
-          final minH =
-              (keyboard
-                  ? 345.0
-                  : compact
-                  ? 555.0
-                  : 635.0) +
-              (queue.isEmpty ? 0 : 42);
+          final showQueue = queue.isNotEmpty && !keyboard;
+          final spacing = compact ? 6.0 : 10.0;
+          final minH = keyboard ? 300.0 : (showQueue ? 554.0 : 520.0);
           final h = math.max(box.maxHeight, minH);
           return SingleChildScrollView(
             child: SizedBox(
@@ -275,9 +256,9 @@ class _EntryPageState extends State<EntryPage> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   16,
-                  compact ? 8 : 16,
+                  compact ? 6 : 12,
                   16,
-                  compact ? 8 : 14,
+                  compact ? 7 : 12,
                 ),
                 child: Column(
                   spacing: spacing,
@@ -289,18 +270,29 @@ class _EntryPageState extends State<EntryPage> {
                         Segments(
                           const ['支出', '收入'],
                           income ? 1 : 0,
-                          (i) => setState(() => changeType(i == 1)),
+                          (i) {
+                            if (income != (i == 1)) {
+                              setState(() => changeType(i == 1));
+                            }
+                          },
                           horizontal: 20,
                           height: 32,
                         ),
                         const SizedBox(width: 38),
                       ],
                     ),
-                    _amount(compact),
-                    if (queue.isNotEmpty && !keyboard) _queue(),
-                    Expanded(child: _categories(compact)),
-                    _details(compact),
-                    if (!keyboard) _keypad(compact ? 43 : 50),
+                    _amount(colors, compact, hidePrompt: compact && showQueue),
+                    if (showQueue) _queue(),
+                    Expanded(child: _categories(colors, compact)),
+                    _details(),
+                    if (!keyboard)
+                      TextFieldTapRegion(
+                        child: _keypad(
+                          colors,
+                          compact ? 36 : 41,
+                          compact ? 5 : 6,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -311,47 +303,116 @@ class _EntryPageState extends State<EntryPage> {
     );
   }
 
-  Widget _amount(bool compact) {
+  Widget _amountField(double size) => SizedBox(
+    height: (size * 1.25).ceilToDouble(),
+    child: LayoutBuilder(
+      builder: (ctx, box) {
+        final colors = ctx.palette;
+        final text = keypad.text.isEmpty ? '0.00' : keypad.text;
+        final sample = TextPainter(
+          text: TextSpan(text: text, style: colors.figure(size)),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(ctx),
+        )..layout();
+        final scale = math.min(
+          1.0,
+          (box.maxWidth - 4) / math.max(1.0, sample.width),
+        );
+        final current = math.max(16.0, size * scale);
+        if (current != size) {
+          sample.text = TextSpan(text: text, style: colors.figure(current));
+          sample.layout();
+        }
+        final fieldWidth = math.max(box.maxWidth, sample.width + 4);
+        sample.dispose();
+        final field = TextField(
+          key: const ValueKey('entry-amount'),
+          controller: keypad,
+          focusNode: amountFocus,
+          // 金额区域可直接定位光标，复用下方数字键盘，避免弹出第二套系统键盘。
+          keyboardType: TextInputType.none,
+          // Flutter 单行模式会先删换行，导致两笔金额拼接。让 formatter 校验原文，
+          // 外层按实际字宽横向滚动，长算式仍只占一行。
+          minLines: 1,
+          maxLines: null,
+          autocorrect: false,
+          enableSuggestions: false,
+          inputFormatters: [Keypad.formatter],
+          enabled: !busy,
+          cursorColor: colors.accent,
+          style: colors.figure(current),
+          textAlignVertical: TextAlignVertical.center,
+          decoration: InputDecoration(
+            isCollapsed: true,
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            hintText: '0.00',
+            hintStyle: colors.figure(current, colors.muted),
+          ),
+          onTapOutside: (_) => amountFocus.unfocus(),
+        );
+        return Semantics(
+          label: '金额输入',
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            reverse: true,
+            child: SizedBox(width: fieldWidth, child: field),
+          ),
+        );
+      },
+    ),
+  );
+
+  Widget _amount(
+    LedgerPalette colors,
+    bool compact, {
+    required bool hidePrompt,
+  }) {
     final c = selected;
     return Panel(
       radius: 26,
       hero: true,
-      padding: EdgeInsets.symmetric(horizontal: 14, vertical: compact ? 9 : 15),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: compact ? 6 : 13),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Semantics(
-                  label: '金额输入',
-                  child: GestureDetector(
-                    onTap: inputAmount,
-                    child: Row(
-                      children: [
-                        Text(
-                          income ? '+¥' : '¥',
-                          style: figure(23, income ? green : orange),
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: amountFocus.requestFocus,
+                      child: Text(
+                        income ? '+¥' : '¥',
+                        style: colors.figure(
+                          23,
+                          income ? colors.income : colors.expense,
                         ),
-                        gap(6),
-                        Expanded(
-                          child: fit(
-                            keypad.value.isEmpty ? '0.00' : keypad.value,
-                            figure(35, keypad.value.isEmpty ? muted : ink),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
+                    gap(6),
+                    Expanded(
+                      child: ListenableBuilder(
+                        listenable: keypad,
+                        builder: (_, _) => _amountField(compact ? 30 : 35),
+                      ),
+                    ),
+                  ],
+                ),
+                if (!hidePrompt) ...[
+                  gap(2),
+                  Text(
+                    prompts[c?.name] ??
+                        (income ? '每一份收获都值得被好好记录 ✨' : '记下这一笔，把日子过得更清晰'),
+                    style: colors.small,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                gap(4),
-                Text(
-                  prompts[c?.name] ??
-                      (income ? '每一份收获都值得被好好记录 ✨' : '记下这一笔，把日子过得更清晰'),
-                  style: small,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                ],
               ],
             ),
           ),
@@ -359,7 +420,10 @@ class _EntryPageState extends State<EntryPage> {
           if (c != null)
             Panel(
               radius: 20,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: compact ? 4 : 8,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -372,13 +436,16 @@ class _EntryPageState extends State<EntryPage> {
                       children: [
                         Text(
                           book.cat(c.parentId!).name,
-                          style: small,
+                          style: colors.small,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
                           c.name,
-                          style: strong.copyWith(color: blue, fontSize: 13),
+                          style: colors.strong.copyWith(
+                            color: colors.accent,
+                            fontSize: 13,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -400,16 +467,17 @@ class _EntryPageState extends State<EntryPage> {
       scrollDirection: Axis.horizontal,
       itemCount: queue.length + 1,
       separatorBuilder: (_, _) => gap(6),
-      itemBuilder: (_, i) {
+      itemBuilder: (ctx, i) {
+        final colors = ctx.palette;
         if (i == 0) {
-          return Pill('已记 ${queue.length} 笔', bg: pale, horizontal: 9);
+          return Pill('已记 ${queue.length} 笔', bg: colors.pale, horizontal: 9);
         }
         final tx = queue[i - 1];
         final active = tx.id == editing?.id;
         return Panel(
           radius: 24,
-          color: active ? mist : white,
-          border: active ? blue : line,
+          color: active ? colors.mist : colors.surface,
+          border: active ? colors.accent : colors.line,
           padding: const EdgeInsets.only(left: 10),
           onTap: () => setState(() {
             if (active) {
@@ -422,12 +490,12 @@ class _EntryPageState extends State<EntryPage> {
             children: [
               Text(
                 '${day(tx.date) == daysAgo(0) ? '' : '${tx.date.month}/${tx.date.day}·'}${book.cat(tx.categoryId).name}',
-                style: small.copyWith(color: ink),
+                style: colors.small.copyWith(color: colors.ink),
               ),
               gap(4),
               Text(
                 money(tx.cents, signed: tx.income),
-                style: mono(tx.income ? green : orange),
+                style: colors.mono(tx.income ? colors.income : colors.expense),
               ),
               IconButton(
                 padding: EdgeInsets.zero,
@@ -438,7 +506,7 @@ class _EntryPageState extends State<EntryPage> {
                 iconSize: 16,
                 onPressed: () => remove(tx),
                 tooltip: '删除${book.cat(tx.categoryId).name}',
-                icon: const Icon(Icons.close, color: muted),
+                icon: Icon(Icons.close, color: colors.muted),
               ),
             ],
           ),
@@ -446,10 +514,10 @@ class _EntryPageState extends State<EntryPage> {
       },
     ),
   );
-  Widget _categories(bool compact) {
+  Widget _categories(LedgerPalette colors, bool compact) {
     final items = options;
     return Panel(
-      padding: EdgeInsets.all(compact ? 9 : 13),
+      padding: EdgeInsets.all(compact ? 8 : 12),
       child: Column(
         children: [
           Strip([
@@ -457,68 +525,43 @@ class _EntryPageState extends State<EntryPage> {
               Pill(
                 '常用 · ${common.length}',
                 active: group == null,
-                bg: group == null ? ink : pale,
+                bg: group == null ? colors.action : colors.pale,
                 onTap: () => setState(() => changeType(false)),
               ),
             for (final p in book.groups(income))
               Pill(
                 '${p.name} · ${book.children(p.id).length}',
                 active: group == p.id,
-                bg: group == p.id ? ink : pale,
+                bg: group == p.id ? colors.action : colors.pale,
                 onTap: () => setState(() {
                   group = p.id;
                   selected = options.firstOrNull;
                 }),
               ),
           ]),
-          Divider(height: compact ? 12 : 20),
+          Divider(height: compact ? 12 : 18),
           Expanded(
             child: items.isEmpty
-                ? const Center(child: Text('请先在分类管理中添加二级分类', style: small))
-                : GridView.builder(
-                    key: ValueKey(group),
-                    padding: EdgeInsets.zero,
-                    itemCount: items.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: MediaQuery.sizeOf(context).width < 350
-                          ? 2
-                          : 3,
-                      mainAxisExtent: compact ? 39 : 45,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                    ),
-                    itemBuilder: (_, i) {
-                      final c = items[i];
-                      final active = c.id == selected?.id;
-                      return Semantics(
-                        selected: active,
-                        child: Panel(
-                          radius: 15,
-                          padding: const EdgeInsets.symmetric(horizontal: 7),
-                          color: active ? mist : pale,
-                          border: active ? blue : Colors.transparent,
-                          onTap: () => setState(() => selected = c),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              CatIcon(c.icon, size: 24),
-                              gap(4),
-                              Flexible(
-                                child: Text(
-                                  c.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: small.copyWith(
-                                    color: active ? blue : ink,
-                                    fontWeight: active
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                ? Center(child: Text('请先在分类管理中添加二级分类', style: colors.small))
+                : LayoutBuilder(
+                    builder: (context, box) {
+                      final gutter = compact ? 6.0 : 8.0;
+                      final columns = box.maxWidth < 250 ? 3 : 4;
+                      // 先给常用的三行分配可用高度。更短的设备和更长的分类列表可纵向滑动。
+                      final cellHeight = ((box.maxHeight - 2 * gutter) / 3)
+                          .clamp(48.0, 88.0);
+                      return GridView.builder(
+                        key: ValueKey(group),
+                        padding: EdgeInsets.zero,
+                        itemCount: items.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisExtent: cellHeight,
+                          mainAxisSpacing: gutter,
+                          crossAxisSpacing: gutter,
                         ),
+                        itemBuilder: (ctx, index) =>
+                            _category(ctx.palette, items[index], cellHeight),
                       );
                     },
                   ),
@@ -528,86 +571,219 @@ class _EntryPageState extends State<EntryPage> {
     );
   }
 
-  Widget _details(bool compact) => Panel(
-    padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 5 : 10),
-    child: Column(
-      children: [
-        Row(
+  Widget _category(LedgerPalette colors, Category c, double height) {
+    final active = c.id == selected?.id;
+    final selectedFill = c.income ? colors.mist : colors.selectedTile;
+    final selectedColor = c.income ? colors.accent : colors.selectedBorder;
+    final iconSize = (height * .46).clamp(22.0, 36.0);
+    return Semantics(
+      button: true,
+      selected: active,
+      child: Panel(
+        radius: 15,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        color: active ? selectedFill : colors.canvas,
+        border: active ? selectedColor : Colors.transparent,
+        onTap: () => setState(() => selected = c),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const BadgeIcon(
-              Icons.edit_note_rounded,
-              color: muted,
-              bg: pale,
-              size: 28,
-            ),
-            gap(8),
-            Expanded(
-              child: TextField(
-                controller: note,
-                style: const TextStyle(fontSize: 13),
-                textInputAction: TextInputAction.done,
-                maxLength: 2000,
-                onTapOutside: (_) =>
-                    FocusManager.instance.primaryFocus?.unfocus(),
-                decoration: const InputDecoration(
-                  isDense: true,
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 8),
-                  hintText: '写句备注，留住这笔开销的小故事...',
-                  counterText: '',
+            CatIcon(c.icon, size: iconSize),
+            gap(height < 56 ? 2 : 4),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 82),
+                  child: Text(
+                    c.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.24,
+                      color: active ? selectedColor : colors.ink,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
             ),
           ],
         ),
-        Divider(height: compact ? 10 : 16),
-        Row(
+      ),
+    );
+  }
+
+  Future<void> _editNote() async {
+    var draft = note;
+    final result = await ledgerDialog<String>(
+      context,
+      title: note.isEmpty ? '添加备注' : '编辑备注',
+      icon: const BadgeIcon(Icons.edit_note_rounded, size: 34),
+      body: (ctx) {
+        final colors = ctx.palette;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (int i = 0; i < 3; i++) ...[
-              Pill(
-                ['今天', '昨天', '前天'][i],
-                active: date == daysAgo(i),
-                bg: date == daysAgo(i) ? ink : pale,
-                height: 30,
-                horizontal: compact ? 8 : 11,
-                onTap: () =>
-                    setState(() => pickedDate = i == 0 ? null : daysAgo(i)),
+            TextFormField(
+              key: const ValueKey('entry-note'),
+              initialValue: note,
+              autofocus: true,
+              minLines: 2,
+              maxLines: 4,
+              maxLength: maxNoteLength,
+              style: TextStyle(fontSize: 15, color: colors.ink, height: 1.45),
+              cursorColor: colors.accent,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (value) => Navigator.pop(ctx, value.trim()),
+              onChanged: (value) => draft = value,
+              decoration: InputDecoration(
+                hintText: '写下这笔账的备注…',
+                hintStyle: colors.small.copyWith(fontSize: 14),
+                counterStyle: colors.small,
+                filled: true,
+                fillColor: colors.canvas,
+                contentPadding: const EdgeInsets.all(14),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: colors.line),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: colors.accent, width: 1.3),
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
-              gap(5),
-            ],
-            const Spacer(),
-            Pill(
+            ),
+            gap(12),
+            DialogActions(
+              '完成',
+              () => Navigator.pop(ctx, draft.trim()),
+              secondary: note.isEmpty ? '取消' : '清空备注',
+              onSecondary: note.isEmpty ? null : () => Navigator.pop(ctx, ''),
+            ),
+          ],
+        );
+      },
+    );
+    // 关闭、遮罩或返回只丢弃本次草稿，保留此前确认过的备注。
+    if (mounted && result != null) setState(() => note = result);
+  }
+
+  Widget _details() => Panel(
+    padding: const EdgeInsets.all(4),
+    radius: 22,
+    child: LayoutBuilder(
+      builder: (ctx, box) {
+        final colors = ctx.palette;
+        final showIcons =
+            box.maxWidth >= 300 && MediaQuery.textScalerOf(ctx).scale(12) < 15;
+        Widget action(
+          String label,
+          VoidCallback onTap, {
+          bool active = false,
+          IconData? icon,
+          Color? color,
+          int flex = 3,
+        }) {
+          final foreground = active ? colors.onAction : color ?? colors.muted;
+          return Expanded(
+            flex: flex,
+            child: Semantics(
+              button: true,
+              selected: active,
+              child: Material(
+                color: active
+                    ? colors.action
+                    : color != null
+                    ? colors.mist
+                    : colors.surface,
+                shape: const StadiumBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  child: SizedBox(
+                    height: 34,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (showIcons && icon != null) ...[
+                              Icon(icon, size: 16, color: foreground),
+                              gap(3),
+                            ],
+                            Text(
+                              label,
+                              style: TextStyle(
+                                color: foreground,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Row(
+          spacing: 2,
+          children: [
+            for (int i = 0; i < 3; i++)
+              action(
+                ['今天', '昨天', '前天'][i],
+                () => setState(() => pickedDate = i == 0 ? null : daysAgo(i)),
+                active: date == daysAgo(i),
+              ),
+            action(
               '${two(date.month)}/${two(date.day)}',
-              icon: Icons.calendar_month_outlined,
-              horizontal: 9,
-              bg: mist,
-              fg: blue,
-              height: 30,
-              onTap: () async {
+              () async {
                 final v = await chooseDay(context, date);
                 if (mounted && v != null) setState(() => pickedDate = v);
               },
+              icon: Icons.calendar_month_outlined,
+              color: colors.accent,
+              flex: 5,
+            ),
+            SizedBox(
+              height: 18,
+              child: VerticalDivider(color: colors.divider, width: 8),
+            ),
+            action(
+              note.isEmpty ? '备注' : '已备注',
+              _editNote,
+              icon: Icons.edit_note_rounded,
+              color: note.isEmpty ? null : colors.accent,
+              flex: 4,
             ),
           ],
-        ),
-      ],
+        );
+      },
     ),
   );
-  Widget _keypad(double h) {
-    final ready = keypad.cents > 0 || keypad.pending;
+
+  Widget _keypad(LedgerPalette colors, double h, double gutter) {
     Widget button(
       String k, {
-      bool utility = false,
+      Color? utilityColor,
       VoidCallback? action,
       double? height,
       Color? bg,
       Color? fg,
     }) => Panel(
       onTap: busy ? null : action ?? () => press(k),
-      radius: 15,
+      radius: 13,
       padding: EdgeInsets.zero,
-      color: bg ?? (utility ? pale : white),
-      border: bg ?? line,
+      color: bg ?? utilityColor ?? colors.surface,
+      border: bg ?? colors.line,
       child: SizedBox(
         height: height ?? h,
         child: Center(
@@ -619,9 +795,8 @@ class _EntryPageState extends State<EntryPage> {
                 )
               : Text(
                   k,
-                  style: (k.length == 1 ? figure(19) : strong).copyWith(
-                    color: fg ?? ink,
-                  ),
+                  style: (k.length == 1 ? colors.figure(17) : colors.strong)
+                      .copyWith(color: fg ?? colors.ink),
                 ),
         ),
       ),
@@ -630,7 +805,7 @@ class _EntryPageState extends State<EntryPage> {
       absorbing: busy,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: gutter,
         children: [
           for (final column in [
             ['1', '4', '7', '.'],
@@ -639,50 +814,64 @@ class _EntryPageState extends State<EntryPage> {
           ])
             Expanded(
               child: Column(
-                spacing: 8,
+                spacing: gutter,
                 children: [
-                  for (final k in column) button(k, utility: k == 'back'),
+                  for (final k in column)
+                    button(k, utilityColor: k == 'back' ? colors.pale : null),
                 ],
               ),
             ),
           Expanded(
             child: Column(
-              spacing: 8,
+              spacing: gutter,
               children: [
                 editing == null
-                    ? button('清零', utility: true)
+                    ? button('清零', utilityColor: colors.clearKey)
                     : button(
                         '取消',
-                        utility: true,
+                        utilityColor: colors.pale,
                         action: () => setState(clear),
                       ),
                 Row(
                   spacing: 4,
                   children: [
-                    Expanded(child: button('+', utility: true)),
+                    Expanded(
+                      child: button('+', utilityColor: colors.operatorKey),
+                    ),
                     Expanded(
                       child: button(
                         '−',
-                        utility: true,
+                        utilityColor: colors.operatorKey,
                         action: () => press('-'),
                       ),
                     ),
                   ],
                 ),
-                button(
-                  keypad.pending
-                      ? '='
-                      : ready
-                      ? '保存'
-                      : '返回',
-                  height: h * 2 + 8,
-                  action: save,
-                  bg: keypad.pending
-                      ? blue
-                      : ready
-                      ? ink
-                      : pale,
-                  fg: ready ? white : ink,
+                ListenableBuilder(
+                  listenable: keypad,
+                  builder: (_, _) {
+                    final pending = keypad.pending;
+                    final ready = keypad.cents > 0;
+                    return button(
+                      pending
+                          ? '='
+                          : ready
+                          ? '保存'
+                          : '返回',
+                      height: h * 2 + gutter + 2,
+                      action: save,
+                      bg: pending
+                          ? colors.accent
+                          : ready
+                          ? colors.action
+                          : colors.pale,
+                      fg: pending
+                          ? colors.onAccent
+                          : ready
+                          ? colors.onAction
+                          : colors.ink,
+                    );
+                  },
                 ),
               ],
             ),

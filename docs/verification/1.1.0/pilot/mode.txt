@@ -1,0 +1,7 @@
+2026-12-26T23:56:57+08:00  01-light-empty pid=17660 system=no theme=light #F6F7FA=548982 px #FFFFFF=760706 px
+2026-12-26T23:57:08+08:00  session initial=no
+2026-12-26T23:57:10+08:00  cmd uimode night yes; before=no readback=yes; pid 17660 -> 17660
+2026-12-26T23:57:12+08:00  02-dark-empty pid=17660 system=yes theme=dark #101417=607314 px #1B232E=613837 px
+2026-12-26T23:57:17+08:00  cmd uimode night no; before=yes readback=no; pid 17660 -> 17660
+2026-12-26T23:57:24+08:00  03-light-entry pid=17660 system=no theme=light #F6F7FA=572407 px #FFFFFF=550702 px
+2026-12-26T23:57:25+08:00  cmd uimode night no; before=no readback=no; restore

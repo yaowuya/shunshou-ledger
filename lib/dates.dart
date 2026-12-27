@@ -38,24 +38,44 @@ class _Calendar extends StatefulWidget {
 }
 
 class _CalendarState extends State<_Calendar> {
-  late bool months =
-      widget.months &&
-      (widget.initial == null ||
-          (widget.initial!.start.day == 1 &&
-              DateTime(
-                    widget.initial!.end.year,
-                    widget.initial!.end.month + 1,
-                    0,
-                  ) ==
-                  widget.initial!.end));
+  // 即使按日刚好选满整月，也按用户实际选择的粒度重新打开。
+  late bool months = widget.months && (widget.initial?.byMonth ?? true);
   late DateTime cursor = widget.initial?.start ?? DateTime.now();
   late DateTime? start = widget.initial?.start, end = widget.initial?.end;
+  bool pickedMonths = false;
+
+  DateSpan get selectedRange {
+    final a = start!, b = end ?? a;
+    if (!months) return DateSpan(a, b);
+    return DateSpan(
+      DateTime(a.year, a.month),
+      DateTime(b.year, b.month + 1, 0),
+      byMonth: true,
+    );
+  }
+
+  void changeMode(int index) {
+    if (months == (index == 0)) return;
+    setState(() {
+      // 只有实际点选过月份才展开为完整月份。单纯切换标签不改原起止日。
+      if (months && pickedMonths && start != null) {
+        final span = selectedRange;
+        start = span.start;
+        end = span.end;
+        cursor = span.start;
+      }
+      pickedMonths = false;
+      months = index == 0;
+    });
+  }
+
   void select(DateTime d) {
     if (widget.single) {
       Navigator.pop(context, DateSpan(d, d));
       return;
     }
     setState(() {
+      pickedMonths = months;
       if (start == null || end != null) {
         start = d;
         end = null;
@@ -82,6 +102,7 @@ class _CalendarState extends State<_Calendar> {
       : isoDay(date);
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final today = daysAgo(0);
     final first = DateTime(cursor.year, cursor.month).weekday % 7;
     final count = DateTime(cursor.year, cursor.month + 1, 0).day;
@@ -108,22 +129,22 @@ class _CalendarState extends State<_Calendar> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: chosen
-                  ? ink
+                  ? colors.action
                   : between
-                  ? mist
+                  ? colors.mist
                   : matches(today)
-                  ? pale
+                  ? colors.pale
                   : null,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
               label,
-              style: strong.copyWith(
+              style: colors.strong.copyWith(
                 color: chosen
-                    ? white
+                    ? colors.onAction
                     : between || matches(today)
-                    ? blue
-                    : ink,
+                    ? colors.accent
+                    : colors.ink,
                 fontSize: 13,
               ),
             ),
@@ -136,15 +157,7 @@ class _CalendarState extends State<_Calendar> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.months) ...[
-          Segments(const ['按月份范围', '按日期范围'], months ? 0 : 1, (index) {
-            if (months != (index == 0)) {
-              setState(() {
-                months = index == 0;
-                start = null;
-                end = null;
-              });
-            }
-          }),
+          Segments(const ['按月份范围', '按日期范围'], months ? 0 : 1, changeMode),
           gap(14),
         ],
         if (widget.single)
@@ -158,7 +171,7 @@ class _CalendarState extends State<_Calendar> {
           ])
         else
           Panel(
-            color: canvas,
+            color: colors.canvas,
             radius: 16,
             padding: const EdgeInsets.all(12),
             child: Row(
@@ -166,18 +179,25 @@ class _CalendarState extends State<_Calendar> {
               children: [
                 for (final first in [true, false]) ...[
                   if (!first)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: Icon(Icons.arrow_forward, size: 18, color: muted),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Icon(
+                        Icons.arrow_forward,
+                        size: 18,
+                        color: colors.muted,
+                      ),
                     ),
                   Expanded(
                     child: Column(
                       children: [
-                        Text('${first ? '开始' : '结束'}$unit', style: small),
+                        Text(
+                          '${first ? '开始' : '结束'}$unit',
+                          style: colors.small,
+                        ),
                         gap(3),
                         fit(
-                          format(first ? start : end),
-                          strong,
+                          format(first ? start : end ?? start),
+                          colors.strong,
                           alignment: Alignment.center,
                         ),
                       ],
@@ -197,7 +217,7 @@ class _CalendarState extends State<_Calendar> {
             ),
             Text(
               '${cursor.year}年${months ? '' : ' ${cursor.month}月'}',
-              style: strong,
+              style: colors.strong,
             ),
             IconButton(
               tooltip: months ? '下一年' : '下个月',
@@ -211,7 +231,7 @@ class _CalendarState extends State<_Calendar> {
             children: [
               for (final char in '日一二三四五六'.split(''))
                 Expanded(
-                  child: Center(child: Text(char, style: small)),
+                  child: Center(child: Text(char, style: colors.small)),
                 ),
             ],
           ),
@@ -254,18 +274,7 @@ class _CalendarState extends State<_Calendar> {
                 child: FilledButton(
                   onPressed: start == null
                       ? null
-                      : () {
-                          final a = start!, b = end ?? a;
-                          Navigator.pop(
-                            context,
-                            months
-                                ? DateSpan(
-                                    DateTime(a.year, a.month),
-                                    DateTime(b.year, b.month + 1, 0),
-                                  )
-                                : DateSpan(a, b),
-                          );
-                        },
+                      : () => Navigator.pop(context, selectedRange),
                   child: const Text('确认范围'),
                 ),
               ),

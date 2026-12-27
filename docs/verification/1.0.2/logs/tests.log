@@ -1,0 +1,126 @@
+00:00 +0: loading D:/01-code/shunshou-ledger/test/analytics_test.dart
+00:00 +0: D:/01-code/shunshou-ledger/test/analytics_test.dart: (setUpAll)
+00:00 +0: D:/01-code/shunshou-ledger/test/analytics_test.dart: 多笔大额收入的储蓄提示不溢出
+00:05 +1: D:/01-code/shunshou-ledger/test/analytics_test.dart: 本年只统计选中账本年初至今天的支出，按性质进入相符的明细
+00:06 +2: D:/01-code/shunshou-ledger/test/analytics_test.dart: 按总额排序，展开前三子类和一键收起，二级按父类筛选并跳转
+00:07 +3: D:/01-code/shunshou-ledger/test/analytics_test.dart: 320 宽空账本可直接切换四个视角和五个时段，取消自定义保留季度
+00:09 +4: D:/01-code/shunshou-ledger/test/analytics_test.dart: 按月选择收支柱，比较区间金额和储蓄率，明细只含选中月份
+00:10 +5: D:/01-code/shunshou-ledger/test/analytics_test.dart: 收入按来源和年份汇总，明细限制到选中日期，跨年不串账
+00:13 +6: D:/01-code/shunshou-ledger/test/analytics_test.dart: 消费次数、峰值和大额支出来自实际账单，依次下钻子类、月份和当天
+00:13 +7: D:/01-code/shunshou-ledger/test/analytics_test.dart: 320 像素下极小支出、超大金额和长分类名均不溢出，柱图可切换到表格
+00:14 +8: D:/01-code/shunshou-ledger/test/analytics_test.dart: 账本更新不保留旧金额，切换账本清除子类筛选，没有收入时不推算储蓄率
+00:15 +9: D:/01-code/shunshou-ledger/test/analytics_test.dart: (tearDownAll)
+00:15 +9: loading D:/01-code/shunshou-ledger/test/app_test.dart
+00:23 +9: D:/01-code/shunshou-ledger/test/app_test.dart: (setUpAll)
+00:23 +9: D:/01-code/shunshou-ledger/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:33 +10: D:/01-code/shunshou-ledger/test/app_test.dart: 明细搜索与切换筛选，左滑编辑、日期范围
+00:36 +11: D:/01-code/shunshou-ledger/test/app_test.dart: 小屏切换导航、统计、预算、分类与空账本
+00:40 +12: D:/01-code/shunshou-ledger/test/app_test.dart: (tearDownAll)
+00:42 +12: loading D:/01-code/shunshou-ledger/test/backup_test.dart
+00:49 +12: D:/01-code/shunshou-ledger/test/backup_test.dart: (setUpAll)
+00:49 +12: D:/01-code/shunshou-ledger/test/backup_test.dart: 合并预览说明流水与分类的不同变动，覆盖 JSON 会明确预算和分类范围
+00:49 +13: D:/01-code/shunshou-ledger/test/backup_test.dart: 空文件、未知版本与损坏的 JSON 会给出中文提示，没有部分导入
+00:49 +14: D:/01-code/shunshou-ledger/test/backup_test.dart: 跨账本恢复、改分类名后再次合并同一文件不能重复入账
+00:49 +15: D:/01-code/shunshou-ledger/test/backup_test.dart: 外部 CSV 带波浪号的流水号不视作内部冲突副本
+00:49 +16: D:/01-code/shunshou-ledger/test/backup_test.dart: 空账本的合法 JSON 可恢复预算和分类
+00:49 +17: D:/01-code/shunshou-ledger/test/backup_test.dart: 拒绝 JSON 重复字段与空字符，避免改写原金额或生成无效 CSV
+00:49 +18: D:/01-code/shunshou-ledger/test/backup_test.dart: 分类改名后合并旧备份不重复计入或增加旧分类 csv=false
+00:49 +19: D:/01-code/shunshou-ledger/test/backup_test.dart: 冲突版本删除中间编号仍能正确去重 csv=false
+00:49 +20: D:/01-code/shunshou-ledger/test/backup_test.dart: 分类改名后合并旧备份不重复计入或增加旧分类 csv=true
+00:49 +21: D:/01-code/shunshou-ledger/test/backup_test.dart: 冲突版本删除中间编号仍能正确去重 csv=true
+00:49 +22: D:/01-code/shunshou-ledger/test/backup_test.dart: JSON 覆盖保留当前账本身份，恢复全部自定义分类、图标、顺序、预算和流水
+00:49 +23: D:/01-code/shunshou-ledger/test/backup_test.dart: 合并按收支和两级名称归类，分类编号冲突或子类移组时不改变原账本
+00:49 +24: D:/01-code/shunshou-ledger/test/backup_test.dart: 合并中同编号内容有变则保留两笔，内容相同但编号不同也保留，反复导入幂等
+00:49 +25: D:/01-code/shunshou-ledger/test/backup_test.dart: CSV 用 UTF-8、CRLF 和中文表头，按年导出，保留备注、流水编号和精确时间
+00:50 +26: D:/01-code/shunshou-ledger/test/backup_test.dart: 兼容随手记中文表头、LF、BOM、金额千分位、斜杠时间、单层分类和可选备注
+00:50 +27: D:/01-code/shunshou-ledger/test/backup_test.dart: 单层分类能匹配当前同方向的唯一子类，与本地记录去重
+00:50 +28: D:/01-code/shunshou-ledger/test/backup_test.dart: 同一表格混合空子类和跨大类同名子类时，重复导入不再新增分类或流水
+00:50 +29: D:/01-code/shunshou-ledger/test/backup_test.dart: 无流水编号时按收支、所属分类、时间、金额和备注合并去重
+00:50 +30: D:/01-code/shunshou-ledger/test/backup_test.dart: CSV 保护分类、备注及编号中的公式前缀，并能还原前置单引号与空白
+00:50 +31: D:/01-code/shunshou-ledger/test/backup_test.dart: CSV 不把转账当收支，不猜测缺失字段，错误行和破损引号使整次导入失败
+00:50 +32: D:/01-code/shunshou-ledger/test/backup_test.dart: 导出文件名保留可读账本名和范围，过滤路径、控制字符和伪装扩展名
+00:50 +33: D:/01-code/shunshou-ledger/test/backup_test.dart: 私有快照同名不覆盖，按生成时间倒序，隔离同名账本并忽略临时文件
+00:52 +34: D:/01-code/shunshou-ledger/test/backup_test.dart: 快照接口拒绝异常文件名与空数据，不写出可见历史
+00:52 +35: D:/01-code/shunshou-ledger/test/backup_test.dart: JSON 按本地自然年导出，保留未使用分类
+00:52 +36: D:/01-code/shunshou-ledger/test/backup_test.dart: (tearDownAll)
+00:52 +36: loading D:/01-code/shunshou-ledger/test/categories_test.dart
+00:55 +36: D:/01-code/shunshou-ledger/test/categories_test.dart: (setUpAll)
+00:55 +36: D:/01-code/shunshou-ledger/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+01:07 +37: D:/01-code/shunshou-ledger/test/categories_test.dart: (tearDownAll)
+01:07 +37: loading D:/01-code/shunshou-ledger/test/dates_test.dart
+01:10 +37: D:/01-code/shunshou-ledger/test/dates_test.dart: 按日选满整月后重开仍保留按日期模式，切换模式可返回原选择
+01:15 +38: D:/01-code/shunshou-ledger/test/dates_test.dart: 选完月份细化到日期时，包含结束月份的最后一天
+01:17 +39: D:/01-code/shunshou-ledger/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+01:18 +40: loading D:/01-code/shunshou-ledger/test/entry_input_test.dart
+01:25 +40: D:/01-code/shunshou-ledger/test/entry_input_test.dart: (setUpAll)
+01:25 +40: D:/01-code/shunshou-ledger/test/entry_input_test.dart: 点击金额直接显示光标，光标和选区同时作用于内置键盘
+01:30 +41: D:/01-code/shunshou-ledger/test/entry_input_test.dart: 冷启动首个金额框可用硬件键，编辑备注后不重复输入
+01:36 +42: D:/01-code/shunshou-ledger/test/entry_input_test.dart: 修改选中的运算符时保留左右金额，按等号才计算
+01:37 +43: D:/01-code/shunshou-ledger/test/entry_input_test.dart: 直接输入支持两位小数、加减和粘贴，非法内容不能覆盖有效金额
+01:40 +44: D:/01-code/shunshou-ledger/test/entry_input_test.dart: 备注弹窗在屏幕及键盘以上的可见区域居中，取消不改变原金额和备注
+01:42 +45: D:/01-code/shunshou-ledger/test/entry_input_test.dart: (tearDownAll)
+01:42 +45: loading D:/01-code/shunshou-ledger/test/entry_layout_test.dart
+01:44 +45: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: (setUpAll)
+01:44 +45: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: 常用按不同账本的金额以外的使用次数排名，超过 12 项按日期破同分
+01:44 +46: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: 进入记一笔按当地时段预选三餐，常用已满也能看到选中项，手选后不跳回
+01:49 +47: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: 编辑或再记一笔沿用原分类，不受当前时段影响
+01:50 +48: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: 360 宽设备四列三排常用均可点，首次和连续录入不需要翻页
+01:51 +49: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: 键盘在小屏不超过 170 高，分类空间优先且保留数字键位置
+01:51 +50: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: 备注默认隐藏，关闭不改已填备注，完成、编辑和清空正确
+01:54 +51: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: 常用随当前账本实际使用频次更新，不影响收入与完整分类
+01:55 +52: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: 常用不足 12 个时不重复补齐，窄屏仍能操作
+01:55 +53: D:/01-code/shunshou-ledger/test/entry_layout_test.dart: (tearDownAll)
+01:56 +53: loading D:/01-code/shunshou-ledger/test/entry_test.dart
+01:57 +53: D:/01-code/shunshou-ledger/test/entry_test.dart: (setUpAll)
+01:57 +53: D:/01-code/shunshou-ledger/test/entry_test.dart: 点金额直接输入、写备注、补记昨天、队列回填及确认删除
+02:05 +54: D:/01-code/shunshou-ledger/test/entry_test.dart: (tearDownAll)
+02:06 +54: loading D:/01-code/shunshou-ledger/test/filter_test.dart
+02:08 +54: D:/01-code/shunshou-ledger/test/filter_test.dart: (setUpAll)
+02:08 +54: D:/01-code/shunshou-ledger/test/filter_test.dart: 跨年近七天包含首尾两天，精确忽略下一天零点
+02:08 +55: D:/01-code/shunshou-ledger/test/filter_test.dart: 大类、子类、范围、收支类型和搜索条件取交集，金额全局降序
+02:08 +56: D:/01-code/shunshou-ledger/test/filter_test.dart: (tearDownAll)
+02:08 +56: loading D:/01-code/shunshou-ledger/test/first_launch_test.dart
+02:09 +56: D:/01-code/shunshou-ledger/test/first_launch_test.dart: (setUpAll)
+02:09 +56: D:/01-code/shunshou-ledger/test/first_launch_test.dart: 首次安装及重启只创建一个空账本，分类可用，未设置预算
+02:09 +57: D:/01-code/shunshou-ledger/test/first_launch_test.dart: 旧版跨年安装的六笔默认流水升级后不再出现
+02:09 +58: D:/01-code/shunshou-ledger/test/first_launch_test.dart: 升级保护混合账本的用户流水、改过的示例、分类顺序、预算和其他账本
+02:09 +59: D:/01-code/shunshou-ledger/test/first_launch_test.dart: 旧版部分删除或编辑后只移除逐项匹配的原始流水
+02:09 +60: D:/01-code/shunshou-ledger/test/first_launch_test.dart: 升级快照无法写入时保持旧文件完整
+02:09 +61: D:/01-code/shunshou-ledger/test/first_launch_test.dart: 旧版未更改的数据清空后可记新账，再删到零笔并重启不会重添
+02:10 +62: D:/01-code/shunshou-ledger/test/first_launch_test.dart: 未识别的版本不能覆盖原账本
+02:10 +63: D:/01-code/shunshou-ledger/test/first_launch_test.dart: (tearDownAll)
+02:10 +63: loading D:/01-code/shunshou-ledger/test/journey_test.dart
+02:14 +63: D:/01-code/shunshou-ledger/test/journey_test.dart: (setUpAll)
+02:14 +63: D:/01-code/shunshou-ledger/test/journey_test.dart: 明细默认只露出分类，展开搜索和时间后可收起并保留条件
+02:21 +64: D:/01-code/shunshou-ledger/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+02:23 +65: D:/01-code/shunshou-ledger/test/journey_test.dart: 按金额排序搜索时，日期不会挤掉命中的短备注
+02:24 +66: D:/01-code/shunshou-ledger/test/journey_test.dart: 从首页本月收入进入明细，点底栏统计也保留收入来源和月份
+02:24 +67: D:/01-code/shunshou-ledger/test/journey_test.dart: 从统计进入明细后系统返回到相同的统计视角与期间
+02:26 +68: D:/01-code/shunshou-ledger/test/journey_test.dart: 没有流水时明细明确引导新增并允许直接进入记账
+02:27 +69: D:/01-code/shunshou-ledger/test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV
+02:28 +70: D:/01-code/shunshou-ledger/test/journey_test.dart: (tearDownAll)
+02:28 +70: loading D:/01-code/shunshou-ledger/test/keypad_test.dart
+02:33 +70: D:/01-code/shunshou-ledger/test/keypad_test.dart: 保留零作为算式首项，不把负结果翻为正金额
+02:33 +71: D:/01-code/shunshou-ledger/test/keypad_test.dart: 逐分加减和连续求值没有浮点舍入
+02:33 +72: D:/01-code/shunshou-ledger/test/keypad_test.dart: 编辑自动替换初始金额，变更运算符，无法保存负数或超限金额
+02:33 +73: loading D:/01-code/shunshou-ledger/test/ledger_test.dart
+02:44 +73: D:/01-code/shunshou-ledger/test/ledger_test.dart: (setUpAll)
+02:44 +73: D:/01-code/shunshou-ledger/test/ledger_test.dart: 三餐按本地时间在 11 点和 17 点切换，改名或排序保留关联，删除不重建
+02:44 +74: D:/01-code/shunshou-ledger/test/ledger_test.dart: 图标库与旧版参考数据的日期分组
+02:44 +75: D:/01-code/shunshou-ledger/test/ledger_test.dart: 日历时间按原始年月日保存，拒绝无效日，不受时区偏移影响
+02:44 +76: D:/01-code/shunshou-ledger/test/ledger_test.dart: 精确分、格式和非法输入
+02:44 +77: D:/01-code/shunshou-ledger/test/ledger_test.dart: 新增编辑删除、分类引用、重启与账本隔离
+02:54 +78: D:/01-code/shunshou-ledger/test/ledger_test.dart: 拒绝零金额、分类不匹配和同一层重名
+02:54 +79: D:/01-code/shunshou-ledger/test/ledger_test.dart: 并发写入按顺序处理，失败的保存不改变当前数据
+02:55 +80: D:/01-code/shunshou-ledger/test/ledger_test.dart: 拒绝覆盖旧预览和切换前发起的跨账本编辑
+02:55 +81: D:/01-code/shunshou-ledger/test/ledger_test.dart: 主文件不可读时不会静默覆盖
+02:55 +82: D:/01-code/shunshou-ledger/test/ledger_test.dart: (tearDownAll)
+02:55 +82: loading D:/01-code/shunshou-ledger/test/overview_test.dart
+03:01 +82: D:/01-code/shunshou-ledger/test/overview_test.dart: (setUpAll)
+03:01 +82: D:/01-code/shunshou-ledger/test/overview_test.dart: 超过 12 条时仍然显示完整日合计，图例与支出明细一致
+03:03 +83: D:/01-code/shunshou-ledger/test/overview_test.dart: (tearDownAll)
+03:03 +83: loading D:/01-code/shunshou-ledger/test/settings_test.dart
+03:05 +83: D:/01-code/shunshou-ledger/test/settings_test.dart: (setUpAll)
+03:05 +83: D:/01-code/shunshou-ledger/test/settings_test.dart: 新建账本和预算输入校验，备份格式与范围切换
+03:10 +84: D:/01-code/shunshou-ledger/test/settings_test.dart: (tearDownAll)
+03:10 +84: All tests passed!

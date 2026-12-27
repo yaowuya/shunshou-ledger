@@ -66,7 +66,7 @@ class _CategoriesState extends State<CategoriesPage> {
             borderRadius: BorderRadius.circular(20),
             border: candidates.isEmpty
                 ? null
-                : Border.all(color: blue, width: 2),
+                : Border.all(color: context.palette.accent, width: 2),
           ),
           child: child,
         ),
@@ -85,26 +85,24 @@ class _CategoriesState extends State<CategoriesPage> {
         final visible = groups
             .where((p) => matches(p) || book.children(p.id).any(matches))
             .toList();
-        final usage = <String, int>{};
-        for (final r in book.rows) {
-          if (r.income == income) {
-            usage.update(book.parent(r).id, (n) => n + 1, ifAbsent: () => 1);
-          }
-        }
-        Widget tool(String tip, IconData icon, VoidCallback action) =>
-            IconButton(
-              tooltip: tip,
-              onPressed: action,
-              style: IconButton.styleFrom(
-                backgroundColor: pale,
-                foregroundColor: muted,
-                fixedSize: const Size.square(32),
-                minimumSize: const Size.square(32),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              icon: Icon(icon, size: 19),
-            );
+        Widget tool(
+          LedgerPalette colors,
+          String tip,
+          IconData icon,
+          VoidCallback action,
+        ) => IconButton(
+          tooltip: tip,
+          onPressed: action,
+          style: IconButton.styleFrom(
+            backgroundColor: colors.pale,
+            foregroundColor: colors.muted,
+            fixedSize: const Size.square(32),
+            minimumSize: const Size.square(32),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          icon: Icon(icon, size: 19),
+        );
         return Column(
           children: [
             Padding(
@@ -151,7 +149,7 @@ class _CategoriesState extends State<CategoriesPage> {
                     q.isEmpty
                         ? '长按卡片或子类标签拖动排序，点击可编辑图标'
                         : '共找到 ${visible.length} 个大类，清空搜索可排序',
-                    style: small,
+                    style: context.palette.small,
                   ),
                 ],
               ),
@@ -165,14 +163,15 @@ class _CategoriesState extends State<CategoriesPage> {
                 itemCount: visible.isEmpty ? 1 : visible.length,
                 separatorBuilder: (_, _) => gap(12),
                 itemBuilder: (ctx, i) {
+                  final colors = ctx.palette;
                   if (visible.isEmpty) {
-                    return const Panel(
-                      child: Text('没有找到相关分类，可以换个关键词或新增分类', style: small),
+                    return Panel(
+                      child: Text('没有找到相关分类，可以换个关键词或新增分类', style: colors.small),
                     );
                   }
                   final p = visible[i];
                   final all = book.children(p.id);
-                  final count = usage[p.id] ?? 0;
+                  final count = book.usageCount(p.id);
                   return KeyedSubtree(
                     key: ValueKey(p.id),
                     child: draggable(
@@ -192,9 +191,9 @@ class _CategoriesState extends State<CategoriesPage> {
                                     child: Row(
                                       children: [
                                         if (q.isEmpty)
-                                          const Icon(
+                                          Icon(
                                             Icons.drag_indicator_rounded,
-                                            color: muted,
+                                            color: colors.muted,
                                             size: 17,
                                           ),
                                         CatIcon(p.icon, size: 34),
@@ -206,7 +205,7 @@ class _CategoriesState extends State<CategoriesPage> {
                                             children: [
                                               Text(
                                                 p.name,
-                                                style: strong.copyWith(
+                                                style: colors.strong.copyWith(
                                                   fontSize: 15,
                                                 ),
                                                 maxLines: 1,
@@ -214,7 +213,7 @@ class _CategoriesState extends State<CategoriesPage> {
                                               ),
                                               fit(
                                                 '${all.length} 项 · ${count == 0 ? '未使用' : '已用 $count 笔'}',
-                                                small,
+                                                colors.small,
                                               ),
                                             ],
                                           ),
@@ -225,17 +224,20 @@ class _CategoriesState extends State<CategoriesPage> {
                                 ),
                                 if (q.isEmpty && i > 0)
                                   tool(
+                                    colors,
                                     '上移大类',
                                     Icons.arrow_upward_rounded,
                                     () => move(p, groups[i - 1]),
                                   ),
                                 if (q.isEmpty && i < groups.length - 1)
                                   tool(
+                                    colors,
                                     '下移大类',
                                     Icons.arrow_downward_rounded,
                                     () => move(p, groups[i + 1]),
                                   ),
                                 tool(
+                                  colors,
                                   '新增子类',
                                   Icons.add,
                                   () => edit(parentId: p.id),
@@ -254,7 +256,7 @@ class _CategoriesState extends State<CategoriesPage> {
                                     draggable(
                                       c,
                                       Material(
-                                        color: pale,
+                                        color: colors.pale,
                                         shape: const StadiumBorder(),
                                         clipBehavior: Clip.antiAlias,
                                         child: InkWell(
@@ -274,9 +276,10 @@ class _CategoriesState extends State<CategoriesPage> {
                                                 Flexible(
                                                   child: Text(
                                                     c.name,
-                                                    style: small.copyWith(
-                                                      color: ink,
-                                                    ),
+                                                    style: colors.small
+                                                        .copyWith(
+                                                          color: colors.ink,
+                                                        ),
                                                     maxLines: 1,
                                                     overflow:
                                                         TextOverflow.ellipsis,
@@ -345,7 +348,7 @@ class _EditorState extends State<_Editor> {
       if (!await confirm(
             context,
             '确认删除「${before!.name}」？',
-            before.primary ? '大类下未使用的子类也会删除。' : '删除后将无法恢复。',
+            before.primary ? '大类下未使用的子类也会删除。' : '删除后无法撤销。',
           ) ||
           !mounted) {
         return;
@@ -385,17 +388,11 @@ class _EditorState extends State<_Editor> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final icons = Catalog.icons.keys.toList();
     final b = widget.store.book;
     final c = widget.category;
-    final usage = c == null
-        ? 0
-        : b.rows
-              .where(
-                (t) =>
-                    c.primary ? b.parent(t).id == c.id : t.categoryId == c.id,
-              )
-              .length;
+    final usage = c == null ? 0 : b.usageCount(c.id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -433,7 +430,7 @@ class _EditorState extends State<_Editor> {
           ),
           gap(14),
         ],
-        const Text('选择分类图标', style: strong),
+        Text('选择分类图标', style: colors.strong),
         gap(8),
         SizedBox(
           height: 175,
@@ -445,15 +442,20 @@ class _EditorState extends State<_Editor> {
               crossAxisSpacing: 5,
               mainAxisSpacing: 5,
             ),
-            itemBuilder: (_, i) {
+            itemBuilder: (ctx, i) {
+              final tileColors = ctx.palette;
               final id = icons[i];
               return Tooltip(
                 message: Catalog.icons[id]!.name,
                 child: Panel(
                   radius: 14,
                   padding: EdgeInsets.zero,
-                  border: id == icon ? blue : line,
-                  color: id == icon ? mist : white,
+                  border: id == icon
+                      ? tileColors.selectedBorder
+                      : tileColors.line,
+                  color: id == icon
+                      ? tileColors.selectedTile
+                      : tileColors.surface,
                   onTap: () => setState(() => icon = id),
                   child: Center(child: CatIcon(id, size: 34)),
                 ),
@@ -466,35 +468,15 @@ class _EditorState extends State<_Editor> {
           if (usage > 0)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text('已有 $usage 笔记录使用该分类，无法删除', style: small),
+              child: Text('已有 $usage 笔记录使用该分类，无法删除', style: colors.small),
             )
           else
             TextButton(
               onPressed: saving ? null : () => save(delete: true),
-              child: const Text('删除分类', style: TextStyle(color: orange)),
+              child: Text('删除分类', style: TextStyle(color: colors.expense)),
             ),
         gap(10),
-        Row(
-          spacing: 12,
-          children: [
-            Expanded(
-              child: Pill(
-                '取消',
-                height: 44,
-                bg: pale,
-                onTap: () => Navigator.pop(context),
-              ),
-            ),
-            Expanded(
-              child: Pill(
-                '保存',
-                height: 44,
-                active: true,
-                onTap: saving ? null : save,
-              ),
-            ),
-          ],
-        ),
+        DialogActions('保存', saving ? null : save),
       ],
     );
   }

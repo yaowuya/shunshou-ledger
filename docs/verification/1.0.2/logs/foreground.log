@@ -1,0 +1,6 @@
+PASS target allowed=True
+PASS same prefix allowed=False
+PASS topResumedActivity allowed=True
+PASS picker allowed=False
+PASS missing allowed=False
+PASS screen changed between lookup and tap: no tap sent

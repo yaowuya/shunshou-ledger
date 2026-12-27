@@ -1,0 +1,24 @@
+2026-12-26T22:39:00+08:00 PASS hour 22 category displayed in header and grid 晚餐 ['[51,237][1029,444]', '[549,624][768,805]']
+2026-12-26T22:39:00+08:00 PASS exact amount 88 Android EditText [157,255][642,369] focused true no amount dialog
+2026-12-26T22:39:21+08:00 PASS exact amount 88 Android EditText [157,255][642,369] focused true no amount dialog
+2026-12-26T22:39:21+08:00 PASS hour 22 category displayed in header and grid 晚餐 ['[51,237][1029,444]', '[549,624][768,805]']
+2026-12-26T22:39:39+08:00 PASS exact amount 88 Android EditText [157,255][642,369] focused false no amount dialog
+2026-12-26T22:40:29+08:00 PASS absent 保存
+2026-12-26T22:40:29+08:00 PASS present =
+2026-12-26T22:40:29+08:00 PASS exact amount 0-5 Android EditText [157,255][642,369] focused false no amount dialog
+2026-12-26T22:41:05+08:00 PASS closed search fields 0 time strip 0 category (48, 273, 267, 369) toggle (838, 273, 1032, 369) sort (800, 420, 993, 516)
+2026-12-26T22:41:05+08:00 PASS present 宵夜
+2026-12-26T22:41:05+08:00 PASS present 买菜
+2026-12-26T22:41:05+08:00 PASS present 工资收入
+2026-12-26T22:41:13+08:00 PASS opened search fields 1 time strip 1 category (48, 345, 267, 441) toggle (838, 345, 1032, 441) sort (800, 786, 993, 882)
+2026-12-26T22:41:13+08:00 PASS restored search XY
+2026-12-26T22:41:30+08:00 PASS closed search fields 0 time strip 0 category (48, 345, 267, 441) toggle (838, 345, 1032, 441) sort (800, 492, 993, 588)
+2026-12-26T22:41:30+08:00 PASS present XY
+2026-12-26T22:41:30+08:00 PASS present 没有符合条件
+2026-12-26T22:41:35+08:00 PASS opened search fields 1 time strip 1 category (48, 345, 267, 441) toggle (838, 345, 1032, 441) sort (800, 786, 993, 882)
+2026-12-26T22:41:35+08:00 PASS restored search XY
+2026-12-26T22:41:52+08:00 PASS closed search fields 0 time strip 0 category (48, 369, 267, 465) toggle (838, 369, 1032, 465) sort (800, 516, 993, 612)
+2026-12-26T22:41:52+08:00 PASS reset exact button (843, 258, 1032, 339) clickable true
+2026-12-26T22:41:52+08:00 PASS present 宵夜
+2026-12-26T22:41:52+08:00 PASS absent 买菜
+2026-12-26T22:41:52+08:00 PASS absent 工资收入

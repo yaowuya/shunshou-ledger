@@ -1,0 +1,26 @@
+00:00 +0: loading D:/01-code/shunshou-ledger/build/qa102-sizes_test.dart
+00:00 +0: D:/01-code/shunshou-ledger/build/qa102-sizes_test.dart: (setUpAll)
+00:00 +0: D:/01-code/shunshou-ledger/build/qa102-sizes_test.dart: 明细分类横滑、展开、收起与滚动位置，宽度 320.0
+width 320.0   collapsed 219.0   expanded 313.0   difference 94.0
+00:02 +1: D:/01-code/shunshou-ledger/build/qa102-sizes_test.dart: 明细分类横滑、展开、收起与滚动位置，宽度 360.0
+width 360.0   collapsed 217.0   expanded 311.0   difference 94.0
+00:02 +2: D:/01-code/shunshou-ledger/build/qa102-sizes_test.dart: 明细分类横滑、展开、收起与滚动位置，宽度 390.0
+width 390.0   collapsed 217.0   expanded 311.0   difference 94.0
+00:03 +3: D:/01-code/shunshou-ledger/build/qa102-sizes_test.dart: 明细分类横滑、展开、收起与滚动位置，宽度 430.0
+width 430.0   collapsed 217.0   expanded 311.0   difference 94.0
+00:03 +4: D:/01-code/shunshou-ledger/build/qa102-sizes_test.dart: (tearDownAll)
+00:03 +4: loading D:/01-code/shunshou-ledger/build/qa102-cross-page_test.dart
+00:04 +4: D:/01-code/shunshou-ledger/build/qa102-cross-page_test.dart: (setUpAll)
+00:04 +4: D:/01-code/shunshou-ledger/build/qa102-cross-page_test.dart: 窄屏从统计查看分类，收起筛选并返回，切换账本不串条件
+00:08 +5: D:/01-code/shunshou-ledger/build/qa102-cross-page_test.dart: (tearDownAll)
+00:08 +5: loading D:/01-code/shunshou-ledger/build/qa102-roundtrip_test.dart
+00:09 +5: D:/01-code/shunshou-ledger/build/qa102-roundtrip_test.dart: DailyQA 3 笔在独立临时目录跨账本、重启、合并旧 JSON、覆盖及恢复前快照
+PASS 0 new transactions, 3 duplicate, 1 added category, budget unchanged
+PASS CSV dedup, JSON replace and restart: 6000.00 budget, 889.00 net
+PASS restore earlier configuration; other book untouched on disk
+00:09 +6: loading D:/01-code/shunshou-ledger/build/qa102-accessibility_test.dart
+00:10 +6: D:/01-code/shunshou-ledger/build/qa102-accessibility_test.dart: (setUpAll)
+00:10 +6: D:/01-code/shunshou-ledger/build/qa102-accessibility_test.dart: 360 宽、系统字体放大 1.15 倍，记账和展开收起筛选可点按
+00:14 +7: D:/01-code/shunshou-ledger/build/qa102-accessibility_test.dart: 360 宽、系统字体放大 1.3 倍，记账和展开收起筛选可点按
+00:16 +8: D:/01-code/shunshou-ledger/build/qa102-accessibility_test.dart: (tearDownAll)
+00:16 +8: All tests passed!

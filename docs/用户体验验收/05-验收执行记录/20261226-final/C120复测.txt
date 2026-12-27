@@ -1,0 +1,21 @@
+fingerprint 70f19c433a6645a06154e7e4cf0ef5b1c2124ad140ebf9917c82ea9b2508b81f
+flutter test --no-pub -r expanded --plain-name C120  docs\用户体验验收\04-自动化验收脚本\bills_test.dart
+2026-12-26T21:38:56+08:00 exit 0 00:00 +0: loading ./docs/用户体验验收/04-自动化验收脚本/bills_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: C120 临时账本编辑写失败后保留草稿并可重试
+00:03 +1: (tearDownAll)
+00:03 +1: All tests passed!
+
+2026-12-26T21:39:15+08:00 exit 0 00:00 +0: loading ./docs/用户体验验收/04-自动化验收脚本/bills_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: C120 临时账本编辑写失败后保留草稿并可重试
+00:06 +1: (tearDownAll)
+00:06 +1: All tests passed!
+
+2026-12-26T21:39:38+08:00 exit 0 00:00 +0: loading ./docs/用户体验验收/04-自动化验收脚本/bills_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: C120 临时账本编辑写失败后保留草稿并可重试
+00:05 +1: (tearDownAll)
+00:05 +1: All tests passed!
+
+stable fingerprint True

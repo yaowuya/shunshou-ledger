@@ -1,0 +1,12 @@
+2026-12-26T23:25:36+08:00  flutter test --no-pub -r expanded test/theme_test.dart test/appearance_test.dart
+00:00 +0: loading ./test/theme_test.dart
+00:00 +0: ./test/theme_test.dart: (setUpAll)
+00:00 +0: ./test/theme_test.dart: 默认跟随系统，明暗切换不改变原版首页布局和底栏
+00:01 +1: ./test/appearance_test.dart: 主题跨账本保留，不改账本文件、备份和导入预览
+00:02 +2: ./test/theme_test.dart: 设置可选卡通版，不受系统明暗影响，切回跟随系统立即生效
+00:02 +3: ./test/theme_test.dart: 设置可选卡通版，不受系统明暗影响，切回跟随系统立即生效
+00:03 +4: ./test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+00:04 +5: ./test/theme_test.dart: 已打开的记账页与备注弹窗随系统更新，保留金额、选区和草稿
+00:06 +6: ./test/theme_test.dart: (tearDownAll)
+00:06 +6: All tests passed!
+2026-12-26T23:25:50+08:00  EXIT 0

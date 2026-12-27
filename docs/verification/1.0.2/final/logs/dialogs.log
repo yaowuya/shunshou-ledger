@@ -1,0 +1,3 @@
+MuMu 7. Physical pixels. Safe area = y 72..1919. Center at y=996. White card outer extent at horizontal center x=540.
+PASS 04-note top=645 bottom=1346 center=995.5
+PASS 05-delete top=606 bottom=1385 center=995.5

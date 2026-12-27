@@ -1,0 +1,16 @@
+a5f37ae82b11b1622883c6c97a41c1ae81bc52506323ff4062c932b4612120fc  artifacts/shunshou-ledger-1.0.1.apk
+e7d79ae982e9045b133798daf09169b1ad2e286b600046ddb1b5766956663926  docs/verification/1.0.1/compare.jpg
+decc9c1f794ecc02e4139f65f03f6be166d89692f59e80005ba90919972ef928  docs/verification/1.0.1/screenshots/01-empty-home.png
+cd6a1cd042e555e8448a846ce0380165cda898b99ed3baf4e0b5de842ff82125  docs/verification/1.0.1/screenshots/02-categories.png
+1702d72fce02c8a329c193be7ac3fbe34fa3f2f0c063512d6cb9e069b8a3e7ff  docs/verification/1.0.1/screenshots/03-note.png
+d7129d476f4f1cc07a86ce8c0560c137944de244bd28387eb0cd95e1e18b9828  docs/verification/1.0.1/screenshots/04-note-ready.png
+0ed0567924dd11884d3bbb9d9239eb79c165789e1d535ff84c6211e271be46f2  docs/verification/1.0.1/screenshots/05-queue.png
+e1261819d488527a4cae614a740b5250a6378e34a39e5f971f6661046e602b68  docs/verification/1.0.1/screenshots/06-note-edit.png
+7b819faf93130f45c0ed0c510ccdfd1215ff920d87dc4e2871981c8f1f7af4c7  docs/verification/1.0.1/screenshots/07-stored-note.png
+6327bd02e23d5256dda339c363cf4a7af5047c63b1d5dfcccb9dd66bde6b1d99  docs/verification/1.0.1/screenshots/08-detail.png
+683f9b12a61823d626a4545f2c6614a0a74919db7501794985608e4d8c521945  docs/verification/1.0.1/screenshots/09-reordered.png
+5a184cc30739ffe899e9e055fd0b75ebb4b9c1bcdf14eced8c925cfe7a5771a9  docs/verification/1.0.1/screenshots/10-restart-empty.png
+bce84510d11b7fa82d925f03c06cd208403f2c704b587f146daa0ab7a7878389  docs/verification/1.0.1/screenshots/upgrade-entry.png
+d8e2b2621385d664e6ebdd3074eb51d5db2a16eeeec3f3b51abe551d42a94521  docs/verification/1.0.1/screenshots/upgrade-home.png
+7ca5da4a4460bff9db51df085fb2d774f1fa4527c5993793c370d9ac21a0be60  docs/verification/1.0.1/screenshots/upgrade-restore-preview.png
+2147ae44a480d4e467fdb631674d78a6416863702cfb7ae26e2c2af6e9ee8e81  docs/verification/1.0.1/screenshots/upgrade-snapshot.png

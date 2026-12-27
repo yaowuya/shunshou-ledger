@@ -1,0 +1,14 @@
+2026-12-26T22:32:29+08:00
+APK SHA256 5bb5576c6e207660df1ca141f35adcc5fa477cb4f95c34f270e56e17858718f0
+package: name='com.shunshou.shunshou_ledger.uatp1final' versionCode='3' versionName='1.0.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='com.shunshou.shunshou_ledger.uatp1final.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'顺手记验收'
+Android 15
+Physical size: 1080x1920
+Physical density: 480
+Performing Streamed Install
+Success: streamed 54081454 bytes
+Success
+package:com.shunshou.shunshou_ledger.uatp1final

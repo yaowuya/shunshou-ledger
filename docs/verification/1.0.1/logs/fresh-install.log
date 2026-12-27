@@ -1,0 +1,9 @@
+2026-12-26T19:33:08.452305 MuMu 7 initial state False
+{
+  "errcode": 0,
+  "errmsg": ""
+}
+PASS target package absent immediately before install
+Performing Streamed Install
+Success: streamed 54081290 bytes
+Success

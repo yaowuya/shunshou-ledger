@@ -34,8 +34,13 @@ void main() {
   testWidgets('原型主流程，连续记账算式、编辑和删除', (t) async {
     await start(t);
     expect(find.text('家庭账本'), findsOneWidget);
+    expect(find.text('示例账本'), findsNothing);
+    expect(find.text('0 笔 ›'), findsOneWidget);
+    expect(find.text('设置月度预算'), findsOneWidget);
+    expect(find.text('这个账本还没有记录'), findsOneWidget);
     for (final key in [
       '记一笔',
+      '早餐',
       '1',
       '2',
       '.',
@@ -57,8 +62,9 @@ void main() {
       await click(t, key);
     }
     expect(store.book.rows.total(true), 20000);
-    expect(store.book.rows.length, 8);
+    expect(store.book.rows.length, 2);
     await click(t, '明细');
+    await click(t, '筛选');
     await t.enterText(find.byType(TextField).first, '12.35');
     await t.pumpAndSettle();
     await click(t, '早餐');
@@ -66,7 +72,7 @@ void main() {
     await click(t, '8');
     await click(t, '保存');
     expect(store.book.rows.firstWhere((r) => r.id == id).cents, 800);
-    expect(store.book.rows.length, 8);
+    expect(store.book.rows.length, 2);
     await t.tap(find.byType(BackButton).hitTestable());
     await t.pumpAndSettle();
     if (find.text('账单详情').evaluate().isEmpty) {
@@ -76,17 +82,30 @@ void main() {
     }
     await click(t, '删除账单');
     await click(t, '取消');
-    expect(store.book.rows.length, 8);
+    expect(store.book.rows.length, 2);
     await click(t, '删除账单');
     await click(t, '确认删除');
-    expect(store.book.rows.length, 7);
-    expect(store.book.rows.total(false), 51990);
+    expect(store.book.rows.length, 1);
+    expect(store.book.rows.total(false), 0);
   });
   testWidgets('明细搜索与切换筛选，左滑编辑、日期范围', (t) async {
     await start(t);
+    final c = store.book.leaves.firstWhere((c) => c.name == '日常用品');
+    await store.save(
+      Tx(
+        id: 'search',
+        categoryId: c.id,
+        income: false,
+        cents: 2940,
+        date: DateTime.now(),
+        note: '家庭日常补货',
+      ),
+    );
+    await t.pumpAndSettle();
     await click(t, '明细');
     await click(t, '收入');
     await click(t, '重置筛选');
+    await click(t, '筛选');
     await t.enterText(find.byType(TextField).first, '家庭日常补货');
     await t.pumpAndSettle();
     expect(find.text('日常用品'), findsOneWidget);

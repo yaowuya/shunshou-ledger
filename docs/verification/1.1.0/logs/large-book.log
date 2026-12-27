@@ -1,0 +1,29 @@
+2026-12-26T23:35:11+08:00  flutter test --no-pub -r expanded test/large_book_test.dart test/query_reuse_test.dart test/first_launch_test.dart test/entry_layout_test.dart
+00:00 +0: loading ./test/large_book_test.dart
+00:00 +0: ./test/large_book_test.dart: (setUpAll)
+00:00 +0: ./test/large_book_test.dart: 大账本在后台编码，串行替换保留所有账本，写失败不发布
+00:00 +1: ./test/large_book_test.dart: 大账本在后台编码，串行替换保留所有账本，写失败不发布
+00:00 +2: ./test/large_book_test.dart: 大账本在后台编码，串行替换保留所有账本，写失败不发布
+00:00 +3: ./test/large_book_test.dart: 大账本在后台编码，串行替换保留所有账本，写失败不发布
+00:00 +4: ./test/first_launch_test.dart: 首次安装及重启只创建一个空账本，分类可用，未设置预算
+00:00 +5: ./test/first_launch_test.dart: 首次安装及重启只创建一个空账本，分类可用，未设置预算
+00:00 +6: ./test/first_launch_test.dart: 首次安装及重启只创建一个空账本，分类可用，未设置预算
+00:00 +7: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:00 +8: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:00 +9: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:00 +10: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:00 +11: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:00 +12: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:01 +13: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:01 +14: ./test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+00:03 +15: ./test/entry_layout_test.dart: 进入记一笔按当地时段预选三餐，常用已满也能看到选中项，手选后不跳回
+00:03 +16: ./test/query_reuse_test.dart: 明细收起筛选和换肤复用结果，修改搜索和账本后重新计算
+00:03 +17: ./test/query_reuse_test.dart: 明细收起筛选和换肤复用结果，修改搜索和账本后重新计算
+00:04 +18: ./test/entry_layout_test.dart: 360 宽设备四列三排常用均可点，首次和连续录入不需要翻页
+00:04 +19: ./test/entry_layout_test.dart: 键盘在小屏不超过 170 高，分类空间优先且保留数字键位置
+00:04 +20: ./test/entry_layout_test.dart: 备注默认隐藏，关闭不改已填备注，完成、编辑和清空正确
+00:05 +21: ./test/entry_layout_test.dart: 常用随当前账本实际使用频次更新，不影响收入与完整分类
+00:06 +22: ./test/entry_layout_test.dart: 常用不足 12 个时不重复补齐，窄屏仍能操作
+00:06 +23: ./test/entry_layout_test.dart: (tearDownAll)
+00:06 +23: All tests passed!
+2026-12-26T23:35:23+08:00  EXIT 0

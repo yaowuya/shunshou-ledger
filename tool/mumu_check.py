@@ -45,13 +45,13 @@ def shell(*cmd):
 
 
 def foreground():
-    focus = shell('dumpsys', 'window', 'windows')
-    if not any(PACKAGE in line for line in focus.splitlines()
-               if 'mCurrentFocus' in line or 'mFocusedApp' in line):
-        current = shell('dumpsys', 'activity', 'activities')
-        if not any(PACKAGE in line for line in current.splitlines()
-                   if 'ResumedActivity' in line or 'topResumedActivity' in line):
-            raise RuntimeError('Target app is not in foreground')
+    # A different build can share both the package prefix and activity class.
+    current = shell('dumpsys', 'activity', 'activities').splitlines()
+    focused = [line for line in current if 'mCurrentFocus=' in line]
+    if not focused:
+        focused = [line for line in current if 'ResumedActivity' in line]
+    if not any(f' {PACKAGE}/' in line for line in focused):
+        raise RuntimeError('Target app is not in foreground')
 
 
 def nodes():
@@ -126,6 +126,7 @@ def run(action):
             log(f'PASS visible {value}')
             return
         x, y, r, b = map(int, re.findall(r'\d+', node['bounds']))
+        foreground()  # The target can change while collecting the UI hierarchy.
         shell('input', 'tap', (x+r)//2, (y+b)//2)
     elif op in ('point', 'swipe'):
         dims = re.findall(r'(\d+)x(\d+)', shell('wm', 'size'))[-1]

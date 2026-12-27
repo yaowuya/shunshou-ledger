@@ -1,0 +1,1730 @@
+{
+  "started": "2026-12-26T21:33:37+08:00",
+  "command": [
+    "flutter",
+    "test",
+    "--no-pub",
+    "--concurrency=3",
+    "--machine",
+    "test",
+    "docs\\用户体验验收\\04-自动化验收脚本\\bills_test.dart",
+    "docs\\用户体验验收\\04-自动化验收脚本\\home_test.dart",
+    "docs\\用户体验验收\\04-自动化验收脚本\\experience_test.dart"
+  ],
+  "finished": true,
+  "exitCode": 1,
+  "fingerprint": "70f19c433a6645a06154e7e4cf0ef5b1c2124ad140ebf9917c82ea9b2508b81f",
+  "matchedAtEnd": true,
+  "testedFiles": {
+    "lib\\bills.dart": "938bf852c92452e8aab957d98ed31bf954eb41a80df506d4bbef0a534b2e2319",
+    "test\\journey_test.dart": "5054c6cea3591319ad6a6164b25d5926d4472d305ff139f8b71cea6caae04bf1"
+  },
+  "changed": [
+    [
+      [
+        "bills_test.dart",
+        "C120 临时账本编辑写失败后保留草稿并可重试"
+      ],
+      "失败",
+      "通过"
+    ]
+  ],
+  "missing": [],
+  "counts": {
+    "通过": 331,
+    "未验证": 1,
+    "失败": 6
+  },
+  "tests": [
+    {
+      "file": "analytics_test.dart",
+      "name": "320 像素下极小支出、超大金额和长分类名均不溢出，柱图可切换到表格",
+      "state": "通过"
+    },
+    {
+      "file": "analytics_test.dart",
+      "name": "320 宽空账本可直接切换四个视角和五个时段，取消自定义保留季度",
+      "state": "通过"
+    },
+    {
+      "file": "analytics_test.dart",
+      "name": "多笔大额收入的储蓄提示不溢出",
+      "state": "通过"
+    },
+    {
+      "file": "analytics_test.dart",
+      "name": "按总额排序，展开前三子类和一键收起，二级按父类筛选并跳转",
+      "state": "通过"
+    },
+    {
+      "file": "analytics_test.dart",
+      "name": "按月选择收支柱，比较区间金额和储蓄率，明细只含选中月份",
+      "state": "通过"
+    },
+    {
+      "file": "analytics_test.dart",
+      "name": "收入按来源和年份汇总，明细限制到选中日期，跨年不串账",
+      "state": "通过"
+    },
+    {
+      "file": "analytics_test.dart",
+      "name": "本年只统计选中账本年初至今天的支出，按性质进入相符的明细",
+      "state": "通过"
+    },
+    {
+      "file": "analytics_test.dart",
+      "name": "消费次数、峰值和大额支出来自实际账单，依次下钻子类、月份和当天",
+      "state": "通过"
+    },
+    {
+      "file": "analytics_test.dart",
+      "name": "账本更新不保留旧金额，切换账本清除子类筛选，没有收入时不推算储蓄率",
+      "state": "通过"
+    },
+    {
+      "file": "app_test.dart",
+      "name": "原型主流程，连续记账算式、编辑和删除",
+      "state": "通过"
+    },
+    {
+      "file": "app_test.dart",
+      "name": "小屏切换导航、统计、预算、分类与空账本",
+      "state": "通过"
+    },
+    {
+      "file": "app_test.dart",
+      "name": "明细搜索与切换筛选，左滑编辑、日期范围",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "CSV 不把转账当收支，不猜测缺失字段，错误行和破损引号使整次导入失败",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "CSV 保护分类、备注及编号中的公式前缀，并能还原前置单引号与空白",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "CSV 用 UTF-8、CRLF 和中文表头，按年导出，保留备注、流水编号和精确时间",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "JSON 按本地自然年导出，保留未使用分类",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "JSON 覆盖保留当前账本身份，恢复全部自定义分类、图标、顺序、预算和流水",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "兼容随手记中文表头、LF、BOM、金额千分位、斜杠时间、单层分类和可选备注",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "冲突版本删除中间编号仍能正确去重 csv=false",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "冲突版本删除中间编号仍能正确去重 csv=true",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "分类改名后合并旧备份不重复计入或增加旧分类 csv=false",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "分类改名后合并旧备份不重复计入或增加旧分类 csv=true",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "单层分类能匹配当前同方向的唯一子类，与本地记录去重",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "合并中同编号内容有变则保留两笔，内容相同但编号不同也保留，反复导入幂等",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "合并按收支和两级名称归类，分类编号冲突或子类移组时不改变原账本",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "合并预览说明流水与分类的不同变动，覆盖 JSON 会明确预算和分类范围",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "同一表格混合空子类和跨大类同名子类时，重复导入不再新增分类或流水",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "外部 CSV 带波浪号的流水号不视作内部冲突副本",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "导出文件名保留可读账本名和范围，过滤路径、控制字符和伪装扩展名",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "快照接口拒绝异常文件名与空数据，不写出可见历史",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "拒绝 JSON 重复字段与空字符，避免改写原金额或生成无效 CSV",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "无流水编号时按收支、所属分类、时间、金额和备注合并去重",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "私有快照同名不覆盖，按生成时间倒序，隔离同名账本并忽略临时文件",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "空文件、未知版本与损坏的 JSON 会给出中文提示，没有部分导入",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "空账本的合法 JSON 可恢复预算和分类",
+      "state": "通过"
+    },
+    {
+      "file": "backup_test.dart",
+      "name": "跨账本恢复、改分类名后再次合并同一文件不能重复入账",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C02 整本账按时间列出本月和上月收支",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C03 空账本展示零笔零支出及首笔引导",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C05 放弃首笔后仍可再次进入记账",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C06 从空明细保存首笔早餐后返回",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C07 空账本只换排序不会触发筛选",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C08 空账误加支出条件后从空卡重置",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C100 快捷编辑工资直接回填收入和昨日记录",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C103 保存修改后提示新金额并清空录入框",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C104 详情和明细同步更新为八元并只保留原行",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C105 快捷改为三十元后返回列表并自动重排",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C106 原金额搜索在修改后不再命中并可用新金额找回",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C107 同一大类编辑子类后仍命中且支出不变",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C108 改到生活开支后退出餐费筛选并可从全部找回",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C109 把早餐改为工资收入并更新原支出筛选",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C110 工资收入改为房租后收入归零并纳入支出",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C111 改为昨天保留时分且退出今天筛选",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C112 改备注后只有新关键词命中且时间金额未变",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C113 清空备注后详情为无且旧关键词不再命中",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C114 键盘取消清空修改内容但保留日期与分类",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C115 取消编辑后直接保存新增昨天买菜而不覆盖原账",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C116 收入改到六百未保存系统返回原详情",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C117 快捷编辑改分类后点左上返回丢弃更改",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C118 编辑金额归零只有返回且原账金额不变",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C119 选无子类的大类保存提示并保留原账",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C12 收起摘要保留日期和去除外围空格的关键词",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C120 临时账本编辑写失败后保留草稿并可重试",
+      "state": "失败"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C121 从本次已记再改同一笔队列和账本均不重复",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C124 再记上月买菜沿用金额分类备注并换到今天",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C126 再记昨日工资按保存时间新增并返回原详情",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C127 再记时修改四项仅改变新副本",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C128 清零放弃再记回到唯一的买菜详情",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C129 未保存再记按系统返回仍只有原早餐",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C130 历史范围再记今天新账不改变昨日筛选",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C131 再记等待实际磁盘写入时连点保存仅新增一次",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C132 从同额早餐中左滑甲核实居中删除确认信息",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C133 详情删除无备注工资没有多余备注行",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C134 窄屏删除长文和大额时可核对金额日期及两项操作",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C136 取消行删除仍保留金额排序与支出条件",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C137 关闭确认后仍能从同一收入详情发起删除",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C138 轻点确认框外遮罩取消列表删除",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C139 确认框系统返回只关闭确认保留原早餐详情",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C14 展开面板从副标题重置全部查询条件",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C141 左滑乙确认只删同额乙并更新日合计",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C142 详情删除工资回到明细日合计与总计移除收入",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C143 删除唯一命中项保留搜索重置后显示其他两笔",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C144 无筛选删空账本清除日期组和日合计并显示首笔引导",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C145 带支出筛选删空后先无匹配再恢复空账本",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C146 已记队列删除编辑的原账后详情提示已删除",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C147 已记队列只删新副本昨天原账不变",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C148 临时账本行删除失败仍保留原流水与合计",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C149 临时账本详情删除失败可在原详情重试",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C15 无结果时只在空卡提供重置并恢复时间顺序",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C152 本月零笔可从概览重置查看上月并原路返回",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C153 从概览查看全部明细可滚到第十三笔昨天流水",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C154 概览生活开支组合含本月买菜和超市购物",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C155 点同名普通大类从组合缩小至买菜",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C156 金融家庭仅带入房租及房贷",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C157 医疗其他带入住院费和打车",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C158 单个图例只高亮一个普通大类",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C159 点已选金融家庭只移除组合仍看本月支出",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C16 只看支出和支出大类",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C160 统计本月支出带入固定起止日和自定义日期",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C162 统计大类明细包括排名第四的宵夜且排除零食",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C164 统计早餐重复选支出再切全部仍只查早餐",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C165 点早餐标签清除子类并保留原支出日期",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C166 从早餐改查一日三餐去掉专属子类并保留大类",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C167 早餐子类切收入清除冲突分类但保留日期",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C168 从工资来源再搜补发排除同备注奖金和其他工资",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C17 只看收入和收入大类",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C170 净结余进入明细分列全部三笔收支",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C171 收支缺口进入明细分别保留早餐和红包",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C173 月度收入只带入选中柱的一月收入",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C174 收支表选择昨天无流水的日期进入零笔明细",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C177 大额支出进入明细显示同日同子类的其他金额",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C18 纯支出账本筛收入显示零收入",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C181 明细改条件后左上返回保留自定义月份、一月选中柱及滚动位置",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C182 底栏返回保留概览底部滚动位置",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C183 系统逐级退出详情和本月明细回到概览",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C184 普通明细展开筛选后系统返回概览",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C185 重按明细底栏保留支出条件和金额排序",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C186 从统计带入的收入明细点底栏明细改查全账",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C188 新记早餐后回统计带入的原筛选再返回统计核对增长",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C189 收入筛选新增支出仅在切全部后出现",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C19 纯收入账本筛支出显示零支出",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C190 从设置切账本再查不带入原账本筛选",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C191 从概览左滑改金额同步月支出日合计及预算",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C192 从概览删除今日唯一流水保留昨天买菜",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C195 模拟后台恢复保留编辑草稿系统返回不写入",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C196 搜索长列表从详情返回保留中段位置和相邻备注",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C198 统计收入明细切设置再返回直接回到概览",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C199 筛掉再恢复已展开行时操作仍只指向早餐",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C20 全部方向中只选职业收入仍列零支出",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C21 全部方向中只选生活开支不列零收入",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C22 换大类时移除之前选中的生活开支",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C23 再点已选的大类不会自动取消",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C24 放开分类保留日期方向关键词及金额排序",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C25 窄屏横滑选择其他杂项后右侧筛选仍能展开",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C29 收入切为支出只清理冲突的职业收入分类",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C30 取消方向筛选恢复全部大类和三笔流水",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C31 今天覆盖零点到最后一分钟并排除相邻两天",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C32 近七天包含六天前至今天的自然日",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C34 本月从月初到今天并排除未来流水",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C35 月初本月只显示首日一个日期",
+      "state": "未验证"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C36 全部时间恢复上月早餐且保留其它条件",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C38 自定义单日只列昨天的两笔买菜",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C39 自定义四月底至五月初与分类关键词取交集",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C40 关闭未确认日期草稿仍按今天搜早餐",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C41 清空日期草稿后系统返回保留原范围与合计",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C42 自定义昨天后切今天只选中今天",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C47 搜索大类片段命中多个子类",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C48 子类片段排除同大类其他流水",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C50 英文关键词忽略大小写和两端空格并即时命中",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C51 搜索短语中间空格按原文匹配",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C52 子类与备注不能拼接为关键词",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C53 小数金额片段命中两笔不同整数金额",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C54 用无分隔符的数字查带千分位的收入",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C55 用人民币符号及千分位查询收入",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C56 收入前缀加号不参与搜索",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C57 数字同时命中备注和金额并计入支出",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C58 搜索范围不包含记录日期",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C59 纯空格收起摘要不显示空引号仍可重置",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C60 删除多余的末字符即时恢复一笔结果",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C61 清空搜索仍按金额列出今天的餐费支出",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C62 子类改名后用新名查回原金额",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C63 同名咖啡显示各自父类且能按大类分开查",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C70 模拟键盘出现和轻点汇总空白收起",
+      "state": "失败"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C71 拖动搜索结果收起模拟键盘且列表滚动",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C72 窄屏粘贴八十字摘要省略且可重新展开全文",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C73 打乱录入后按日期分组各组时间倒序",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C74 同月同日的日期标题仅去年带年份且星期正确",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C75 日合计分列今日收支和昨日支出",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C76 日合计与顶部总计只包括命中的早餐",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C77 有无备注的行均显示图标和正确的收支格式",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C78 跨日混合收支按金额排列且每行显示完整日期",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C80 同额按今天晚早再昨天晚早倒序",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C81 同时同额反复切排序仍各有甲乙一笔",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C83 切回时间排序恢复日期分组并保持当日支出合计",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C84 窄屏两种排序下极端金额完整且末行可点",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C86 买菜行长滑至边缘只展开操作不删账",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C87 右滑已展开正文收回操作",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C88 轻点已展开正文只收回操作",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C89 两次长按同一行依次展开和收回",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C90 左滑第二行自动收回第一行操作",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C91 缓慢短横拖和纵向滚动不触发行操作",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C92 排序移动后删除确认仍对应展开的早餐",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C93 已展开早餐时轻点买菜进入买菜详情",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C94 早餐支出详情展示原账本时间备注图标和可用操作",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C95 无备注的工资详情显示绿色正额和无",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C96 窄屏从省略行进入详情滚动查看备注尾码与操作",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C97 搜索结果进详情收模拟键盘并保留原金额排序",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C98 从概览同额早餐选择乙并返回原滚动位置",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "C99 详情编辑买菜回填原分类金额日期备注",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "未确认删除时卸载界面再重开临时账本仍有原早餐",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "模拟暂停后恢复仍需确认删除且取消后买菜保留",
+      "state": "通过"
+    },
+    {
+      "file": "bills_test.dart",
+      "name": "首次整段输入无匹配关键词后可直接退格继续查账",
+      "state": "失败"
+    },
+    {
+      "file": "categories_test.dart",
+      "name": "分类管理支持上下排序、已用保护、切换收支与新增子类",
+      "state": "通过"
+    },
+    {
+      "file": "dates_test.dart",
+      "name": "再次确认自定义日范围不自动扩大为整月",
+      "state": "通过"
+    },
+    {
+      "file": "dates_test.dart",
+      "name": "按日选满整月后重开仍保留按日期模式，切换模式可返回原选择",
+      "state": "通过"
+    },
+    {
+      "file": "dates_test.dart",
+      "name": "选完月份细化到日期时，包含结束月份的最后一天",
+      "state": "通过"
+    },
+    {
+      "file": "entry_input_test.dart",
+      "name": "修改选中的运算符时保留左右金额，按等号才计算",
+      "state": "通过"
+    },
+    {
+      "file": "entry_input_test.dart",
+      "name": "冷启动首个金额框可用硬件键，编辑备注后不重复输入",
+      "state": "通过"
+    },
+    {
+      "file": "entry_input_test.dart",
+      "name": "备注弹窗在屏幕及键盘以上的可见区域居中，取消不改变原金额和备注",
+      "state": "通过"
+    },
+    {
+      "file": "entry_input_test.dart",
+      "name": "点击金额直接显示光标，光标和选区同时作用于内置键盘",
+      "state": "通过"
+    },
+    {
+      "file": "entry_input_test.dart",
+      "name": "直接输入支持两位小数、加减和粘贴，非法内容不能覆盖有效金额",
+      "state": "通过"
+    },
+    {
+      "file": "entry_layout_test.dart",
+      "name": "360 宽设备四列三排常用均可点，首次和连续录入不需要翻页",
+      "state": "通过"
+    },
+    {
+      "file": "entry_layout_test.dart",
+      "name": "备注默认隐藏，关闭不改已填备注，完成、编辑和清空正确",
+      "state": "通过"
+    },
+    {
+      "file": "entry_layout_test.dart",
+      "name": "常用不足 12 个时不重复补齐，窄屏仍能操作",
+      "state": "通过"
+    },
+    {
+      "file": "entry_layout_test.dart",
+      "name": "常用按不同账本的金额以外的使用次数排名，超过 12 项按日期破同分",
+      "state": "通过"
+    },
+    {
+      "file": "entry_layout_test.dart",
+      "name": "常用随当前账本实际使用频次更新，不影响收入与完整分类",
+      "state": "通过"
+    },
+    {
+      "file": "entry_layout_test.dart",
+      "name": "编辑或再记一笔沿用原分类，不受当前时段影响",
+      "state": "通过"
+    },
+    {
+      "file": "entry_layout_test.dart",
+      "name": "进入记一笔按当地时段预选三餐，常用已满也能看到选中项，手选后不跳回",
+      "state": "通过"
+    },
+    {
+      "file": "entry_layout_test.dart",
+      "name": "键盘在小屏不超过 170 高，分类空间优先且保留数字键位置",
+      "state": "通过"
+    },
+    {
+      "file": "entry_test.dart",
+      "name": "点金额直接输入、写备注、补记昨天、队列回填及确认删除",
+      "state": "通过"
+    },
+    {
+      "file": "experience_test.dart",
+      "name": "同名的大类与汇总筛选应可区分",
+      "state": "失败"
+    },
+    {
+      "file": "experience_test.dart",
+      "name": "确认备注后返回防止无提示丢失草稿",
+      "state": "失败"
+    },
+    {
+      "file": "experience_test.dart",
+      "name": "统计触控区域和误触间隔",
+      "state": "通过"
+    },
+    {
+      "file": "experience_test.dart",
+      "name": "联查中餐的新增修改复制取消删除与确认删除",
+      "state": "通过"
+    },
+    {
+      "file": "experience_test.dart",
+      "name": "首屏五次点击记录中餐 320",
+      "state": "通过"
+    },
+    {
+      "file": "experience_test.dart",
+      "name": "首屏五次点击记录中餐 360",
+      "state": "通过"
+    },
+    {
+      "file": "experience_test.dart",
+      "name": "首屏五次点击记录中餐 390",
+      "state": "通过"
+    },
+    {
+      "file": "filter_test.dart",
+      "name": "大类、子类、范围、收支类型和搜索条件取交集，金额全局降序",
+      "state": "通过"
+    },
+    {
+      "file": "filter_test.dart",
+      "name": "跨年近七天包含首尾两天，精确忽略下一天零点",
+      "state": "通过"
+    },
+    {
+      "file": "first_launch_test.dart",
+      "name": "升级保护混合账本的用户流水、改过的示例、分类顺序、预算和其他账本",
+      "state": "通过"
+    },
+    {
+      "file": "first_launch_test.dart",
+      "name": "升级快照无法写入时保持旧文件完整",
+      "state": "通过"
+    },
+    {
+      "file": "first_launch_test.dart",
+      "name": "旧版未更改的数据清空后可记新账，再删到零笔并重启不会重添",
+      "state": "通过"
+    },
+    {
+      "file": "first_launch_test.dart",
+      "name": "旧版跨年安装的六笔默认流水升级后不再出现",
+      "state": "通过"
+    },
+    {
+      "file": "first_launch_test.dart",
+      "name": "旧版部分删除或编辑后只移除逐项匹配的原始流水",
+      "state": "通过"
+    },
+    {
+      "file": "first_launch_test.dart",
+      "name": "未识别的版本不能覆盖原账本",
+      "state": "通过"
+    },
+    {
+      "file": "first_launch_test.dart",
+      "name": "首次安装及重启只创建一个空账本，分类可用，未设置预算",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 主文件为空、截断或未知版本均显示可重试的错误页并保留原文",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 从临时主文件读取上次选中的旅行账本并隔离家庭流水",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 从本地完整文件合并六笔示例后重开，明细及快照数量不变",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 写入失败保留早餐输入，恢复写入后重试并重开仅一笔八元",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 切换后拒绝原账本延迟删除，两本同编号早餐各自保留",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 切换尚未写完时排队的分类调整被拒绝，甲乙分类均不变",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 切换旅行账本写入失败，关闭面板和重开后仍为家庭账本",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 删除最后一笔并确认，概览与从主文件重开后均回到空账",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 升级写回失败保留原文件，成功生成的快照能还原整本旧账",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 升级后旧快照与新增快照都可预览，关闭后仍为空",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 快照目录恢复后点重新打开，迁移完成并可预览原六笔",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 忽略未完成替换的二十元，正常保存五元后重开只有八元和五元",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 无匹配示例的旧版副本重开两次只保留本人早餐和原快照",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 旧合并预览不能覆盖后来记下的八元早餐",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 旧版副本迁移后保留预算，唯一升级快照可预览六笔",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 旧版早餐改成同额工资，升级后全部明细只列这一笔收入",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 旧版编号、名称、分类库或零点不同均保留六笔且没有升级快照",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 模拟主文件不可读时连续重试两次，修复后仅恢复早餐八元",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 模拟分类资源不可读，重试仍在错误页且已有账本不变",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 空账本列表、失效当前编号和重复账本编号均拒绝打开，文件不变",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 英文系统语言模拟首次启动，空账本三项归零且提示记账",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 选择不存在的编号被拒绝，重开仍选中家庭账本",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 非当前账本的日期、金额、重复编号、分类或预算损坏均阻止整份加载",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 预览仍有效也不能用乙的编号替换甲，选择和两本内容保持不变",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 首次创建目录失败，恢复后重试只生成一个家庭账本",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "启动、升级与持久化 首笔早餐保存后停在设置，重新加载从概览显示唯一早餐",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 三天共十一笔全部可见且不显示更多",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 两天恰好十二笔全部可见且不显示更多",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 中午后补记早饭仍按中午早上昨晚排列，日合计分开",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 今日一个日期标题，工资奖金和早餐买菜按绿橙分列",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 同日十四笔按编号全部可见且不显示更多",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 图例与末笔可达性320像素",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 图例与末笔可达性379像素",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 图例与末笔可达性380像素",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 图例与末笔可达性390像素",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 昨日纯支出只显示橙色二十元，今日纯收入日期和流水同为绿色正数",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 查看全部明细含上月工资共十三笔，点箭头恢复概览底部",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 相同时刻两笔不同编号早餐不合并，月卡和日合计十六元",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 第二笔左滑收起前一笔，点金额只关闭操作按钮不改账",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 第十二笔在昨日中段补足十四笔，月卡仍含前天共十五笔",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 第十二笔正好日末显示更多，删除一笔后补入昨天并隐藏更多",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 豆浆早餐行显示图标、时分、父类、备注及金额并进入相符详情",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 跨年同月同日分两组，仅去年显示年份且各有星期和日合计",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "最近流水 长按删除再取消，原早餐与月支出和日合计均为八元",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 三餐明细里新增买菜不放宽筛选，系统返回后月支出十三元",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 临时明细转到设置后系统返回不再回临时明细",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 从三餐明细系统返回只退一层，回到概览四组图例",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 从底栏进统计默认本年支出结构，累计本月和上月二十元",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 从未设预算入口和已有预算进度条分别检查空白及两位金额",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 从本月收入退出再进底栏统计重新选中本年支出结构",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 从记录第一笔打开常用支出，未输入返回仍可再次进入",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 依次从各普通标签系统返回一次都直接到概览",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 只有上月支出，点空环图只看本月无支出提示",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 四个普通标签各打开一层记账页，左上返回保留来源且未增账",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 季度月度支出明细点箭头，恢复所选月份和图表位置",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 年度支出卡合计一月与本月，排除去年五十元",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 底栏顺序和加号样式固定，概览上下滚动后五个入口都可用",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 旅行账本名称和箭头均进入当前设置，左上返回同一概览",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 明细搜索模拟系统键盘边距时底栏消失，收起恢复选中",
+      "state": "失败"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 本月收入卡只统计本月工资，不计上月收入和本月早餐",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 本月无收入、本年无支出时卡片分别打开对应空统计",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 点两笔只查本月截至今天的全部收支，点来源标签恢复概览",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 点环心或彩色弧段均只看本月两笔二十元支出",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 环图语义节点包含按钮提示，派发点击动作进入本月结构",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 空账本点零笔打开带本月筛选的空结果，提供重置入口",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 累计金额、记录天数及主卡空白均不打开页面或弹层",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 重按统计标签保留季度消费洞察及原滚动位置",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览导航 重按高亮明细解除三餐和月份限制，去除来源返回箭头",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 从家庭三餐明细切换旅行，只汇总地铁且普通明细不继承筛选",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 从详情把早餐改到上月最后一天，本月清零而年度和日合计保留",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 千分位跨元进位仍保留分，收入绿色年度支出橙色",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 只有上月六十元时本月为零而最近仍列上月流水",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 同日两笔支出与另日纯收入，去重两天三笔不冲抵",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 年初零点计入年支出，去年末和明天排除，今日晚间收入计入",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 按运行日核对月初零点、上月末分钟、今天末分钟与明天零点",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 概览左滑把早餐改成买菜，月日金额和图例同步更新",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 空账本只记工资收入也计一天，零支出为完整浅灰环及四项零占比",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "概览金额 窄屏长账本名省略仍可进设置，月年日三处最大金额完整",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 三组等额分别舍入为三十三，不人为补足百分之百",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 三餐仅上月有记录或已删除该大类时，点图例不放宽为全部支出",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 三餐占比取整为零仍可点进查到一分钱早餐",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 半个百分点各自向上取整，买菜八十八早餐十三",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 单组早餐晚餐完整橙环，无缺口且仅三餐百分之百",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 同名自建三餐不冒充预置大类，归入医疗其他并可查自建子类",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 四段从正上方顺时针蓝橙紫绿留间隔，排除收入与上月早餐",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 橙色三餐只查早餐和晚餐，排除零食与收入",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 管理页面将零食移到三餐，旧账图例更新且十元总额不变",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 紫色金融家庭只查房贷房租，排除手机话费",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 绿色医疗其他覆盖药品费地铁和自建书费",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 蓝色生活开支只查本月买菜和超市购物",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 超市购物和房贷只画蓝紫两段，分别占四分之三和四分之一",
+      "state": "通过"
+    },
+    {
+      "file": "home_test.dart",
+      "name": "环图和图例 预置三餐在管理页改名调序，橙色图例下仍选中用餐并列早餐",
+      "state": "通过"
+    },
+    {
+      "file": "journey_test.dart",
+      "name": "从统计进入明细后系统返回到相同的统计视角与期间",
+      "state": "通过"
+    },
+    {
+      "file": "journey_test.dart",
+      "name": "从首页本月收入进入明细，点底栏统计也保留收入来源和月份",
+      "state": "通过"
+    },
+    {
+      "file": "journey_test.dart",
+      "name": "按金额排序搜索时，日期不会挤掉命中的短备注",
+      "state": "通过"
+    },
+    {
+      "file": "journey_test.dart",
+      "name": "明细默认只露出分类，展开搜索和时间后可收起并保留条件",
+      "state": "通过"
+    },
+    {
+      "file": "journey_test.dart",
+      "name": "概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类",
+      "state": "通过"
+    },
+    {
+      "file": "journey_test.dart",
+      "name": "没有流水时明细明确引导新增并允许直接进入记账",
+      "state": "通过"
+    },
+    {
+      "file": "journey_test.dart",
+      "name": "设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV",
+      "state": "通过"
+    },
+    {
+      "file": "keypad_test.dart",
+      "name": "保留零作为算式首项，不把负结果翻为正金额",
+      "state": "通过"
+    },
+    {
+      "file": "keypad_test.dart",
+      "name": "编辑自动替换初始金额，变更运算符，无法保存负数或超限金额",
+      "state": "通过"
+    },
+    {
+      "file": "keypad_test.dart",
+      "name": "逐分加减和连续求值没有浮点舍入",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "三餐按本地时间在 11 点和 17 点切换，改名或排序保留关联，删除不重建",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "主文件不可读时不会静默覆盖",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "图标库与旧版参考数据的日期分组",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "并发写入按顺序处理，失败的保存不改变当前数据",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "拒绝覆盖旧预览和切换前发起的跨账本编辑",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "拒绝零金额、分类不匹配和同一层重名",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "新增编辑删除、分类引用、重启与账本隔离",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "日历时间按原始年月日保存，拒绝无效日，不受时区偏移影响",
+      "state": "通过"
+    },
+    {
+      "file": "ledger_test.dart",
+      "name": "精确分、格式和非法输入",
+      "state": "通过"
+    },
+    {
+      "file": "overview_test.dart",
+      "name": "超过 12 条时仍然显示完整日合计，图例与支出明细一致",
+      "state": "通过"
+    },
+    {
+      "file": "settings_test.dart",
+      "name": "新建账本和预算输入校验，备份格式与范围切换",
+      "state": "通过"
+    }
+  ]
+}

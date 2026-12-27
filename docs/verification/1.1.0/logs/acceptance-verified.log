@@ -1,0 +1,23 @@
+2026-12-27T00:06:28+08:00  python -I -X utf8 docs/用户体验验收/04-自动化验收脚本/accept.py --run release-110-verified
+experience_test.dart 联查中餐的新增修改复制取消删除与确认删除 通过
+experience_test.dart 首屏五次点击记录中餐 320 通过
+experience_test.dart 首屏五次点击记录中餐 360 通过
+experience_test.dart 首屏五次点击记录中餐 390 通过
+experience_test.dart 统计触控区域和误触间隔 通过 记一笔 Size(95.2, 42.0)
+1 Size(76.3, 36.0)
++ Size(35.1, 36.0)
+− Size(35.1, 36.0)
+保存 Size(76.3, 79.0)
+备注 Size(66.7, 34.0)
+中餐 Size(71.0, 66.3)
+加减间距 6.0
+experience_test.dart 确认备注后返回防止无提示丢失草稿 通过
+experience_test.dart 同名的大类与汇总筛选应可区分 通过
+
+
+
+
+Flutter 985 通过 985　失败 0　未验证 0
+用例 1207 通过 1125　失败 0　未验证 82
+ .\docs\用户体验验收\05-验收执行记录\release-110-verified
+2026-12-27T00:15:52+08:00  EXIT 2

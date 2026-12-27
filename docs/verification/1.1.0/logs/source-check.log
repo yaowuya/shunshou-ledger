@@ -1,0 +1,12 @@
+2026-12-26T23:36:35+08:00
+Read-only local cross-check. Python csv.DictReader vs JSON, Decimal amounts, no source data retained.
+rows=9043 unique_ids=9043
+交易ID mismatches=0
+日期时间 mismatches=0
+日期 mismatches=0
+金额 mismatches=0
+收支类型 mismatches=0
+一级分类 mismatches=0
+二级分类 mismatches=0
+备注 mismatches=0
+PASS CSV / JSON

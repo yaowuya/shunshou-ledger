@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:characters/characters.dart';
+
 typedef Json = Map<String, dynamic>;
 const maxCents = 99999999999;
+const maxNoteLength = 2000;
 final _random = Random.secure();
 String uid() =>
     '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';
@@ -11,6 +14,9 @@ String isoDay(DateTime date) =>
     '${date.year}-${two(date.month)}-${two(date.day)}';
 String clock(DateTime d) => '${two(d.hour)}:${two(d.minute)}';
 DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// 按流水原本的日历读数分组，不转时区，也不为每笔流水构造本地午夜。
+int dayKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 String dayTitle(DateTime d) =>
     '${d.month}月${d.day}日 · 周${'一二三四五六日'[d.weekday - 1]}';
 
@@ -40,6 +46,12 @@ String money(int cents, {bool signed = false, bool whole = false}) {
 // in the current zone. In that case keep its components in a UTC container.
 String wallStamp(DateTime d) =>
     d.toIso8601String().replaceFirst(RegExp(r'Z$'), '');
+// 夏令时缺口的 UTC 容器和正常本地时间混排时，按原始日历读数而非瞬时先后。
+int compareWall(DateTime a, DateTime b) {
+  if (a.isUtc == b.isUtc) return a.compareTo(b);
+  return wallStamp(a).compareTo(wallStamp(b));
+}
+
 DateTime parseWall(String text) {
   final local = DateTime.parse(text);
   if (!local.isUtc && wallStamp(local) == text) return local;
@@ -51,15 +63,19 @@ DateTime parseWall(String text) {
 }
 
 class DateSpan {
-  DateSpan(DateTime start, DateTime end) : start = day(start), end = day(end) {
+  DateSpan(DateTime start, DateTime end, {this.byMonth = false})
+    : start = day(start),
+      end = day(end) {
     if (this.end.isBefore(this.start)) {
       throw const FormatException('结束日期早于开始日期');
     }
   }
   final DateTime start, end;
+  final bool byMonth;
+  late final _first = dayKey(start), _last = dayKey(end);
   bool contains(DateTime d) {
-    final localDay = day(d);
-    return !localDay.isBefore(start) && !localDay.isAfter(end);
+    final key = dayKey(d);
+    return key >= _first && key <= _last;
   }
 
   int get days =>
@@ -189,7 +205,7 @@ class Book {
     required this.created,
     required List<Category> categories,
     required List<Tx> rows,
-    this.budget = 1000000,
+    this.budget = 0,
     this.catalogSource,
   }) : categories = List.unmodifiable(categories),
        rows = List.unmodifiable(rows) {
@@ -205,11 +221,89 @@ class Book {
   late final _categoryById = {for (final c in categories) c.id: c};
   Category cat(String id) => _categoryById[id]!;
   Category parent(Tx tx) => cat(cat(tx.categoryId).parentId!);
-  List<Category> groups(bool income) =>
-      categories.where((c) => c.primary && c.income == income).toList();
-  List<Category> children(String id) =>
-      categories.where((c) => c.parentId == id).toList();
+
+  /// 每个 Book 都是独立的只读快照。派生索引按需生成，不改变持久化顺序。
+  late final List<Tx> rowsByTime = List.unmodifiable(
+    rows.toList()..sort((a, b) => compareWall(b.date, a.date)),
+  );
+  late final _groups = {
+    for (final income in [false, true])
+      income: List<Category>.unmodifiable(
+        categories.where((c) => c.primary && c.income == income),
+      ),
+  };
+  late final _children = _indexChildren();
+  Map<String, List<Category>> _indexChildren() {
+    final byParent = <String, List<Category>>{};
+    for (final c in leaves) {
+      (byParent[c.parentId!] ??= []).add(c);
+    }
+    byParent.updateAll((_, children) => List.unmodifiable(children));
+    return byParent;
+  }
+
+  List<Category> groups(bool income) => _groups[income]!;
+  List<Category> children(String id) => _children[id] ?? const [];
   Iterable<Category> get leaves => categories.where((c) => !c.primary);
+
+  late final _usage = _countUsage();
+  ({Map<String, int> counts, Map<String, DateTime> latestExpense})
+  _countUsage() {
+    final counts = <String, int>{};
+    final latest = <String, DateTime>{};
+    for (final tx in rows) {
+      final id = tx.categoryId;
+      final group = cat(id).parentId!;
+      counts[id] = (counts[id] ?? 0) + 1;
+      counts[group] = (counts[group] ?? 0) + 1;
+      if (!tx.income &&
+          (latest[id] == null || compareWall(tx.date, latest[id]!) > 0)) {
+        latest[id] = tx.date;
+      }
+    }
+    return (counts: counts, latestExpense: latest);
+  }
+
+  int usageCount(String categoryId) => _usage.counts[categoryId] ?? 0;
+
+  /// 按本地时间预选原有三餐分类。改名或调序后仍按编号识别，已删除则跳过。
+  Category? mealAt(DateTime localTime) {
+    final id = switch (localTime.hour) {
+      < 11 => 'group0.0',
+      < 17 => 'group0.1',
+      _ => 'group0.2',
+    };
+    final meal = _categoryById[id];
+    return meal == null || meal.income || meal.primary ? null : meal;
+  }
+
+  /// 只统计当前账本的支出。笔数相同优先最近用过的分类，余位按常见场景补齐。
+  List<Category> get commonExpenses {
+    final counts = _usage.counts;
+    final latest = _usage.latestExpense;
+    final ranked = latest.keys.toList()
+      ..sort((a, b) {
+        final frequency = counts[b]!.compareTo(counts[a]!);
+        if (frequency != 0) return frequency;
+        final recent = compareWall(latest[b]!, latest[a]!);
+        return recent != 0 ? recent : a.compareTo(b);
+      });
+    const recommended = [
+      'group0.0', 'group0.1', 'group0.2', 'group1.0', // 三餐、日常用品
+      'group1.1', 'group2.0', 'group1.3', 'group14.1', // 买菜、打车、零食、医疗
+      'group2.1', 'group1.5', 'group3.0', 'group13.0', // 地铁、水果、超市购物、手机话费
+    ];
+    final available = {
+      for (final c in leaves)
+        if (!c.income) c.id: c,
+    };
+    return {...ranked, ...recommended, ...available.keys}
+        .map((id) => available[id])
+        .whereType<Category>()
+        .take(12)
+        .toList(growable: false);
+  }
+
   Book copyWith({
     int? budget,
     List<Category>? categories,
@@ -224,57 +318,21 @@ class Book {
     categories: categories ?? this.categories,
     rows: rows ?? this.rows,
   );
-  factory Book.empty(String name) => Book(
+
+  /// 新账本没有流水。预算为零表示尚未设置，不参与进度计算。
+  factory Book.empty(String name, {DateTime? now}) => Book(
     id: uid(),
     name: name.trim(),
-    created: DateTime.now(),
+    created: now ?? DateTime.now(),
     categories: Catalog.defaults,
     rows: const [],
   );
-  factory Book.demo(DateTime now) {
-    final rows = <Tx>[];
-    void add(
-      int ago,
-      int hour,
-      int minute,
-      String sub,
-      int cents, [
-      String note = '',
-    ]) {
-      final date = DateTime(now.year, now.month, now.day - ago, hour, minute);
-      rows.add(
-        Tx(
-          id: 'sample-${rows.length}',
-          categoryId: Catalog.defaults
-              .firstWhere((c) => c.name == sub && !c.primary)
-              .id,
-          income: false,
-          cents: cents,
-          date: date,
-          note: note,
-        ),
-      );
-    }
 
-    add(0, 20, 57, '日常用品', 2940, '家庭日常补货');
-    add(0, 18, 52, '早餐', 700);
-    add(0, 18, 51, '零食', 1650);
-    add(1, 22, 31, '医疗', 18500);
-    add(1, 11, 7, '柴米油盐', 18700);
-    add(1, 9, 14, '手机话费', 9500);
-    return Book(
-      id: 'demo',
-      name: '家庭账本',
-      created: day(rows.last.date),
-      categories: Catalog.defaults,
-      rows: rows,
-    );
-  }
   void _validate() {
     if (id.isEmpty ||
         name.trim().isEmpty ||
         name.length > 48 ||
-        budget < 10000 ||
+        (budget != 0 && budget < 10000) ||
         budget > maxCents) {
       throw const FormatException('请检查账本名称和月预算');
     }
@@ -305,7 +363,8 @@ class Book {
       }
       if (tx.cents <= 0 ||
           tx.cents > maxCents ||
-          tx.note.length > 2000 ||
+          (tx.note.length > maxNoteLength &&
+              tx.note.characters.length > maxNoteLength) ||
           tx.date.year < 1900 ||
           tx.date.year > 2100 ||
           tx.id.isEmpty ||

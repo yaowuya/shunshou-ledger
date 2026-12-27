@@ -1,0 +1,8 @@
+2026-12-27T00:02:31+08:00  flutter test --no-pub -r expanded docs/用户体验验收/04-自动化验收脚本/bills_test.dart docs/用户体验验收/04-自动化验收脚本/books_test.dart --name "^(C35|E59) "
+00:00 +0: loading ./docs/用户体验验收/04-自动化验收脚本/bills_test.dart
+00:00 +0: ./docs/用户体验验收/04-自动化验收脚本/bills_test.dart: (setUpAll)
+00:00 +0: ./docs/用户体验验收/04-自动化验收脚本/bills_test.dart: C35 月初本月只显示首日一个日期
+00:02 +1: ./docs/用户体验验收/04-自动化验收脚本/books_test.dart: E59 模拟跨月后回到概览沿用预算并清零已用进度
+00:02 +2: ./docs/用户体验验收/04-自动化验收脚本/books_test.dart: (tearDownAll)
+00:02 +2: All tests passed!
+2026-12-27T00:02:43+08:00  EXIT 0

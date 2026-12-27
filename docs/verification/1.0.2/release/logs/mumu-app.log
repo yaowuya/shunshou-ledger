@@ -1,0 +1,24 @@
+2026-12-26T22:39:56.900778 pid=10767
+--------- beginning of main
+
+12-26 22:38:48.323 10767 10801 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+
+2026-12-26T22:42:05.928742 pid=10767
+--------- beginning of main
+
+12-26 22:38:48.323 10767 10801 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+
+2026-12-26T22:43:34.019732 pid=10767
+--------- beginning of main
+
+12-26 22:38:48.323 10767 10801 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+
+2026-12-26T22:44:01.147184 pid=10767
+--------- beginning of main
+
+12-26 22:38:48.323 10767 10801 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+
+2026-12-26T22:44:25.098028 pid=13456
+--------- beginning of main
+
+12-26 22:44:09.053 13456 13505 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).

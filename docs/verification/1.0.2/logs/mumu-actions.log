@@ -1,0 +1,9 @@
+2026-12-26T19:43:39+08:00 DEVICE 127.0.0.1:16608 com.shunshou.shunshou_ledger
+2026-12-26T19:43:43+08:00 PASS launch Status: ok TotalTime: 1704
+2026-12-26T19:43:47+08:00 PASS visible 家庭账本
+2026-12-26T19:43:50+08:00 PASS visible 0 笔
+2026-12-26T19:43:52+08:00 ACTION tap=记一笔
+2026-12-26T19:43:53+08:00 ACTION point=70,112
+2026-12-26T19:43:56+08:00 PASS visible 输入金额
+2026-12-26T19:43:56+08:00 CAPTURE before-amount.png 164826 bytes SHA-256 5286eead054aabf3d14fd7b22bec3770ce63cd1d12a25f6ea9929bc540c45f7c
+2026-12-26T19:43:56+08:00 CHECK pid=2007 Flutter/AndroidRuntime error markers=0

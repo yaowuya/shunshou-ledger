@@ -3,43 +3,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'ledger.dart';
 
-const ink = Color(0xff111315),
-    muted = Color(0xff616873),
-    blue = Color(0xff3b5bdb),
-    mist = Color(0xffeef2ff),
-    canvas = Color(0xfff6f7fa),
-    line = Color(0xffe4e7ed),
-    pale = Color(0xfff1f3f6),
-    green = Color(0xff047857),
-    mint = Color(0xffe6f7f0),
-    orange = Color(0xffc2410c),
-    peach = Color(0xfffff0e6),
-    white = Colors.white;
-const gradient = LinearGradient(
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-  colors: [white, white, mist],
-  stops: [0, .44, 1],
-);
+import 'palette.dart';
+
+export 'palette.dart';
+
 const screenPadding = EdgeInsets.fromLTRB(16, 18, 16, 20);
-const small = TextStyle(fontSize: 12, color: muted, height: 1.45);
-const strong = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink);
-TextStyle figure(double size, [Color color = ink]) => TextStyle(
-  fontSize: size,
-  fontFamily: 'Jakarta',
-  fontWeight: FontWeight.w800,
-  color: color,
-  letterSpacing: size > 24 ? -.6 : -.15,
-  height: 1.25,
-  fontFeatures: const [FontFeature.tabularFigures()],
-);
-TextStyle mono([Color color = muted, double size = 12]) => TextStyle(
-  fontSize: size,
-  color: color,
-  fontFamily: 'DMMono',
-  fontWeight: FontWeight.w500,
-  fontFeatures: const [FontFeature.tabularFigures()],
-);
 Widget gap(double n) => SizedBox(height: n, width: n);
 Widget fit(
   String text,
@@ -58,18 +26,19 @@ class Panel extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.radius = 22,
     this.hero = false,
-    this.color = white,
-    this.border = line,
+    this.color,
+    this.border,
     this.onTap,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
   final bool hero;
-  final Color color, border;
+  final Color? color, border;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final r = BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -83,14 +52,14 @@ class Panel extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: color,
+        color: color ?? colors.surface,
         borderRadius: r,
         clipBehavior: Clip.antiAlias,
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: r,
-            border: Border.all(color: border),
-            gradient: hero ? gradient : null,
+            border: Border.all(color: border ?? colors.line),
+            gradient: hero ? colors.gradient : null,
           ),
           child: InkWell(
             onTap: onTap,
@@ -125,20 +94,26 @@ class Pill extends StatelessWidget {
   final double horizontal, height, size;
   @override
   Widget build(BuildContext context) {
-    final textColor = fg ?? (active ? (accent ? blue : white) : muted);
+    final colors = context.palette;
+    final textColor =
+        fg ??
+        (active ? (accent ? colors.accent : colors.onAction) : colors.muted);
     return Semantics(
+      container: onTap != null,
       button: onTap != null,
-      selected: active,
+      selected: onTap == null ? null : active,
       child: Material(
-        color: bg ?? (active ? (accent ? mist : ink) : white),
+        color:
+            bg ??
+            (active ? (accent ? colors.mist : colors.action) : colors.surface),
         animationDuration: const Duration(milliseconds: 100),
         shape: StadiumBorder(
           side: BorderSide(
             color: active && accent
-                ? blue
+                ? colors.accent
                 : bg != null || active
                 ? Colors.transparent
-                : line,
+                : colors.line,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -198,7 +173,9 @@ class Segments extends StatelessWidget {
           Pill(
             label,
             active: i == selected,
-            bg: i == selected ? ink : white,
+            bg: i == selected
+                ? context.palette.action
+                : context.palette.surface,
             horizontal: horizontal,
             height: height,
             onTap: () => onSelect(i),
@@ -219,26 +196,20 @@ class Strip extends StatelessWidget {
 }
 
 class BadgeIcon extends StatelessWidget {
-  const BadgeIcon(
-    this.icon, {
-    super.key,
-    this.size = 40,
-    this.color = blue,
-    this.bg = mist,
-  });
+  const BadgeIcon(this.icon, {super.key, this.size = 40, this.color, this.bg});
   final IconData icon;
   final double size;
-  final Color color, bg;
+  final Color? color, bg;
   @override
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: bg,
+      color: bg ?? context.palette.mist,
       borderRadius: BorderRadius.circular(size * .3),
     ),
-    child: Icon(icon, color: color, size: size * .55),
+    child: Icon(icon, color: color ?? context.palette.accent, size: size * .55),
   );
 }
 
@@ -248,12 +219,13 @@ class CatIcon extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final e = Catalog.icons[code]!;
     final (fg, bg) = switch (e.tone) {
-      'warm' => (orange, peach),
-      'mint' => (green, mint),
-      'ink' => (ink, pale),
-      _ => (blue, mist),
+      'warm' => (colors.expense, colors.peach),
+      'mint' => (colors.income, colors.mint),
+      'ink' => (colors.ink, colors.pale),
+      _ => (colors.accent, colors.mist),
     };
     return Container(
       width: size,
@@ -264,7 +236,7 @@ class CatIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * .28),
       ),
       child: SvgPicture.string(
-        e.svg,
+        colors.categorySvg(e.svg),
         width: size * .61,
         height: size * .61,
         theme: SvgTheme(currentColor: fg),
@@ -294,11 +266,11 @@ class Heading extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            fit(title, strong.copyWith(fontSize: 20)),
+            fit(title, context.palette.strong.copyWith(fontSize: 20)),
             if (subtitle != null)
               Text(
                 subtitle!,
-                style: small,
+                style: context.palette.small,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -315,10 +287,10 @@ class RoundBack extends StatelessWidget {
   final VoidCallback? action;
   @override
   Widget build(BuildContext context) => Material(
-    color: white,
-    shape: const CircleBorder(side: BorderSide(color: line)),
+    color: context.palette.surface,
+    shape: CircleBorder(side: BorderSide(color: context.palette.line)),
     child: BackButton(
-      color: ink,
+      color: context.palette.ink,
       onPressed: action,
       style: IconButton.styleFrom(
         fixedSize: const Size.square(38),
@@ -346,7 +318,7 @@ class SearchBox extends StatelessWidget {
       prefixIconConstraints: const BoxConstraints(minWidth: 38),
       hintText: hint,
       filled: true,
-      fillColor: white,
+      fillColor: context.palette.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       isDense: true,
       suffixIcon: controller.text.isEmpty
@@ -361,11 +333,11 @@ class SearchBox extends StatelessWidget {
             ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(40),
-        borderSide: const BorderSide(color: line),
+        borderSide: BorderSide(color: context.palette.line),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(40),
-        borderSide: const BorderSide(color: blue),
+        borderSide: BorderSide(color: context.palette.accent),
       ),
     ),
   );
@@ -398,14 +370,14 @@ void toast(BuildContext context, String text) {
       child: IgnorePointer(
         child: Center(
           child: Material(
-            color: ink,
+            color: ctx.palette.action,
             elevation: 4,
             borderRadius: BorderRadius.circular(22),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               child: Text(
                 text,
-                style: small.copyWith(color: white),
+                style: ctx.palette.small.copyWith(color: ctx.palette.onAction),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -422,38 +394,224 @@ void toast(BuildContext context, String text) {
 
 String errorText(Object e) =>
     e is FormatException ? e.message : '操作失败，请检查文件和可用空间后重试';
+
+/// 短表单和确认操作在可用区域居中。键盘与系统边距由 Dialog 统一处理。
+Future<T?> ledgerDialog<T>(
+  BuildContext context, {
+  required String title,
+  required Widget icon,
+  required WidgetBuilder body,
+}) {
+  FocusScope.of(context).unfocus();
+  return showDialog<T>(
+    context: context,
+    barrierColor: const Color(0x5c111827),
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      alignment: Alignment.center,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Panel(
+          radius: 26,
+          padding: EdgeInsets.zero,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    icon,
+                    gap(10),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: ctx.palette.strong.copyWith(fontSize: 17),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: '关闭',
+                      iconSize: 19,
+                      color: ctx.palette.muted,
+                      style: IconButton.styleFrom(
+                        backgroundColor: ctx.palette.canvas,
+                        minimumSize: const Size.square(34),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                gap(16),
+                body(ctx),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class DialogActions extends StatelessWidget {
+  const DialogActions(
+    this.label,
+    this.submit, {
+    super.key,
+    this.destructive = false,
+    this.secondary = '取消',
+    this.onSecondary,
+  });
+  final String label, secondary;
+  final VoidCallback? submit, onSecondary;
+  final bool destructive;
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 10,
+    children: [
+      Expanded(
+        child: Pill(
+          secondary,
+          height: 44,
+          size: 14,
+          horizontal: 6,
+          bg: context.palette.pale,
+          fg: context.palette.ink,
+          onTap: onSecondary ?? () => Navigator.pop(context),
+        ),
+      ),
+      Expanded(
+        child: Pill(
+          label,
+          height: 44,
+          size: 14,
+          horizontal: 6,
+          bg: destructive ? context.palette.danger : context.palette.action,
+          fg: destructive ? context.palette.onDanger : context.palette.onAction,
+          onTap: submit,
+        ),
+      ),
+    ],
+  );
+}
+
 Future<bool> confirm(
   BuildContext context,
   String title,
   String description, {
   String action = '确认删除',
+  String secondary = '取消',
+  bool destructive = true,
+  Widget? summary,
 }) async =>
-    (await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: white,
-        title: Text(title, style: strong.copyWith(fontSize: 18)),
-        content: Text(description),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: orange),
-            child: Text(action),
+    await ledgerDialog<bool>(
+      context,
+      title: title,
+      icon: Builder(
+        builder: (ctx) => BadgeIcon(
+          destructive
+              ? Icons.warning_amber_rounded
+              : Icons.info_outline_rounded,
+          size: 34,
+          bg: destructive ? ctx.palette.peach : ctx.palette.mist,
+          color: destructive ? ctx.palette.expense : ctx.palette.accent,
+        ),
+      ),
+      body: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (summary != null) ...[summary, gap(10)],
+          Text(description, style: ctx.palette.small.copyWith(fontSize: 14)),
+          gap(18),
+          DialogActions(
+            action,
+            () => Navigator.pop(ctx, true),
+            secondary: secondary,
+            destructive: destructive,
           ),
         ],
       ),
-    )) ??
+    ) ??
     false;
+
+/// 记账队列、明细左滑和详情页都显示同一笔流水的信息，再由用户确认。
+Future<bool> confirmDeleteBill(BuildContext context, Book book, Tx tx) {
+  final c = book.cat(tx.categoryId);
+  return confirm(
+    context,
+    '删除这笔${tx.income ? '收入' : '支出'}？',
+    '删除后无法撤销。',
+    summary: Builder(
+      builder: (ctx) => Panel(
+        color: ctx.palette.canvas,
+        radius: 16,
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            CatIcon(c.icon, size: 34),
+            gap(9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          c.name,
+                          style: ctx.palette.strong,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      gap(4),
+                      Expanded(
+                        child: fit(
+                          money(tx.cents, signed: tx.income),
+                          ctx.palette.figure(
+                            15,
+                            tx.income ? ctx.palette.income : ctx.palette.ink,
+                          ),
+                          alignment: Alignment.centerRight,
+                        ),
+                      ),
+                    ],
+                  ),
+                  gap(3),
+                  Text(
+                    '${isoDay(tx.date)}  ${clock(tx.date)}',
+                    style: ctx.palette.small,
+                  ),
+                  if (tx.note.isNotEmpty)
+                    Text(
+                      tx.note,
+                      style: ctx.palette.small,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 Future<T?> sheet<T>(BuildContext context, String title, Widget child) =>
     showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       showDragHandle: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
@@ -468,7 +626,10 @@ Future<T?> sheet<T>(BuildContext context, String title, Widget child) =>
                 Row(
                   children: [
                     Expanded(
-                      child: Text(title, style: strong.copyWith(fontSize: 18)),
+                      child: Text(
+                        title,
+                        style: ctx.palette.strong.copyWith(fontSize: 18),
+                      ),
                     ),
                     IconButton(
                       tooltip: '关闭',

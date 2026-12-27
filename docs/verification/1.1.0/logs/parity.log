@@ -1,0 +1,13 @@
+2026-12-27T00:18:08+08:00
+PASS UAT and checkout: 25 Dart, assets and pubspec/lock files match byte-for-byte
+PASS 19 tracked Android inputs match after normalizing EOL + isolated package ID/label
+PASS 1.0.2 / 1.1.0 / UAT signer SHA-256: eea69711a6b4d4b0e1e14b399840a81414330813a46717c8c4c1e5ec18dbb8b5
+UAT APK 6ad3be601688e6549b4e00bf08e3e875e1ae23982cff34cd0f7bf160077dd87d
+Release APK 92dfe8567140b3d8703f52af24bf16f4021b9a2fa0a87e152b6aa8169b2d2c3f
+lib/armeabi-v7a/libapp.so Release=3bdd88275a82ca8842cac4367beb0fd6b86d6c02a9f3186107672f86acf38090 UAT=22451bb574b0897e4866a7db66fe5c6af7a2411a91c3d26c6b13105389e6f9b5 identical=False
+lib/arm64-v8a/libapp.so Release=93fb03a7c63377cd634788c995b59b4001a56fcd12e3a569d9d770c3c0170501 UAT=c909a24075e6747ef08d109d81a61111a3b504b06f617040e64651d0390acc68 identical=False
+lib/x86_64/libapp.so Release=5dde911145034d215057fb2f3b0080f11c84c2a3597aabbae903acd31c3d9095 UAT=75417b1eb170af2660a5ca2ad3d996501b813dfbadd2ba6007fe2446af644879 identical=False
+assets/flutter_assets/assets/categories.json Release=3cdbbc3135405d35f3a9fe11649072bc0e95674fbf08d86fee01ea6a40e308df UAT=3cdbbc3135405d35f3a9fe11649072bc0e95674fbf08d86fee01ea6a40e308df identical=True
+assets/flutter_assets/assets/fonts/DMMono-Medium.ttf Release=dd60d0861a3efd540efc3f2f85e7a7fd69a7ece7eadf44aaffa5fc5c86adda0e UAT=dd60d0861a3efd540efc3f2f85e7a7fd69a7ece7eadf44aaffa5fc5c86adda0e identical=True
+assets/flutter_assets/assets/fonts/PlusJakartaSans-ExtraBold.ttf Release=d9e0ddb4a15a0054ad84b4ded3b4b9f354a0b7df426e21a1363d6933728da9d5 UAT=d9e0ddb4a15a0054ad84b4ded3b4b9f354a0b7df426e21a1363d6933728da9d5 identical=True
+PASS copied APK digest matches Flutter release; no ledger, CSV, SQLite, XLSX or appearance file found in archive
