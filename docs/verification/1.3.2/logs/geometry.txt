@@ -1,0 +1,26 @@
+00:00 +0: loading D:/01-code/shunshou-ledger/build/brand-check/geometry.dart
+00:00 +0: D:/01-code/shunshou-ledger/build/brand-check/geometry.dart: (setUpAll)
+00:00 +0: D:/01-code/shunshou-ledger/build/brand-check/geometry.dart: geometry 320 x 568
+320 x 568  amount=50.0 cats=202.784 grid=150.784 tile=48.26133333333333 date=44.0 key=46.304 save=97.608 scroll=568.0
+00:01 +1: D:/01-code/shunshou-ledger/build/brand-check/geometry2.dart: after save 320 x 568
+00:01 +1: D:/01-code/shunshou-ledger/build/brand-check/geometry.dart: geometry 360 x 616
+360 x 616  amount=71.0 cats=206.808 grid=154.808 tile=49.602666666666664 date=44.0 key=50.048 save=105.096 scroll=616.0
+00:01 +2: D:/01-code/shunshou-ledger/build/brand-check/geometry2.dart: after save 320 x 568
+00:02 +2: D:/01-code/shunshou-ledger/build/brand-check/geometry.dart: geometry 360 x 640
+360 x 640  amount=71.0 cats=223.32 grid=171.32 tile=53.10666666666666 date=44.0 key=51.92 save=108.84 scroll=640.0
+00:02 +3: D:/01-code/shunshou-ledger/build/brand-check/geometry2.dart: after save 320 x 568
+320 x 568 before cats=202.784 grid=150.784 tile=48.26133333333333 key=46.304 receipt=0
+320 x 568 after  cats=184.0 grid=132.0 tile=42.0 key=42.0 receipt=46.0
+00:02 +4: D:/01-code/shunshou-ledger/build/brand-check/geometry.dart: geometry 390 x 704
+390 x 704  amount=71.0 cats=267.352 grid=215.35199999999998 tile=63.36 date=44.0 key=56.912 save=118.824 scroll=704.0
+00:02 +5: D:/01-code/shunshou-ledger/build/brand-check/geometry2.dart: after save 360 x 616
+00:02 +5: D:/01-code/shunshou-ledger/build/brand-check/geometry.dart: geometry 390 x 844
+390 x 844  amount=91.0 cats=337.0 grid=261.0 tile=75.96 date=44.0 key=62.0 save=130.0 scroll=844.0
+00:02 +6: D:/01-code/shunshou-ledger/build/brand-check/geometry2.dart: after save 360 x 616
+360 x 616 before cats=206.808 grid=154.808 tile=49.602666666666664 key=50.048 receipt=0
+360 x 616 after  cats=195.0272 grid=143.0272 tile=45.67573333333333 key=45.2432 receipt=46.0
+00:02 +7: D:/01-code/shunshou-ledger/build/brand-check/geometry2.dart: after save 360 x 640
+360 x 640 before cats=223.32 grid=171.32 tile=53.10666666666666 key=51.92 receipt=0
+360 x 640 after  cats=212.288 grid=160.288 tile=49.42933333333334 key=46.928000000000004 receipt=46.0
+00:02 +8: D:/01-code/shunshou-ledger/build/brand-check/geometry2.dart: (tearDownAll)
+00:03 +8: All tests passed!

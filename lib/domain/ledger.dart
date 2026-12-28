@@ -269,14 +269,10 @@ class Book {
 
   int usageCount(String categoryId) => _usage.counts[categoryId] ?? 0;
 
-  /// 按本地时间预选原有三餐分类。改名或调序后仍按编号识别，已删除则跳过。
-  Category? mealAt(DateTime localTime) {
-    final id = switch (localTime.hour) {
-      < 11 => 'group0.0',
-      < 17 => 'group0.1',
-      _ => 'group0.2',
-    };
-    final meal = _categoryById[id];
+  /// 新建记账页时默认预选的餐别。按预置子分类编号识别，改名或调序后仍然有效，
+  /// 已删除或改成收入则不预选，由调用方退回常用首项。
+  Category? defaultMeal() {
+    final meal = _categoryById['group0.0'];
     return meal == null || meal.income || meal.primary ? null : meal;
   }
 

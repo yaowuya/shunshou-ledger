@@ -345,22 +345,18 @@ void main() {
     expect((rows().single.income, rows().single.cents), (false, 600));
     expect(label('¥6.00'), findsWidgets);
   }, via: null);
-  String meal() => switch (DateTime.now().hour) {
-    < 11 => '早餐',
-    < 17 => '中餐',
-    _ => '晚餐',
-  };
-  // 17 点后执行可核对晚餐改早餐的 B09，其他时段也检查当餐与手选结果。
-  scenario('当前时段预选当餐，手选早餐补记前天', () async {
-    selected('一日三餐', meal());
-    await choose('早餐');
-    await tap('前天');
+  // 新建记账页固定预选早餐，与本地时间无关。
+  String meal() => '早餐';
+  scenario('默认预选早餐，手选中餐补记前天', () async {
     selected('一日三餐', '早餐');
+    await choose('中餐');
+    await tap('前天');
+    selected('一日三餐', '中餐');
     await save('5');
-    checkBill(rows().single, '早餐', 500, date: ago(2));
+    checkBill(rows().single, '中餐', 500, date: ago(2));
   });
   scenario(
-    '删除当前时段餐别后直接记入高频买菜',
+    '删除默认餐别后直接记入高频买菜',
     () async {
       selected('生活开支', '买菜');
       await save('3');
@@ -419,7 +415,7 @@ void main() {
     '日常用品',
   ];
   scenario(
-    'B18 当餐只替换末格，原末项可在大类中选中',
+    'B18 默认餐别只替换末格，原末项可在大类中选中',
     () async {
       expect(store.book.commonExpenses.map((c) => c.name), ranked);
       expect(names(), [...ranked.take(11), meal()]);

@@ -89,7 +89,7 @@ class _EntryPageState extends State<EntryPage> {
       load(tx, repeat: widget.repeat != null);
       _revealSelection();
     } else {
-      final meal = book.mealAt(DateTime.now());
+      final meal = book.defaultMeal();
       // 常用已排满时只替换末格，不打乱前面常点的分类。
       if (meal != null && !common.contains(meal)) common.last = meal;
       selected = meal ?? common.firstOrNull;
@@ -419,6 +419,11 @@ class _EntryPageState extends State<EntryPage> {
           final compact = box.maxHeight < (showQueue ? 810 : 710);
           final short = box.maxHeight < 610;
           final tight = showQueue && box.maxHeight < 582;
+          // 数字键盘按屏幕高度取键高，分类块相应收紧，两块随屏幕同步缩放。
+          // 已记回执占位时键盘略收，保证分类末排仍能直接点到。
+          final keyHeight =
+              (MediaQuery.sizeOf(context).height * .078 * (showQueue ? .9 : 1))
+                  .clamp(40.0, 60.0);
           final spacing = tight
               ? 3.0
               : short
@@ -511,7 +516,7 @@ class _EntryPageState extends State<EntryPage> {
                       TextFieldTapRegion(
                         child: _keypad(
                           colors,
-                          compact ? 36 : 41,
+                          keyHeight,
                           tight
                               ? 4
                               : compact
@@ -760,9 +765,11 @@ class _EntryPageState extends State<EntryPage> {
                           : compact
                           ? 6.0
                           : 8.0;
-                      // 首选 48 高。极短屏缩到 42，再短则保留网格独立滚动。
+                      // 分类块保持紧凑，把余量留给下方数字键盘。
+                      final maxCell = (MediaQuery.sizeOf(context).height * .09)
+                          .clamp(50.0, 76.0);
                       final cellHeight = ((box.maxHeight - 2 * gutter) / 3)
-                          .clamp(42.0, 88.0);
+                          .clamp(42.0, maxCell);
                       return GridView.builder(
                         key: ValueKey(group),
                         controller: gridScroll,
