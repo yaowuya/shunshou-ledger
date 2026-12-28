@@ -231,7 +231,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                                       size: 13,
                                       horizontal: 0,
                                       bg: i == 2
-                                          ? colors.action
+                                          ? colors.entryAction
                                           : i == activeIndex
                                           ? colors.selectedTileForDock
                                           : colors.surface,

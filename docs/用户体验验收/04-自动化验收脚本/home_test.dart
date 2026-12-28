@@ -841,7 +841,8 @@ void _navigation() {
     }
     final add = _pill('记一笔');
     expect(_inside(add, find.byIcon(Icons.add)), findsOneWidget);
-    expect(t.widget<Pill>(add).bg, const Color(0xff111315));
+    expect(t.widget<Pill>(add).bg, launcherBlue);
+    expect(t.widget<Pill>(add).fg, Colors.white);
     for (final offset in [-300.0, 160.0]) {
       final before = t.scroll.pixels;
       await t.drag(find.byType(ListView), Offset(0, offset));

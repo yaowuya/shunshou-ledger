@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title id="title">顺手记 · 蓝瓷手账</title>
+  <rect width="180" height="180" fill="#4568EF"/>
+  <g transform="rotate(-8 90 90)">
+    <rect x="41" y="35" width="101" height="117" rx="18" fill="#2642AE"/>
+    <rect x="39" y="30" width="101" height="117" rx="18" fill="#C2D6FF"/>
+    <rect x="42" y="120" width="95" height="23" rx="11.5" fill="#FFF"/>
+    <path d="M39 49q0-19 19-19h69q13 0 13 13v72q0 9-9 9H56q-11 0-17 9Z" fill="#FFFEFA"/>
+    <path d="M57 31v92q-10 0-14 4V47q0-12 14-16" fill="#E6EEFF"/>
+    <path d="M104 30h19v39l-9.5-6.5L104 69Z" fill="#FF9142"/>
+    <path d="M74 61h14M74 82h41M74 101h27" stroke="#3B5BDB" stroke-width="8" stroke-linecap="round"/>
+    <path d="M60 134h66" stroke="#C3D5FF" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

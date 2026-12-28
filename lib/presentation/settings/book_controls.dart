@@ -157,7 +157,7 @@ class _BookPickerState extends State<BookPicker> {
           onTap: () => pick(b),
           child: Row(
             children: [
-              const BadgeIcon(Icons.book_outlined),
+              const LedgerIcon(size: 40),
               gap(10),
               Expanded(
                 child: Column(

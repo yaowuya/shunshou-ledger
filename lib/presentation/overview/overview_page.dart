@@ -196,12 +196,7 @@ class _OverviewState extends State<Overview> {
             borderRadius: BorderRadius.circular(12),
             child: Row(
               children: [
-                BadgeIcon(
-                  Icons.account_balance_wallet_outlined,
-                  color: colors.onAction,
-                  bg: colors.action,
-                  size: 34,
-                ),
+                const LedgerIcon(size: 34),
                 gap(10),
                 Expanded(
                   child: Column(

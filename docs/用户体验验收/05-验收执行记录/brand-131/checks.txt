@@ -1,0 +1,130 @@
+顺手记 · 1.3.1 · 记账入口与账本标识
+
+dart format --output=none --set-exit-if-changed lib test tool docs/用户体验验收/04-自动化验收脚本
+Formatted 89 files (0 changed) in 1.03 seconds.
+
+flutter analyze --no-pub
+Analyzing shunshou-ledger...
+No issues found! (ran in 75.0s)
+
+修复前 / test/theme_test.dart（仅更新期望，尚未修改产品）
+概览和切换账本使用同一份全彩蓝瓷手账，点击图标仍可管理账本
+白瓷记账页仅保存键使用图标蓝，切到深色沿用夜间操作色
+默认跟随系统，明暗切换不改变原版首页布局和底栏
+
+修复后 / test/theme_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 概览和切换账本使用同一份全彩蓝瓷手账，点击图标仍可管理账本
+00:03 +1: 白瓷记账页仅保存键使用图标蓝，切到深色沿用夜间操作色
+00:04 +2: 默认跟随系统，明暗切换不改变原版首页布局和底栏
+00:04 +3: 设置可选卡通版，不受系统明暗影响，切回跟随系统立即生效
+00:05 +4: 320×568 可选四款固定配色，系统明暗变化后仍保持选中与文字对比度
+00:06 +5: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+00:07 +6: 已打开的记账页与备注弹窗随系统更新，保留金额、选区和草稿
+00:08 +7: (tearDownAll)
+00:08 +7: All tests passed!
+
+tool/ledger_benchmark_test.dart · 20,000 条合成数据，Flutter 宿主机测试，非设备帧时延
+00:00 +0: (setUpAll)
+00:00 +0: 20000 笔合成流水，预热 3 次后取 11 次耗时
+all-by-time median_us=9 p90_us=20 samples_us=[7, 8, 8, 8, 8, 9, 10, 11, 12, 20, 36]
+text-search median_us=6456 p90_us=9814 samples_us=[5511, 5552, 5851, 5896, 6222, 6456, 6764, 7178, 8126, 9814, 17838]
+category-counts median_us=8 p90_us=12 samples_us=[7, 7, 8, 8, 8, 8, 8, 10, 11, 12, 14]
+overview-theme median_us=221072 p90_us=266281 samples_us=[165478, 172780, 180055, 187612, 217433, 221072, 226023, 257665, 259164, 266281, 290469]
+bills-theme median_us=271588 p90_us=363742 samples_us=[187284, 205998, 237636, 239298, 240244, 271588, 283761, 315299, 327885, 363742, 480684]
+amount-input median_us=47402 p90_us=54400 samples_us=[42747, 45583, 45789, 46587, 46929, 47402, 47436, 48661, 52709, 54400, 62894]
+category-grid replacements=0/14
+00:15 +1: (tearDownAll)
+00:15 +1: All tests passed!
+
+tool/check_ledger_sample.dart · 本轮合成源，覆盖 144 个子类（4 轮正金额，另加 1 条零额）
+原表不能直接预览，以下仅验证内存映射后的七列
+原表 577 条，零金额 1 条，正金额 576 条
+PASS 保留零金额时拒绝整批，原账本为空
+PASS 映射后首次预览 80 ms
+PASS 合并与覆盖逐笔核对编号、时间、方向、分、两级分类和备注
+PASS 576 个记账日，23 个有流水月份，全量核对 41 ms
+PASS 重复导入新增 0 条，CSV 和 JSON 往返字段一致
+
+Flutter 对照渲染，修改前 b1eba11 与工作区使用相同数据和字体。坐标以 2× 物理像素计，outside=None 表示控件范围外无差异。
+320 home  : bounds=(31, 43, 404, 1092), outside=None, blue/orange px=[((31, 42, 101, 113), 2351, 79), ((236, 1008, 404, 1092), 11176, 0)]
+320 books : bounds=(74, 796, 154, 876), outside=None, blue/orange px=[((74, 796, 154, 876), 3279, 111)]
+320 entry : bounds=(471, 960, 608, 1122), outside=None, blue/orange px=[((471, 960, 608, 1122), 20364, 0)]
+360 home  : bounds=(31, 43, 456, 1236), outside=None, blue/orange px=[((31, 42, 101, 113), 2351, 79), ((264, 1152, 456, 1236), 13175, 0)]
+360 books : bounds=(74, 940, 154, 1020), outside=None, blue/orange px=[((74, 940, 154, 1020), 3279, 111)]
+360 entry : bounds=(531, 1104, 688, 1266), outside=None, blue/orange px=[((531, 1104, 688, 1266), 23604, 0)]
+390 home  : bounds=(31, 43, 495, 1644), outside=None, blue/orange px=[((31, 42, 101, 113), 2351, 79), ((285, 1560, 495, 1644), 14678, 0)]
+390 books : bounds=(74, 1348, 154, 1428), outside=None, blue/orange px=[((74, 1348, 154, 1428), 3279, 111)]
+390 entry : bounds=(578, 1480, 748, 1664), outside=None, blue/orange px=[((578, 1480, 748, 1664), 29608, 0)]
+
+MuMu · 图标内区与按尺寸缩放的原图比较（RGB 每通道 0–255）。首次取色误将列表区域右侧截至 x=225，以下按完整区域重新测量。
+01 mark box: (48, 140, 150, 242) mean absolute RGB diff (inner 78%, 0-255): 4.02 blue/ivory/orange pixels: [5455, 1954, 194]
+74 mark box: (111, 1410, 231, 1530) mean absolute RGB diff (inner 78%, 0-255): 1.37 blue/ivory/orange pixels: [7639, 2750, 274]
+04 save (764, 1450, 1070, 1919) blue/white px (interior): 53546 1275
+06 save (764, 1450, 1070, 1919) blue/white px (interior): 53546 1275
+08 dock (271, 1705, 791, 1907) blue/white px (interior): 30415 28284
+14 save (764, 1450, 1070, 1919) blue/white px (interior): 53546 1275
+16 dock (271, 1705, 791, 1907) blue/white px (interior): 30415 38327
+17 dock (271, 1705, 791, 1907) blue/white px (interior): 30415 38327
+sRGB contrast #4568EF vs white: 4.688
+
+MuMu · 固定区域像素统计：图标(48,139,150,242)，入口(420,1750,660,1832)，保存(825,1690,1005,1867)。
+白瓷 87/14  icon-blue/orange=5455/194  #4568EF onAction=#FFFFFF  dock/save background-and-foreground pixel counts=[(17679, 1142), (29893, 1275)]
+卡通版 77/78  icon-blue/orange=5455/194  #181814 onAction=#FFDF54  dock/save background-and-foreground pixel counts=[(17679, 1142), (29893, 1275)]
+薄荷留白 79/80  icon-blue/orange=5455/194  #123B2C onAction=#FFFFFF  dock/save background-and-foreground pixel counts=[(17679, 1142), (29893, 1275)]
+午夜节拍 81/82  icon-blue/orange=5455/194  #C4FA67 onAction=#141613  dock/save background-and-foreground pixel counts=[(17679, 1142), (29893, 1275)]
+蓝调海岸 83/84  icon-blue/orange=5455/194  #0754CA onAction=#FFFFFF  dock/save background-and-foreground pixel counts=[(17679, 1142), (29893, 1275)]
+周末小票 85/86  icon-blue/orange=5455/194  #C33520 onAction=#FFFFFF  dock/save background-and-foreground pixel counts=[(17679, 1142), (29893, 1275)]
+
+控件位置（记一笔、切换账本中的家庭账本标签、保存；单位为逻辑像素）。两轮坐标完全相同。
+320 home Rect.fromLTRB(118.4, 504.0, 201.6, 546.0)
+320 books Rect.fromLTRB(87.0, 399.5, 144.0, 419.5)
+320 entry Rect.fromLTRB(235.8, 480.0, 304.0, 561.0)
+360 home Rect.fromLTRB(132.4, 576.0, 227.6, 618.0)
+360 books Rect.fromLTRB(87.0, 471.5, 144.0, 491.5)
+360 entry Rect.fromLTRB(265.8, 552.0, 344.0, 633.0)
+390 home Rect.fromLTRB(142.9, 780.0, 247.1, 822.0)
+390 books Rect.fromLTRB(87.0, 675.5, 144.0, 695.5)
+390 entry Rect.fromLTRB(289.0, 740.0, 374.0, 832.0)
+
+常规包名 · 隔离构建，未安装或替换交付包
+2026-12-28T15:08:08+08:00
+APK app-release.apk  57058663 bytes
+SHA-256 4cf1bce8447d1be4d17d4abc4df19172bf56bb96e2f478171a99d11113bfa69a
+PASS archive integrity, Flutter code for three ABIs, local SVG catalog
+package: name='com.shunshou.shunshou_ledger' versionCode='7' versionName='1.3.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='com.shunshou.shunshou_ledger.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'顺手记'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+PASS APK verification
+PASS original launcher SVG, category data and no ledger files
+armeabi-v7a 327321fa0047d123efc29a0611cecc7d0ef37707f350c1bae34d96d0982c741e
+arm64-v8a f0fad1ddf5999dd364fe9de1380fda5adbbac095b2283997bc7137e7b9485d4e
+x86_64 b33530bb05974909f0d7a267e5d10dc0b13c8218470e29169df8ba82bab1f22b
+PASS 16KiB ZIP alignment
+
+验收包 · 新装，不替换原包。与常规包名构建的 lib、assets、pubspec.yaml、pubspec.lock 输入逐字节相同。两个 x86_64 AOT 文件中分别可检出各自临时构建路径，二进制哈希不相同。
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+lib 41 files identical to tested workspace
+assets 6 files identical to tested workspace
+Icon SHA256 a7f73785d978cf4a005196a51a79d5dc4a604ff677896f8944597b3827ed95bc
+['lib/arm64-v8a/libapp.so', 'lib/armeabi-v7a/libapp.so', 'lib/x86_64/libapp.so']
+Validated APK inputs, native identity, assets and signature

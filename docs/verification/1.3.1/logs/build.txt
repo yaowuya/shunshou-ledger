@@ -1,0 +1,34 @@
+Verification only, isolated: release-g846hah0
+2026-12-28T15:08:08+08:00
+APK app-release.apk  57058663 bytes
+SHA-256 4cf1bce8447d1be4d17d4abc4df19172bf56bb96e2f478171a99d11113bfa69a
+PASS archive integrity, Flutter code for three ABIs, local SVG catalog
+package: name='com.shunshou.shunshou_ledger' versionCode='7' versionName='1.3.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='com.shunshou.shunshou_ledger.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'顺手记'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verifies
+
+Verified using v1 scheme (JAR signing): false
+
+Verified using v2 scheme (APK Signature Scheme v2): true
+
+Verified using v3 scheme (APK Signature Scheme v3): false
+
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+
+Verified using v4 scheme (APK Signature Scheme v4): false
+
+Verified for SourceStamp: false
+
+Number of signers: 1
+PASS APK verification
+
+PASS original launcher SVG, category data and no ledger files
+armeabi-v7a 327321fa0047d123efc29a0611cecc7d0ef37707f350c1bae34d96d0982c741e
+arm64-v8a f0fad1ddf5999dd364fe9de1380fda5adbbac095b2283997bc7137e7b9485d4e
+x86_64 b33530bb05974909f0d7a267e5d10dc0b13c8218470e29169df8ba82bab1f22b
+PASS 16KiB ZIP alignment

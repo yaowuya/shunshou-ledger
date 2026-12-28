@@ -16,6 +16,11 @@ const ink = Color(0xff111315),
     peach = Color(0xfffff0e6),
     white = Colors.white;
 
+// 桌面图标的蓝底色。图标原稿在 assets/porcelain-book.svg，
+// Android 自适应图标在 android/app/src/main/res/values/ic_launcher_colors.xml，
+// 三处必须一致，改动其中一处要同步另外两处。
+const launcherBlue = Color(0xff4568ef);
+
 const porcelain = LedgerPalette._(
   canvas: canvas,
   surface: white,
@@ -259,6 +264,7 @@ class LedgerPalette extends ThemeExtension<LedgerPalette> {
   final Color action, onAction, onAccent, danger, onDanger;
   final Color gradientMiddle, gradientEnd;
   final List<Color> chart;
+  Color get entryAction => this == porcelain ? launcherBlue : action;
   Color get clearKey => this == cartoon ? peach : pale;
   Color get operatorKey => this == cartoon ? mist : pale;
   Color get selectedTile => this == cartoon ? canvas : mist;

@@ -1100,7 +1100,7 @@ class _EntryPageState extends State<EntryPage> {
                       bg: pending
                           ? colors.accent
                           : ready
-                          ? colors.action
+                          ? colors.entryAction
                           : colors.pale,
                       fg: pending
                           ? colors.onAccent

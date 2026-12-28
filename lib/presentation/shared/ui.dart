@@ -195,6 +195,22 @@ class Strip extends StatelessWidget {
   );
 }
 
+class LedgerIcon extends StatelessWidget {
+  const LedgerIcon({super.key, required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(size * .3),
+    child: SvgPicture.asset(
+      'assets/porcelain-book.svg',
+      width: size,
+      height: size,
+      excludeFromSemantics: true,
+    ),
+  );
+}
+
 class BadgeIcon extends StatelessWidget {
   const BadgeIcon(this.icon, {super.key, this.size = 40, this.color, this.bg});
   final IconData icon;

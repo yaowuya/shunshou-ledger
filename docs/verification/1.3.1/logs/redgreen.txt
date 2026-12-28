@@ -1,0 +1,6 @@
+baseline True
+SVG recoloured -> exit 1 expect non-zero
+Android icon colour changed -> exit 1 expect non-zero
+Mark tinted -> exit 1 expect non-zero
+restored -> exit 0 expect zero
+RED-GREEN verified: icon colour drift, launcher colour drift and a tinted mark are all caught
