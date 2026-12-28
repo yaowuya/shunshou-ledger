@@ -419,11 +419,6 @@ class _EntryPageState extends State<EntryPage> {
           final compact = box.maxHeight < (showQueue ? 810 : 710);
           final short = box.maxHeight < 610;
           final tight = showQueue && box.maxHeight < 582;
-          // 数字键盘按屏幕高度取键高，分类块相应收紧，两块随屏幕同步缩放。
-          // 已记回执占位时键盘略收，保证分类末排仍能直接点到。
-          final keyHeight =
-              (MediaQuery.sizeOf(context).height * .078 * (showQueue ? .9 : 1))
-                  .clamp(40.0, 60.0);
           final spacing = tight
               ? 3.0
               : short
@@ -439,6 +434,10 @@ class _EntryPageState extends State<EntryPage> {
               ? (showQueue ? 764.0 : 640.0)
               : (showQueue ? 554.0 : 520.0);
           final h = math.max(box.maxHeight, minH);
+          // 按扣除安全区后的可用高度取键高，避免真机状态栏占高后挤压分类块。
+          // 先限幅再按回执收一成，高屏出现已记栏时也能把空间还给分类网格。
+          final baseKey = (h * .069).clamp(36.0, 50.0);
+          final keyHeight = (baseKey * (showQueue ? .9 : 1)).clamp(36.0, 50.0);
           return SingleChildScrollView(
             child: SizedBox(
               height: h,
@@ -760,16 +759,16 @@ class _EntryPageState extends State<EntryPage> {
                           MediaQuery.viewInsetsOf(context).bottom == 0) {
                         _scheduleReveal(columns);
                       }
-                      final gutter = compact && box.maxHeight < 160
-                          ? 3.0
-                          : compact
+                      final gutter = !compact
+                          ? 8.0
+                          : box.maxHeight >= 154
                           ? 6.0
-                          : 8.0;
-                      // 分类块保持紧凑，把余量留给下方数字键盘。
-                      final maxCell = (MediaQuery.sizeOf(context).height * .09)
-                          .clamp(50.0, 76.0);
+                          : box.maxHeight >= 144
+                          ? 5.0
+                          : 4.0;
+                      // 留足格间距与行高，只在极短屏缓步收紧，避免分类块压扁。
                       final cellHeight = ((box.maxHeight - 2 * gutter) / 3)
-                          .clamp(42.0, maxCell);
+                          .clamp(42.0, 82.0);
                       return GridView.builder(
                         key: ValueKey(group),
                         controller: gridScroll,
@@ -796,12 +795,15 @@ class _EntryPageState extends State<EntryPage> {
     final active = c.id == selected?.id;
     final selectedFill = c.income ? colors.mist : colors.selectedTile;
     final selectedColor = c.income ? colors.accent : colors.selectedBorder;
-    final iconSize = (height * .46).clamp(22.0, 36.0);
+    final iconSize = (height * .48).clamp(23.0, 34.0);
+    final labelSize = (height * .22).clamp(11.0, 12.5);
+    final radius = (height * .22).clamp(11.0, 14.0);
+    final badgeSize = height < 56 ? 14.0 : 15.0;
     return Semantics(
       button: true,
       selected: active,
       child: Panel(
-        radius: 15,
+        radius: radius,
         padding: const EdgeInsets.symmetric(horizontal: 4),
         color: active ? selectedFill : colors.canvas,
         border: active ? selectedColor : Colors.transparent,
@@ -813,15 +815,19 @@ class _EntryPageState extends State<EntryPage> {
               Positioned(
                 top: 3,
                 right: 0,
-                child: DecoratedBox(
+                child: Container(
+                  width: badgeSize,
+                  height: badgeSize,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: colors.action,
+                    color: selectedColor,
                     shape: BoxShape.circle,
+                    border: Border.all(color: selectedFill),
                   ),
                   child: Icon(
                     Icons.check_rounded,
-                    size: 14,
-                    color: colors.onAction,
+                    size: badgeSize - 5,
+                    color: colors.onAccent,
                   ),
                 ),
               ),
@@ -829,7 +835,7 @@ class _EntryPageState extends State<EntryPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CatIcon(c.icon, size: iconSize),
-                gap(height < 56 ? 2 : 4),
+                gap(height < 56 ? 2 : 3),
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -840,8 +846,8 @@ class _EntryPageState extends State<EntryPage> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13,
-                          height: 1.24,
+                          fontSize: labelSize,
+                          height: 1.15,
                           color: active ? selectedColor : colors.ink,
                           fontWeight: active
                               ? FontWeight.w700
@@ -1020,11 +1026,12 @@ class _EntryPageState extends State<EntryPage> {
       Color? utilityColor,
       VoidCallback? action,
       double? height,
+      double? radius,
       Color? bg,
       Color? fg,
     }) => Panel(
       onTap: busy ? null : action ?? () => press(k),
-      radius: 13,
+      radius: radius ?? 11,
       padding: EdgeInsets.zero,
       color: bg ?? utilityColor ?? colors.surface,
       border: bg ?? colors.line,
@@ -1032,15 +1039,19 @@ class _EntryPageState extends State<EntryPage> {
         height: height ?? h,
         child: Center(
           child: k == 'back'
-              ? const Icon(
+              ? Icon(
                   Icons.backspace_outlined,
                   semanticLabel: '退格',
                   size: 20,
+                  color: fg ?? colors.ink,
                 )
               : Text(
                   k,
-                  style: (k.length == 1 ? colors.figure(17) : colors.strong)
-                      .copyWith(color: fg ?? colors.ink),
+                  style:
+                      (k.length == 1
+                              ? colors.figure((h * .40).clamp(17.0, 20.0))
+                              : colors.strong)
+                          .copyWith(color: fg ?? colors.ink),
                 ),
         ),
       ),
@@ -1080,11 +1091,16 @@ class _EntryPageState extends State<EntryPage> {
                   spacing: 4,
                   children: [
                     Expanded(
-                      child: button('+', utilityColor: colors.operatorKey),
+                      child: button(
+                        '+',
+                        radius: 10,
+                        utilityColor: colors.operatorKey,
+                      ),
                     ),
                     Expanded(
                       child: button(
                         '−',
+                        radius: 10,
                         utilityColor: colors.operatorKey,
                         action: () => press('-'),
                       ),
@@ -1103,12 +1119,13 @@ class _EntryPageState extends State<EntryPage> {
                           ? '保存'
                           : '返回',
                       height: h * 2 + gutter + 2,
+                      utilityColor: colors.pale,
                       action: save,
                       bg: pending
                           ? colors.accent
                           : ready
                           ? colors.entryAction
-                          : colors.pale,
+                          : null,
                       fg: pending
                           ? colors.onAccent
                           : ready

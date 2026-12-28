@@ -495,7 +495,7 @@ class _DavFormState extends State<_DavForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '使用服务商提供的应用密码。连接信息只存于本机安全存储。保存时仅测试目录，不上传账本，自动上传默认关闭。',
+            '使用服务商提供的应用密码，填写已创建的子目录（如坚果云需先建文件夹，不能填 /dav/ 根目录）。连接信息只存于本机安全存储。保存时仅测试目录，不上传账本，自动上传默认关闭。',
             style: colors.small,
           ),
           gap(16),

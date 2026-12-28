@@ -53,8 +53,10 @@ class WebDavClient {
         '<propfind xmlns="DAV:"><prop><resourcetype/></prop></propfind>',
       ),
     );
-    if (response.statusCode != 207 ||
-        !await _isCollection(response, account.directory)) {
+    if (response.statusCode != 207) {
+      throw WebDavException('目录测试失败（HTTP ${response.statusCode}），请确认目录地址');
+    }
+    if (!await _isCollection(response, account.directory)) {
       throw const WebDavException('请确认 WebDAV 目录已存在且可访问');
     }
   });
@@ -80,11 +82,19 @@ class WebDavClient {
       request.headers.set(HttpHeaders.ifNoneMatchHeader, '*');
       request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
       final response = await _send(account, request, bytes);
-      if (response.statusCode == 412) {
+      final status = response.statusCode;
+      if (status == 412) {
         throw const WebDavException('同名备份已存在，未覆盖');
       }
-      if (![200, 201, 204].contains(response.statusCode)) {
-        throw const WebDavException('备份上传失败，请检查目录权限');
+      if (![200, 201, 204].contains(status)) {
+        throw WebDavException(switch (status) {
+          404 || 409 => '上传失败（HTTP $status），请确认目标子目录已存在且不要填根目录',
+          405 => '上传失败（HTTP 405），此目录不允许直接上传，请改填已创建的子目录',
+          423 => '上传失败（HTTP 423），云端目录或文件被锁定，请稍后重试',
+          429 || 503 => '上传失败（HTTP $status），服务器繁忙或限流，请稍后重试',
+          507 => '上传失败（HTTP 507），云端存储空间不足',
+          _ => '备份上传失败（HTTP $status），请检查目标子目录和服务器设置',
+        });
       }
     });
   }
@@ -106,8 +116,11 @@ class WebDavClient {
     if (status >= 300 && status < 400) {
       throw const WebDavException('请使用无需重定向的 HTTPS 目录');
     }
-    if (status == 401 || status == 403) {
-      throw const WebDavException('请检查账号、应用密码及目录权限');
+    if (status == 401) {
+      throw const WebDavException('账号或应用密码不正确（HTTP 401）');
+    }
+    if (status == 403) {
+      throw const WebDavException('没有此目录的操作权限（HTTP 403），请确认不是根目录且有写入权限');
     }
     return response;
   }

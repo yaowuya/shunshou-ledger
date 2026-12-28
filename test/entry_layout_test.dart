@@ -139,7 +139,7 @@ void main() {
     await open(t, const Size(360, 616));
     expect(find.text('常用 · 12'), findsOneWidget);
     expect(items.hitTestable(), findsNWidgets(12));
-    expect(t.getSize(items.first).height, greaterThanOrEqualTo(46));
+    expect(t.getSize(items.first).height, greaterThanOrEqualTo(52));
     final last = t
         .widget<Text>(
           find.descendant(of: items.last, matching: find.byType(Text)),
@@ -151,8 +151,7 @@ void main() {
     await tap(t, '保存');
     expect(store.book.cat(store.book.rows.first.categoryId).name, last);
     expect(items.hitTestable(), findsNWidgets(12));
-    // 分类块收紧后仍保持可点高度：设计下限 42，十二格无需翻页。
-    expect(t.getSize(items.last).height, greaterThanOrEqualTo(42));
+    expect(t.getSize(items.last).height, greaterThanOrEqualTo(48));
     expect(find.text('已记 1 笔'), findsOneWidget);
     await t.pump(const Duration(seconds: 2));
     expect(t.takeException(), isNull);

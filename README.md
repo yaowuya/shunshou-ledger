@@ -2,7 +2,7 @@
 
 用 Flutter 实现的离线个人记账应用。首次打开会创建空的「家庭账本」，收支均为零，月预算未设置。可以直接开始记录，或进入「设置 → 当前账本 → 新建」另建账本。预算、流水、分类和备份按账本独立保存。
 
-[1.3.2 记一笔默认餐别与版面验证](docs/verification/1.3.2/README.md) · [1.3.1 记账入口与账本标识验证](docs/verification/1.3.1/README.md) · [1.3.0 组件、主题与 MuMu 验证](docs/verification/1.3.0/README.md) · [1.2.0 分层、统计与备份验证](docs/verification/1.2.0/README.md) · [设计与交互](docs/设计与交互.md) · [1.1.0 主题、性能与 MuMu 验证](docs/verification/1.1.0/README.md) · [1.0.2 操作走查和验证](docs/verification/1.0.2/README.md) · [Stitch 设计归档](docs/stitch/README.md) · [1.0.1 验证与截图](docs/verification/1.0.1/README.md) · [1.0.0 历史记录](docs/verification/README.md)
+[1.3.3 记一笔版面精修与 WebDAV 诊断验证](docs/verification/1.3.3/README.md) · [1.3.2 记一笔默认餐别与版面验证](docs/verification/1.3.2/README.md) · [1.3.1 记账入口与账本标识验证](docs/verification/1.3.1/README.md) · [1.3.0 组件、主题与 MuMu 验证](docs/verification/1.3.0/README.md) · [1.2.0 分层、统计与备份验证](docs/verification/1.2.0/README.md) · [设计与交互](docs/设计与交互.md) · [1.1.0 主题、性能与 MuMu 验证](docs/verification/1.1.0/README.md) · [1.0.2 操作走查和验证](docs/verification/1.0.2/README.md) · [Stitch 设计归档](docs/stitch/README.md) · [1.0.1 验证与截图](docs/verification/1.0.1/README.md) · [1.0.0 历史记录](docs/verification/README.md)
 
 ## 操作
 

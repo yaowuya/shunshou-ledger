@@ -304,6 +304,47 @@ void main() {
     );
   });
 
+  test('错误提示区分常见 HTTP 状态码且不泄露敏感信息', () async {
+    for (final (status, keyword) in [
+      (401, '应用密码'),
+      (403, '根目录'),
+      (404, '子目录'),
+      (405, '不允许直接上传'),
+      (409, '子目录'),
+      (423, '锁定'),
+      (429, '限流'),
+      (503, '限流'),
+      (507, '空间不足'),
+      (500, 'HTTP 500'),
+    ]) {
+      await expectLater(
+        _Http(status).client.upload(_account(), filename, bytes),
+        throwsA(
+          isA<WebDavException>().having(
+            (e) => e.message,
+            '$status 提示',
+            allOf(
+              contains('$status'),
+              contains(keyword),
+              isNot(contains(RegExp('示例|dav.example|机密|Authorization|Basic'))),
+            ),
+          ),
+        ),
+        reason: '$status',
+      );
+    }
+    await expectLater(
+      _Http(405).client.test(_account()),
+      throwsA(
+        isA<WebDavException>().having(
+          (e) => e.message,
+          '目录探测状态码',
+          contains('HTTP 405'),
+        ),
+      ),
+    );
+  });
+
   test('证书错误和请求超时均安全报错并强制关闭连接', () async {
     for (final http in [
       _Http(201)

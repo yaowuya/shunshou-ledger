@@ -1,4 +1,4 @@
-"""Build a new, separately installable Flutter package without changing the checkout."""
+"""Build a separately installable Flutter acceptance package without changing the checkout."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -49,5 +49,5 @@ def build(tag):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('tag', help='新验收包的后缀，如 uat01')
+    parser.add_argument('tag', help='复用的验收包后缀，如 uat01（同一模拟器只保留一个）')
     build(parser.parse_args().tag)

@@ -1,4 +1,4 @@
-"""Install only a fresh acceptance package on an explicitly selected local emulator."""
+"""Install or update the single acceptance package on an explicitly selected local emulator."""
 import argparse
 from datetime import datetime
 from hashlib import sha256
@@ -29,12 +29,20 @@ package = re.match(r"package: name='(com\.shunshou\.shunshou_ledger\.uat[0-9a-z]
 if not package or "application-label:'顺手记验收'" not in badging:
     parser.error('包名或显示名称不符合验收包规则')
 name = package.group(1)
-if output(*adb, 'shell', 'pm', 'list', 'packages', name):
-    parser.error('验收包已存在，请换新后缀。不会覆盖安装或清除已有数据')
+installed = [
+    line.removeprefix('package:').strip()
+    for line in output(*adb, 'shell', 'pm', 'list', 'packages', 'com.shunshou.shunshou_ledger.uat').splitlines()
+    if line.strip().startswith('package:')
+]
+others = [p for p in installed if p != name]
+if others:
+    parser.error('模拟器已存在其他验收包 ' + ', '.join(others) + '；只更新同一个验收包，不再并排安装多个副本')
+updating = name in installed
 with zipfile.ZipFile(args.apk) as archive:
     if archive.testzip() is not None or not archive.getinfo('lib/x86_64/libapp.so').file_size:
         parser.error('验收包损坏或缺少 x86_64')
 info = [datetime.now().astimezone().isoformat(timespec='seconds'),
+        'mode: update (-r)' if updating else 'mode: fresh install',
         'APK SHA256 ' + sha256(args.apk.read_bytes()).hexdigest(),
         *(x for x in badging.splitlines() if x.startswith(('package:', 'sdkVersion:', 'targetSdkVersion:',
                                                          'uses-permission:', 'application-label:'))),
@@ -42,7 +50,8 @@ info = [datetime.now().astimezone().isoformat(timespec='seconds'),
         output(*adb, 'shell', 'wm', 'size'), output(*adb, 'shell', 'wm', 'density')]
 args.out.mkdir(parents=True, exist_ok=True)
 with (args.out / 'install.txt').open('x', encoding='utf-8') as log:
-    info.append(output(*adb, 'install', args.apk))
+    install_cmd = [*adb, 'install', *(('-r',) if updating else ()), args.apk]
+    info.append(output(*install_cmd))
     info.append(output(*adb, 'shell', 'pm', 'list', 'packages', name))
     print(*info, sep='\n', file=log)
     print(*info, sep='\n')
