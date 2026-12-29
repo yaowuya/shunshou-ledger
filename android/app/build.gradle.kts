@@ -39,7 +39,7 @@ android {
         val name = defines["BAIDU_APP_NAME"].orEmpty()
         // Keep the App Link off whenever BaiduConfig.parse would disable binding in Dart.
         val enabled = host.length <= 253 && host.matches(
-            Regex("""(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}"""),
+            Regex("""(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]"""),
         ) && defines["BAIDU_APP_KEY"].orEmpty().matches(Regex("[a-zA-Z0-9_-]{1,128}")) &&
             name.isNotEmpty() && name == name.trim() && !name.startsWith('.') && !name.endsWith('.') &&
             name.toByteArray(Charsets.UTF_8).size <= 255 &&

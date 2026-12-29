@@ -23,6 +23,8 @@ class WebDavVault {
   const WebDavVault();
 
   static const _storage = FlutterSecureStorage(
+    // 读写失败应报告给当前账本，不让插件重置共享存储中的其他网盘凭据。
+    aOptions: AndroidOptions(resetOnError: false),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.unlocked_this_device,
     ),

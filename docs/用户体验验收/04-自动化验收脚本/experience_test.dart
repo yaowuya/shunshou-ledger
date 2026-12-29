@@ -7,6 +7,7 @@ import 'package:shunshou_ledger/main.dart';
 import 'package:shunshou_ledger/application/ledger_store.dart';
 import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
+import 'bill_checks.dart';
 import 'navigation.dart';
 
 void main() {
@@ -55,10 +56,7 @@ void main() {
     expect(find.text('剩余 ¥${100 - expense}.00'), findsOneWidget);
     expect(find.text('¥$expense.00'), findsWidgets);
     await tap(t, '$count 笔 ›');
-    expect(
-      find.text('共 $count 笔 · 支出 ¥$expense.00 · 收入 +¥200.00'),
-      findsOneWidget,
-    );
+    expectBillSummary('共 $count 笔 · 支出 ¥$expense.00 · 收入 +¥200.00');
     await back(t);
     await steps(t, ['统计', '本月', '收支结余']);
     expect(find.text('+¥$net.00'), findsWidgets);
@@ -199,23 +197,23 @@ void main() {
     }
     await t.pumpAndSettle();
     await tap(t, '生活开支');
-    expect(find.text('共 2 笔 · 支出 ¥20.00'), findsOneWidget);
-    final tags = t
-        .widgetList<Pill>(find.byType(Pill))
-        .where((p) => p.label == '生活开支')
-        .toList();
-    if (tags.length > 1) {
-      await t.ensureVisible(find.text('生活开支').last);
-      await t.pumpAndSettle();
-      await t.tap(find.text('生活开支').last);
-      await t.pumpAndSettle();
-      expect(find.text('共 1 笔 · 支出 ¥10.00'), findsOneWidget);
-      debugPrint('同名筛选数量 ${tags.length}，按选择状态分别为 ${tags.map((e) => e.active)}');
-    }
-    expect(
-      tags.length,
-      lessThanOrEqualTo(1),
-      reason: '两个选择范围不同的分类标签都叫生活开支，用户无法从名称区分',
-    );
+    expectBillSummary('共 2 笔 · 支出 ¥20.00');
+    final combined = find.widgetWithText(Pill, '生活＋购物');
+    final single = find.widgetWithText(Pill, '生活开支');
+    expect(combined.hitTestable(), findsOneWidget);
+    expect(t.widget<Pill>(combined).active, isTrue);
+    expect(single, findsNothing);
+    await showBillFilters(t);
+    expect(t.widget<Pill>(combined).active, isTrue);
+    expect(single, findsOneWidget);
+    expect(t.widget<Pill>(single).active, isFalse);
+    await t.ensureVisible(single);
+    await t.pumpAndSettle();
+    await tap(t, '生活开支');
+    expect(combined, findsNothing);
+    expect(t.widget<Pill>(single).active, isTrue);
+    expectBillSummary('共 1 笔 · 支出 ¥10.00');
+    expect(find.text('买菜'), findsOneWidget);
+    expect(find.text('超市购物'), findsNothing);
   });
 }

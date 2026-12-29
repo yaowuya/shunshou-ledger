@@ -50,6 +50,14 @@ flutter test --no-pub -r expanded tool/ledger_benchmark_test.dart
 dart --packages=.dart_tool/package_config.json tool/check_ledger_sample.dart
 ```
 
+**百度登录版**：先按[接入指南](网盘直传接入.md#纯-app-构建配置开发者一次性完成)完成平台登记、域名关联，在仓库根目录准备不入库的 `baidu-public.local.json`。设置 `ANDROID_HOME` 并安装 Android SDK Command-line Tools（latest）。使用[专用打包命令](../tool/build_baidu_apk.dart)，配置缺失、填入文档示例或 APK 没有预期回调时命令失败，不得发布。
+
+```powershell
+dart run tool/build_baidu_apk.dart
+```
+
+**离线版**：以下普通构建不会读取上述文件，不启用百度网盘登录。
+
 ```powershell
 flutter build apk --release --no-pub
 ```
@@ -62,6 +70,7 @@ APK 输出在 `build/app/outputs/flutter-apk/`。本地验收使用 Flutter 模�
 
 ## 版本验证
 
+- [1.4.1：明细筛选、网盘改动与本地 Android 安装包](verification/1.4.1/README.md)
 - [1.4.0：交互主题、应用截图与 Android 安装包](verification/1.4.0/README.md) · [交互测试和用例索引](用户体验验收/05-验收执行记录/studio-native-final/README.md) · [设计对照](用户体验验收/07-截图与验证证据/StudioNative/README.md)
 - [1.3.3：录入与 WebDAV](verification/1.3.3/README.md) · [1.3.2：默认餐别与布局](verification/1.3.2/README.md) · [1.3.1：记账入口与标识](verification/1.3.1/README.md) · [1.3.0：组件与主题](verification/1.3.0/README.md)
 - [1.2.0：分层、统计与备份](verification/1.2.0/README.md) · [1.1.0：主题与性能](verification/1.1.0/README.md) · [1.0.2](verification/1.0.2/README.md) · [1.0.1](verification/1.0.1/README.md) · [1.0.0](verification/README.md)

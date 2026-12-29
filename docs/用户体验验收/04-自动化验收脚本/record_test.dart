@@ -8,11 +8,13 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'bill_checks.dart';
 import 'navigation.dart';
 
 import 'package:shunshou_ledger/domain/backup.dart';
 import 'package:shunshou_ledger/data/local/backup_files.dart';
 import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/bills/studio_bills.dart';
 import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
@@ -1627,7 +1629,7 @@ void main() {
       checkBill(r, '早餐', 800);
       checkRow(r, '¥8.00');
     }
-    expect(label('共 2 笔 · 支出 ¥16.00'), findsOneWidget);
+    expectBillSummary('共 2 笔 · 支出 ¥16.00');
   });
   scenario('B140 新增短提示期间可继续输入且提示会消失', () async {
     await choose('买菜');
@@ -2366,19 +2368,20 @@ void main() {
     () async {
       await tap('明细');
       await tap('收入');
-      await tap('筛选');
-      await tap('本月');
-      final search = find.byKey(const ValueKey('bills-search'));
-      final editor = under(search, find.byType(EditableText));
-      await t.enterText(search, '奖金');
+      await chooseBillPeriod(t, '本月');
+      await showBillFilters(t);
+      final editor = under(billSearch, find.byType(EditableText));
+      await t.enterText(billSearch, '奖金');
       await t.pumpAndSettle();
-      await tap('收起');
+      await hideBillFilters(t);
       await tap('记一笔');
       await choose('打车');
       await save('6');
       await tap('返回');
       expect(active('收入'), isTrue);
-      expect(label('本月'), findsNothing);
+      expect(find.byTooltip('筛选').hitTestable(), findsOneWidget);
+      expect(label('全部分类'), findsNothing);
+      expect(label('按时间 ↓'), findsNothing);
       expect(
         under(find.byTooltip('移除日期筛选'), label('本月至今')).hitTestable(),
         findsOneWidget,
@@ -2387,15 +2390,22 @@ void main() {
         under(find.byTooltip('移除收支筛选'), label('仅收入')).hitTestable(),
         findsOneWidget,
       );
-      expect(search.hitTestable(), findsOneWidget);
+      expect(billSearch.hitTestable(), findsOneWidget);
       expect(controller(editor).text, '奖金');
-      expect(label('共 1 笔 · 收入 +¥8.00'), findsOneWidget);
+      expectBillSummary('共 1 笔 · 收入 +¥8.00');
       expect(label('奖金收入'), findsOneWidget);
       expect(label('打车'), findsNothing);
-      await tap('筛选');
-      expect(active('本月'), isTrue);
+      await showBillFilters(t);
+      await hit(find.byTooltip('选择范围'));
+      final choices = t.widgetList<StudioRangeChoice>(
+        find.byType(StudioRangeChoice),
+      );
+      expect(choices.where((c) => c.selected).map((c) => c.title), ['本月']);
+      await back();
       expect(controller(editor).text, '奖金');
       await tap('重置筛选');
+      expectBillPeriod('全部日期', 4);
+      expectBillSummary('共 4 笔 · 支出 ¥6.00 · 收入 +¥22.00');
       expect(controller(editor).text, isEmpty);
       expect(find.byTooltip('移除日期筛选'), findsNothing);
       expect(find.byTooltip('移除收支筛选'), findsNothing);
@@ -2584,7 +2594,7 @@ void main() {
     await fromEntryToBills();
     checkRow(rows().first, '¥9.00');
     checkRow(rows().last, '¥8.00');
-    expect(label('共 2 笔 · 支出 ¥17.00'), findsOneWidget);
+    expectBillSummary('共 2 笔 · 支出 ¥17.00');
   }, disk: true);
 
   // 使用逻辑像素的模拟视窗核对布局和交互。字体观感及系统读屏另需设备验收。
@@ -2967,9 +2977,8 @@ void main() {
     await detail(rows().single);
     await checkDetailDate(prior);
     await back();
-    await tap('筛选');
-    await tap('本月');
-    expect(label('共 0 笔 · 支出 ¥0.00'), findsOneWidget);
+    await chooseBillPeriod(t, '本月');
+    expectBillSummary('共 0 笔 · 支出 ¥0.00');
     expect(find.byKey(ValueKey(id)), findsNothing);
   });
 }

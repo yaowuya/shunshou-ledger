@@ -4,9 +4,16 @@ import 'package:characters/characters.dart';
 
 /// 只承载本地文案，不能把包含令牌的 URL、异常原文或服务端响应带入界面。
 class BaiduError implements Exception {
-  const BaiduError(this.message, {this.expired = false});
+  const BaiduError(
+    this.message, {
+    this.expired = false,
+    this.reauthorize = false,
+  });
   final String message;
   final bool expired;
+
+  /// 权限不足时允许重新登录，但不能将尚未确认失效的凭据删除。
+  final bool reauthorize;
 }
 
 /// 软件应用的公开信息。纯客户端使用简化授权，不需要也不接受开发者密钥。
@@ -15,18 +22,22 @@ class BaiduConfig {
   final String appKey, appName;
   final Uri redirect;
 
+  /// 网盘客户端显示的应用专属目录，末级名称须与上传时的 /apps/{appName} 一致。
+  String get backupDirectory => '我的应用数据/$appName';
+
   static final current = parse(
     const String.fromEnvironment('BAIDU_APP_KEY'),
     const String.fromEnvironment('BAIDU_APP_NAME'),
     const String.fromEnvironment('BAIDU_REDIRECT_HOST'),
   );
 
+  /// 校验三项公开参数，域名仅接受小写 DNS 标签，不含协议、端口或路径。
   static BaiduConfig? parse(String key, String name, String host) {
     if (!RegExp(r'^[a-zA-Z0-9_-]{1,128}$').hasMatch(key) ||
         !validAppName(name) ||
         host.length > 253 ||
         !RegExp(
-          r'^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$',
+          r'^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$',
         ).hasMatch(host)) {
       return null;
     }
@@ -46,7 +57,7 @@ class BaiduConfig {
 class BaiduToken {
   BaiduToken(this.value, this.expiresAt) {
     if (!RegExp(r'^[\x21-\x7e]{1,4096}$').hasMatch(value)) {
-      throw const BaiduError('百度授权凭据无效，请重新绑定');
+      throw const BaiduError('百度授权凭据无效，请重新登录');
     }
   }
   final String value;

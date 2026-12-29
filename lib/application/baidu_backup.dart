@@ -21,11 +21,19 @@ class BaiduStatus {
       _authorizing = false,
       _invalid = false;
   bool _pendingReceipt = false;
-  int _revision = 0;
-  String? _error;
+  int _revision = 0, _readSession = 0;
+  BaiduError? _error;
 
   int get revision => _revision;
-  String? get error => expired && !_invalid ? '授权已失效，请重新绑定。' : _error;
+
+  /// 仅返回可显示给用户的文案，不暴露平台异常或授权数据。
+  String? get error => expired && !_invalid ? '授权已失效，请重新登录。' : _error?.message;
+
+  /// 权限异常也需要重新登录，但不代表现有连接已过期或应被删除。
+  bool get needsLogin => expired || _error?.reauthorize == true;
+
+  /// 官方回跳后仍需向百度核验身份；此时可以取消，但尚未绑定。
+  bool get checkingUser => _authorizing && _request != null;
   BaiduUser? get user => _connection?.user;
   String? get lastUpload => _connection?.lastUpload;
   String? get fileId => _connection?.fileId;
@@ -96,23 +104,32 @@ class BaiduBackups extends ChangeNotifier {
     if (_disposed || state._loaded || state.busy) return;
     final revision = state.revision;
     final session = _session;
-    bool current() =>
-        !_disposed &&
-        session == _session &&
-        !state.busy &&
-        !state._loaded &&
-        state.revision == revision;
+    state._readSession = session;
+    BaiduConnection? saved;
+    BaiduError? error;
     try {
-      final saved = await _vault
-          .read(book.id)
+      // 面板在 initState 触发读取。安全存储同步抛错时也要等当前构建结束后通知。
+      saved = await Future.sync(() => _vault.read(book.id))
           .timeout(const Duration(seconds: 10));
-      if (!current()) return;
+    } catch (e) {
+      error = e is BaiduError ? e : const BaiduError('无法读取本账本的百度授权，请解锁设备后重试');
+    }
+    if (_disposed ||
+        state.busy ||
+        state._loaded ||
+        state.revision != revision ||
+        state._readSession != session) {
+      return;
+    }
+    if (session != _session) {
+      // 独立的面板读取不一定有前台批次接手；丢弃旧凭据，但留下重试入口。
+      state._error ??= const BaiduError('百度授权读取已中断，请重新读取');
+    } else if (error != null) {
+      state._error = error;
+    } else {
       state._connection = saved;
       state._loaded = true;
       state._error = null;
-    } catch (e) {
-      if (!current()) return;
-      state._error = e is BaiduError ? e.message : '无法读取本账本的百度授权，请解锁设备后重试';
     }
     _notify();
   }
@@ -132,7 +149,9 @@ class BaiduBackups extends ChangeNotifier {
     state._request?.close();
   }
 
-  /// 首次授权仅确认身份。用户在官方页面返回后还须核对本账本与目标账号。
+  /// 核验官方授权对应的账号后，按 [confirm] 的决定保存本账本的绑定。
+  /// 需先成功 [load]。在开始安全存储写入前，取消或离开发起页面仍可放弃。
+  /// 写入开始后只等待落盘结果，不启动上传。
   Future<void> bind(
     Book book, {
     required Future<bool> Function(BaiduUser) confirm,
@@ -141,6 +160,9 @@ class BaiduBackups extends ChangeNotifier {
     final state = status(book);
     if (_disposed || state.busy || _binding != null) {
       throw const BaiduError('正在处理百度授权，请稍后再试');
+    }
+    if (!state.loaded) {
+      throw const BaiduError('请先读取当前账本的百度授权');
     }
     _binding = state;
     final revision = ++state._revision;
@@ -155,6 +177,7 @@ class BaiduBackups extends ChangeNotifier {
       if (grant == null || !current()) return;
       final session = _session;
       final api = state._request = _api();
+      _notify();
       final BaiduUser user;
       try {
         user = await api.user(grant.value);
@@ -169,7 +192,7 @@ class BaiduBackups extends ChangeNotifier {
         return;
       }
       if (session != _session || !grant.expiresAt.isAfter(_clock())) {
-        throw const BaiduError('授权已中断，请重新绑定');
+        throw const BaiduError('授权已中断，请重新登录');
       }
       await _change(book, BaiduConnection(user, grant));
     } finally {
@@ -179,7 +202,11 @@ class BaiduBackups extends ChangeNotifier {
     }
   }
 
-  Future<void> _change(Book book, BaiduConnection? next) async {
+  Future<void> _change(
+    Book book,
+    BaiduConnection? next, {
+    bool keepAuthorizationError = false,
+  }) async {
     final state = status(book);
     if (_disposed || state._changing) throw const BaiduError('正在保存百度设置，请稍后');
     state._changing = true;
@@ -192,7 +219,10 @@ class BaiduBackups extends ChangeNotifier {
       state._pendingReceipt = false;
       state._invalid = false;
       state._loaded = true;
-      state._error = null;
+      // 改自动备份开关没有刷新凭据，不能清除原账号的重新登录入口。
+      if (!keepAuthorizationError || state._error?.reauthorize != true) {
+        state._error = null;
+      }
     } catch (_) {
       throw const BaiduError('百度设置未保存，请检查设备安全存储');
     } finally {
@@ -207,6 +237,7 @@ class BaiduBackups extends ChangeNotifier {
     return _change(book, null);
   }
 
+  /// 改动当前绑定的每日备份许可，不上传文件，也不重置权限错误。
   Future<void> setAutomatic(Book book, bool enabled) {
     final state = status(book);
     final connection = state._connection;
@@ -216,7 +247,11 @@ class BaiduBackups extends ChangeNotifier {
         (enabled && state.busy)) {
       throw const BaiduError('请先绑定有效的百度网盘账号');
     }
-    return _change(book, connection.withAutomatic(enabled));
+    return _change(
+      book,
+      connection.withAutomatic(enabled),
+      keepAuthorizationError: true,
+    );
   }
 
   /// 授权版本必须与打开瞬间一致。授权、上传或安全存储的失败不影响本地或 WebDAV。
@@ -245,8 +280,8 @@ class BaiduBackups extends ChangeNotifier {
     } catch (error) {
       if (current()) {
         state._error = error is BaiduError
-            ? error.message
-            : '百度备份未完成，请检查安全存储或本地快照';
+            ? error
+            : const BaiduError('百度备份未完成，请检查安全存储或本地快照');
         _notify();
       }
     }
@@ -258,7 +293,7 @@ class BaiduBackups extends ChangeNotifier {
     final state = status(book);
     final connection = state._connection;
     if (_disposed || state.busy || connection == null || state.expired) {
-      throw const BaiduError('百度授权不可用，请重新绑定');
+      throw const BaiduError('百度授权不可用，请重新登录');
     }
     final revision = state.revision;
     final session = _session;
@@ -266,7 +301,7 @@ class BaiduBackups extends ChangeNotifier {
         !_disposed && session == _session && revision == state.revision;
     void guard() {
       if (!active()) throw const BaiduError('百度备份已中断');
-      if (state.expired) throw const BaiduError('百度授权已过期，请重新绑定', expired: true);
+      if (state.expired) throw const BaiduError('百度授权已过期，请重新登录', expired: true);
     }
 
     final api = state._request = _api();
@@ -280,7 +315,7 @@ class BaiduBackups extends ChangeNotifier {
       final user = await api.user(token);
       guard();
       if (user.uk != connection.user.uk) {
-        throw const BaiduError('百度账号已变化，请重新绑定', expired: true);
+        throw const BaiduError('百度账号已变化，请重新登录', expired: true);
       }
       final name = daily == null
           ? 'Shunshou_${isoDay(now)}_${uid()}.json'
@@ -314,13 +349,14 @@ class BaiduBackups extends ChangeNotifier {
           try {
             await _vault.save(book.id, null);
           } catch (_) {
-            state._error = '授权已失效，本机凭据未能移除，请解锁后解绑';
-            throw BaiduError(state._error!);
+            const error = BaiduError('授权已失效，本机凭据未能移除，请解锁后解绑');
+            state._error = error;
+            throw error;
           } finally {
             state._changing = false;
           }
         }
-        state._error = e.message;
+        state._error = e;
       }
       rethrow;
     } catch (_) {

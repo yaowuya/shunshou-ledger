@@ -187,17 +187,6 @@ class _BackupPageState extends State<BackupPage> {
                 current: () => _current,
               ),
               gap(14),
-              Panel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('夸克网盘', style: colors.strong),
-                    gap(6),
-                    Text('暂不支持账号绑定和直接上传。', style: colors.small),
-                  ],
-                ),
-              ),
-              gap(14),
               _remote(state),
               gap(14),
               Panel(

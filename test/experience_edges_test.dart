@@ -64,12 +64,16 @@ void main() {
     await t.pumpAndSettle();
     await tap(t, '生活开支');
     expect(find.text('生活＋购物'), findsOneWidget);
+    await t.tap(find.byTooltip('筛选'));
+    await t.pumpAndSettle();
     expect(find.text('生活开支'), findsOneWidget);
-    expect(find.text('共 2 笔 · 支出 ¥20.00'), findsOneWidget);
+    expect(find.text('共 2 笔'), findsOneWidget);
+    expect(find.text('支出 ¥20.00'), findsOneWidget);
     await t.ensureVisible(find.text('生活开支'));
     await t.pumpAndSettle();
     await tap(t, '生活开支');
-    expect(find.text('共 1 笔 · 支出 ¥10.00'), findsOneWidget);
+    expect(find.text('共 1 笔'), findsOneWidget);
+    expect(find.text('支出 ¥10.00'), findsOneWidget);
   });
 
   testWidgets('确认备注后返回可继续填写或放弃，只在明确保存时入账', (t) async {

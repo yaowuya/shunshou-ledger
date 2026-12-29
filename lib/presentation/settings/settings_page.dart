@@ -308,7 +308,7 @@ class _SettingsState extends State<SettingsPage> {
       final baidu = backups.baidu?.status(book);
       final problem =
           status.localError ??
-          (baidu?.expired == true ? '百度网盘授权已失效，请重新绑定' : baidu?.error) ??
+          (baidu?.expired == true ? '百度网盘授权已失效，请重新登录' : baidu?.error) ??
           status.remoteError;
       final detail =
           problem ??

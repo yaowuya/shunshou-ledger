@@ -8,10 +8,12 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'bill_checks.dart';
 import 'navigation.dart';
 
 import 'package:shunshou_ledger/presentation/analytics/analytics_page.dart';
 import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/bills/studio_bills.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
 import 'package:shunshou_ledger/application/ledger_store.dart';
@@ -201,10 +203,15 @@ class ReportScreen {
     final a = from ?? monthStart, b = to ?? today;
     final range = a == b ? isoDay(a) : '${isoDay(a)} 至 ${isoDay(b)}';
     present('账单明细');
-    active(type);
-    active(category ?? '全部分类');
-    present('$range · ${ids.length} 笔');
-    present('共 ${ids.length} 笔 · $total');
+    selected(inside(find.byType(StudioBillFilters), find.text(type)));
+    final tag = find.byTooltip('移除分类筛选');
+    if (category == null) {
+      expect(tag, findsNothing);
+    } else {
+      selected(inside(tag, find.text(category)));
+    }
+    expectBillPeriod(range, ids.length);
+    expectBillSummary('共 ${ids.length} 笔 · $total');
     final actual = t.widget<BillList>(find.byType(BillList)).rows;
     expect(actual.map((r) => r.id), unorderedEquals(ids.map((i) => 'row$i')));
     if (ids.isEmpty) {
@@ -945,7 +952,8 @@ void _entryDates() {
   });
   scenario('D78 明细近七天带入纯日期面板', (s) async {
     await s.open([meal(8)], via: '明细');
-    await s.go(['筛选', '近7天', '自定义日期']);
+    await chooseBillPeriod(s.t, '近 7 天');
+    await chooseBillPeriod(s.t, '自定义日期');
     present('选择日期范围');
     absent('按月份范围');
     absent('按日期范围');
@@ -955,21 +963,37 @@ void _entryDates() {
   scenario('D79 明细单日只保留昨天的三餐支出', (s) async {
     final y = offset(-1);
     await s.open([meal(8, y), movie(20, y), meal(6)], via: '明细');
-    await s.go(['支出', '一日三餐', '筛选', '自定义日期']);
+    await s.tap('支出');
+    await showBillFilters(s.t);
+    await s.tap(pill('一日三餐'));
+    await hideBillFilters(s.t);
+    await chooseBillPeriod(s.t, '自定义日期');
     await s.turnTo(y);
     await s.go(['${y.day}', '确认范围']);
     s.bills([0], '支出 ¥8.00', from: y, to: y, category: '一日三餐');
+    final prefix = y.year == today.year ? '' : '${y.year} 年 ';
+    expect(
+      inside(
+        find.byTooltip('选择范围'),
+        find.text('$prefix${y.month} 月 ${y.day} 日'),
+      ),
+      findsOneWidget,
+    );
     present('早餐');
     absent('电影');
   });
   scenario('D80 明细清空未确认系统返回仍为本月收入', (s) async {
     await s.open([pay(500), pay(400, lastMonth), meal(8)], via: '明细');
-    await s.go(['收入', '筛选', '本月', '自定义日期', '清空']);
+    await s.tap('收入');
+    await chooseBillPeriod(s.t, '本月');
+    await chooseBillPeriod(s.t, '自定义日期');
+    await s.tap('清空');
     s.preview('请选择', '请选择');
     await s.back();
     absent('选择日期范围');
-    active('本月');
     s.bills([0], '收入 +¥500.00', from: monthStart, type: '收入');
+    await s.tap(find.byTooltip('选择范围'));
+    selected(inside(find.byType(StudioRangeChoice), find.text('本月')));
   });
 }
 
@@ -1897,6 +1921,8 @@ void _income() {
     await s.months(date(1));
     await s.go(['收入来源', '期间总收入']);
     s.bills([0, 1], '收入 +¥700.00', type: '收入', from: date(1), to: date(1, 31));
+    await showBillFilters(s.t);
+    active('全部分类');
   });
   scenario('D169 点进度条查跨年工资排除奖金', (s) async {
     await s.open([pay(300, lastYear), pay(400), item('奖金收入', 100)]);
@@ -2345,10 +2371,12 @@ void _returnTrips() {
       await s.tap(viaReset ? '重置筛选' : '明细');
       present('账单明细');
       active('全部');
-      active('全部分类');
+      expectBillPeriod('全部日期', 2);
       present('早餐');
       present('电影');
-      present('共 2 笔 · 支出 ¥28.00');
+      expectBillSummary('共 2 笔 · 支出 ¥28.00');
+      await showBillFilters(s.t);
+      active('全部分类');
       if (viaReset) {
         await s.tap(backButton);
         s.report(monthStart, today, 1, period: '本月', expense: '¥8.00');
@@ -2377,7 +2405,8 @@ void _returnTrips() {
   scenario('D205 修改下钻日期不污染原统计日期', (s) async {
     await s.open([meal(8, may8), movie(20, may9)]);
     await s.days(may8, may10);
-    await s.go(['期间总支出', '筛选', '自定义日期']);
+    await s.tap('期间总支出');
+    await chooseBillPeriod(s.t, '自定义日期');
     s.preview(isoDay(may8), isoDay(may10));
     await s.go(['9', '确认范围']);
     s.bills([1], '支出 ¥20.00', from: may9, to: may9);
@@ -2647,8 +2676,17 @@ void _returnTrips() {
     s.bills([0], '支出 ¥8.00', category: '早餐', from: monthStart);
     await s.tap(pill('早餐'));
     s.bills([0, 1], '支出 ¥33.00', from: monthStart);
+    await showBillFilters(s.t);
+    active('全部分类');
+    final categories = s.t.getRect(nearest(pill('全部分类'), Strip));
+    final sort = s.t.getRect(pill('按时间 ↓'));
+    final summary = s.t.getRect(find.byType(StudioBillSummary));
+    expect(sort.top - categories.bottom, closeTo(10, .01));
+    expect(summary.top - sort.bottom, closeTo(10, .01));
+    expect(sort.right, closeTo(summary.right, .01));
+    expect(s.t.getRect(find.text('重置筛选')).right, lessThan(sort.left));
   });
-  scenario('D236 模拟窄屏跨年下钻副标题完整且左上返回可点', (s) async {
+  scenario('D236 模拟窄屏跨年下钻短日期和笔数完整且左上返回可点', (s) async {
     await s.open([
       meal(8, lastYear),
       pay(50, date(1)),
@@ -2662,17 +2700,39 @@ void _returnTrips() {
       from: date(1),
       to: date(1, 2),
     );
-    final subtitle = find.text(
-      '${isoDay(date(1))} 至 ${isoDay(date(1, 2))} · 1 笔',
-    );
-    expect(
-      s.t.renderObject<RenderParagraph>(subtitle).didExceedMaxLines,
-      isFalse,
-    );
-    expect(
-      s.t.getRect(backButton).overlaps(s.t.getRect(find.byType(Segments))),
-      isFalse,
-    );
+    final dateButton = find.byTooltip('选择范围');
+    expect(dateButton.hitTestable(), findsOneWidget);
+    final semantics = s.t.ensureSemantics();
+    try {
+      await s.t.pump();
+      expect(
+        s.t.getSemantics(dateButton),
+        isSemantics(
+          isButton: true,
+          hasTapAction: true,
+          value: DateSpan(date(1), date(1, 2)).label,
+        ),
+      );
+    } finally {
+      semantics.dispose();
+    }
+    for (final label in [
+      inside(dateButton, find.text('1月1日 – 2日')),
+      inside(find.byType(StudioBillSummary), find.text('共 1 笔')),
+    ]) {
+      expect(label, findsOneWidget);
+      expect(
+        s.t.renderObject<RenderParagraph>(label).didExceedMaxLines,
+        isFalse,
+      );
+      final rect = s.t.getRect(label);
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(320));
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(568 - 78));
+    }
+    final filters = s.t.getRect(find.byType(StudioBillFilters));
+    expect(s.t.getRect(backButton).overlaps(filters), isFalse);
     expect(backButton.hitTestable(), findsOneWidget);
     await s.tap(backButton);
     s.report(lastYear, date(1, 2), 2, lens: '收支结余');

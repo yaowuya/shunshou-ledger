@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shunshou_ledger/application/appearance.dart';
 import 'package:shunshou_ledger/application/ledger_store.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
+import 'package:shunshou_ledger/presentation/bills/studio_bills.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 void main() {
   setUpAll(
@@ -87,6 +90,142 @@ void main() {
     await t.tap(find.byTooltip(label).hitTestable().first);
     await t.pumpAndSettle();
   }
+
+  for (final (mode, brightness) in [
+    (Appearance.system, Brightness.light),
+    (Appearance.system, Brightness.dark),
+    (Appearance.cartoon, Brightness.light),
+    (Appearance.receipt, Brightness.light),
+  ]) {
+    testWidgets('${mode.label} ${brightness.name} 明细排序最右，上下等距且不随重置按钮跳动', (
+      t,
+    ) async {
+      t.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      await open(t, mode);
+      final search = find.byKey(const ValueKey('bills-search'));
+      final summary = find.byType(StudioBillSummary);
+      final sortByTime = find.text('按时间 ↓');
+      final sortByAmount = find.text('按金额 ↓');
+      Finder pill(Finder label) =>
+          find.ancestor(of: label, matching: find.byType(Pill));
+      Rect bounds(Finder label) => t.getRect(pill(label));
+      void checkSort(Finder label) {
+        final sort = bounds(label);
+        expect(sort.right, closeTo(t.getRect(search).right, .01));
+        expect(sort.right, closeTo(t.getRect(summary).right, .01));
+        expect(sort.top - bounds(find.text('全部分类')).bottom, closeTo(10, .01));
+        expect(t.getRect(summary).top - sort.bottom, closeTo(10, .01));
+        expect(label.hitTestable(), findsOneWidget);
+      }
+
+      expect(
+        find.descendant(of: search, matching: find.byTooltip('筛选')),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('选择范围').hitTestable(), findsOneWidget);
+      expect(find.text('全部分类'), findsNothing);
+      expect(sortByTime, findsNothing);
+      expect(
+        find.text(mode == Appearance.receipt ? '共 2 笔' : '共 3 笔'),
+        findsOneWidget,
+      );
+      await tooltip(t, '筛选');
+      expect(
+        t.getSemantics(find.byTooltip('收起')),
+        isSemantics(
+          isButton: true,
+          hasTapAction: true,
+          hasExpandedState: true,
+          isExpanded: true,
+        ),
+      );
+      expect(find.text('重置筛选'), findsNothing);
+      checkSort(sortByTime);
+      final before = bounds(sortByTime);
+      await tap(t, '按时间 ↓');
+      checkSort(sortByAmount);
+      expect(bounds(sortByAmount).topRight, before.topRight);
+      final reset = find.text('重置筛选');
+      expect(t.getRect(reset).right, lessThan(bounds(sortByAmount).left));
+      expect(t.getCenter(reset).dy, closeTo(before.center.dy, 1));
+      await tap(t, '一日三餐');
+      checkSort(sortByAmount);
+      await tooltip(t, '收起');
+      expect(bounds(sortByAmount).right, closeTo(t.getRect(search).right, .01));
+      expect(find.byTooltip('移除分类筛选').hitTestable(), findsOneWidget);
+      expect(find.text('共 1 笔'), findsOneWidget);
+      await tooltip(t, '筛选');
+      await tap(t, '重置筛选');
+      checkSort(sortByTime);
+      t.view.physicalSize = const Size(412, 824);
+      await t.pumpAndSettle();
+      checkSort(sortByTime);
+      await tap(t, '支出');
+      checkSort(sortByTime);
+      t.view.physicalSize = const Size(320, 640);
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await t.pumpAndSettle();
+      expect(reset.hitTestable(), findsOneWidget);
+      checkSort(sortByTime);
+      await tap(t, '按时间 ↓');
+      checkSort(sortByAmount);
+      await tap(t, '重置筛选');
+      await tap(t, '按时间 ↓');
+      await tooltip(t, '收起');
+      expect(
+        bounds(sortByAmount).top - bounds(find.text('收入')).bottom,
+        closeTo(10, .01),
+      );
+      expect(
+        t.getRect(summary).top - bounds(sortByAmount).bottom,
+        closeTo(10, .01),
+      );
+      await tooltip(t, '筛选');
+      await tap(t, '一日三餐');
+      await tooltip(t, '收起');
+      final chip = find.byTooltip('移除分类筛选');
+      final strip = t.getRect(
+        find.ancestor(of: chip, matching: find.byType(Strip)),
+      );
+      expect(t.getRect(chip).right, lessThanOrEqualTo(strip.right + .01));
+      expect(chip.hitTestable(), findsOneWidget);
+      expect(
+        bounds(sortByAmount).right,
+        closeTo(t.getRect(summary).right, .01),
+      );
+      expect(t.takeException(), isNull);
+
+      // 模拟比 Android 双倍字号更大的系统辅助字号。
+      t.view.physicalSize = const Size(320, 900);
+      t.platformDispatcher.textScaleFactorTestValue = 3.2;
+      await t.pumpAndSettle();
+      await tooltip(t, '筛选');
+      checkSort(sortByAmount);
+      expect(reset.hitTestable(), findsOneWidget);
+      expect(t.getRect(reset).right, lessThan(bounds(sortByAmount).left));
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('筛选标签保留导入分类名称中的全部可见文字', (t) async {
+    await open(t, Appearance.system);
+    const name = '家用\n食品';
+    await store.setCategories([
+      for (final c in store.book.categories)
+        if (c.name == '一日三餐')
+          Category.fromJson({...c.toJson(), 'name': name})
+        else
+          c,
+    ]);
+    await t.pumpAndSettle();
+    await tooltip(t, '筛选');
+    final label = find.text(name);
+    expect(t.renderObject<RenderParagraph>(label).didExceedMaxLines, isFalse);
+    await tap(t, name);
+    expect(find.text('共 1 笔'), findsOneWidget);
+  });
 
   testWidgets('空账本默认可记第一笔，主动搜索后可直接重置', (t) async {
     await open(t, Appearance.mint);

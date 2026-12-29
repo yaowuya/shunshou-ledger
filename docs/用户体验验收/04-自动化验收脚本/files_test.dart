@@ -10,6 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'bill_checks.dart';
 import 'navigation.dart';
 
 import 'package:shunshou_ledger/domain/backup.dart';
@@ -525,7 +526,7 @@ void _exports() {
     await f.start(local: a, others: [_other]);
     await f.tap('明细');
     await f.tap('收入');
-    expect(find.text('共 1 笔 · 收入 +¥100.00'), findsOneWidget);
+    expectBillSummary('共 1 笔 · 收入 +¥100.00');
     await f.tap('设置');
     await f.tap('生成本地备份');
     f.filename();
@@ -808,7 +809,7 @@ void _selections() {
     f.unchanged(_local, 1);
     await f.count(1);
     await f.tap('明细');
-    expect(find.text('共 1 笔 · 支出 ¥10.00'), findsOneWidget);
+    expectBillSummary('共 1 笔 · 支出 ¥10.00');
     expect(find.text('帐篷'), findsNothing);
     await f.tap('设置');
     expect(find.text('¥800 ›'), findsOneWidget);
@@ -1126,7 +1127,7 @@ void _invalidFormats() {
     await systemBack();
     await f.t.pumpAndSettle();
     await f.tap('明细');
-    expect(find.text('共 1 笔 · 支出 ¥10.00'), findsOneWidget);
+    expectBillSummary('共 1 笔 · 支出 ¥10.00');
     expect(find.textContaining('本地'), findsOneWidget);
     expect(find.textContaining('新增'), findsNothing);
   });
@@ -1268,7 +1269,7 @@ void _merges() {
     await f.count(0);
     expect(find.text('¥800 ›'), findsOneWidget);
     await f.tap('明细');
-    expect(find.text('共 2 笔 · 支出 ¥10.00 · 收入 +¥100.00'), findsOneWidget);
+    expectBillSummary('共 2 笔 · 支出 ¥10.00 · 收入 +¥100.00');
     await f.tap('概览');
     expect(find.text('本月预算 ¥800'), findsOneWidget);
     expect(find.text('¥100.00'), findsWidgets);
@@ -1340,7 +1341,7 @@ void _merges() {
     expect(f.book.rows.first.toJson(), _old.toJson());
     expect(f.book.budget, 80000);
     await f.tap('明细');
-    expect(find.text('共 2 笔 · 支出 ¥65.11'), findsOneWidget);
+    expectBillSummary('共 2 笔 · 支出 ¥65.11');
     expect(find.text('帐篷'), findsOneWidget);
     expect(find.textContaining('00:00 · 露营'), findsOneWidget);
     await f.tap('设置');
@@ -1482,7 +1483,7 @@ void _merges() {
       (false, 1000),
     ]);
     await f.tap('明细');
-    expect(find.text('共 2 笔 · 支出 ¥10.00 · 收入 +¥10.00'), findsOneWidget);
+    expectBillSummary('共 2 笔 · 支出 ¥10.00 · 收入 +¥10.00');
   });
   _case('无编号表仅改方向、分类、时间、金额或备注保留六笔', (f) async {
     await f.start(local: _book());
@@ -1623,7 +1624,7 @@ void _csvRules() {
       (false, 200),
     ]);
     await f.tap('明细');
-    expect(find.text('共 3 笔 · 支出 ¥5.50 · 收入 +¥12.30'), findsOneWidget);
+    expectBillSummary('共 3 笔 · 支出 ¥5.50 · 收入 +¥12.30');
     expect(find.text('¥3.50'), findsOneWidget);
     expect(find.text('¥2.00'), findsOneWidget);
   });
@@ -1914,7 +1915,7 @@ void _restores() {
     expect(find.text('¥100.00'), findsWidgets);
     expect(find.text('¥30.00'), findsWidgets);
     await f.tap('2 笔 ›');
-    expect(find.text('共 2 笔 · 支出 ¥30.00 · 收入 +¥100.00'), findsOneWidget);
+    expectBillSummary('共 2 笔 · 支出 ¥30.00 · 收入 +¥100.00');
     expect(find.textContaining('旧账'), findsNothing);
     await f.tap('统计');
     await f.tap('本月');
@@ -1944,7 +1945,7 @@ void _restores() {
     expect(find.text('剩余 ¥85.00'), findsOneWidget);
     expect(find.text('¥200.00'), findsWidgets);
     await f.tap('2 笔 ›');
-    expect(find.text('共 2 笔 · 支出 ¥15.00 · 收入 +¥200.00'), findsOneWidget);
+    expectBillSummary('共 2 笔 · 支出 ¥15.00 · 收入 +¥200.00');
     expect(find.textContaining('Lunch'), findsOneWidget);
     expect(find.text('中餐'), findsOneWidget);
     await f.tap('统计');

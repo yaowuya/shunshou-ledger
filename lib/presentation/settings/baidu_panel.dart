@@ -7,7 +7,7 @@ import '../../domain/baidu.dart';
 import '../../domain/ledger.dart';
 import '../shared/ui.dart';
 
-/// 百度直传与导出到分享面板是两种独立操作，不共用登录状态或上传结果。
+/// 当前账本的百度登录和直传。登录不上传账本，也不共用系统分享的结果。
 class BaiduPanel extends StatefulWidget {
   const BaiduPanel({
     super.key,
@@ -50,31 +50,50 @@ class _BaiduPanelState extends State<BaiduPanel>
     super.dispose();
   }
 
+  void _toast(String message) {
+    if (_current) toast(context, message);
+  }
+
   Future<void> _run(Future<void> Function() action) async {
     if (!_current || _working) return;
     setState(() => _working = true);
     try {
       await action();
     } on BaiduError catch (e) {
-      if (mounted) toast(context, e.message);
+      _toast(e.message);
     } catch (_) {
-      if (mounted) toast(context, '百度网盘操作未完成，请重试');
+      _toast('百度网盘操作未完成，请重试');
     } finally {
       if (mounted) setState(() => _working = false);
     }
   }
 
-  Future<void> _bind() => pan.bind(
-    book,
-    stillWanted: () => _current,
-    confirm: (user) => confirm(
-      context,
-      '绑定到当前账本？',
-      '「${book.name}」将绑定百度网盘 ${user.label}。绑定不会上传账本，每日自动上传默认关闭。',
-      action: '确认绑定',
-      destructive: false,
-    ),
-  );
+  Future<void> _login() {
+    final state = pan.status(book);
+    final previous = state.user;
+    final switching = previous != null && !state.needsLogin;
+    return pan.bind(
+      book,
+      stillWanted: () => _current,
+      confirm: (next) async {
+        // 百度已完成授权；首次登录不重复确认，也不在这里发起备份。
+        if (previous == null) return true;
+        if (previous.uk == next.uk) {
+          if (!switching) return true;
+          // 浏览器可能复用原账号，不能因此重置已有的自动备份许可和回执。
+          throw const BaiduError('仍是原账号，请在百度授权页切换账号后重试');
+        }
+        return confirm(
+          context,
+          '切换百度网盘账号？',
+          '「${book.name}」将从 ${previous.label} 切换到 ${next.label}。'
+              '旧备份仍在原账号中，新账号的每日自动备份默认关闭。',
+          action: '确认切换',
+          destructive: false,
+        );
+      },
+    );
+  }
 
   Future<bool> _accept(
     String title,
@@ -105,7 +124,7 @@ class _BaiduPanelState extends State<BaiduPanel>
   Future<void> _upload() async {
     if (!await _accept(
       '备份到百度网盘？',
-      '将当前完整账本直接上传到「我的应用数据/${pan.config.appName}」。JSON 含明文金额和备注。',
+      '将当前完整账本备份到「${pan.config.backupDirectory}」。JSON 含明文金额和备注。',
       '确认备份',
     )) {
       return;
@@ -113,7 +132,7 @@ class _BaiduPanelState extends State<BaiduPanel>
     _manual = true;
     try {
       await pan.uploadNow(book);
-      if (mounted) toast(context, '百度网盘已接收备份');
+      _toast('百度网盘已接收备份');
     } finally {
       _manual = false;
     }
@@ -122,9 +141,10 @@ class _BaiduPanelState extends State<BaiduPanel>
   Future<void> _automatic(bool value) async {
     if (value &&
         !await _accept(
-          '开启每日上传？',
-          '只在下次打开或回到前台时上传当日快照，含明文金额和备注。不会自动删除云端备份。',
-          '开启上传',
+          '开启每日自动备份？',
+          '下次打开顺手记或返回前台时，将当天的完整快照上传到「${pan.config.backupDirectory}」。'
+              '文件含明文金额和备注，每天最多自动备份一次，不会自动删除云端文件。',
+          '开启备份',
         )) {
       return;
     }
@@ -142,106 +162,183 @@ class _BaiduPanelState extends State<BaiduPanel>
     }
   }
 
+  Future<void> _clearUnreadable() async {
+    final state = pan.status(book);
+    final revision = state.revision;
+    if (await confirm(
+          context,
+          '清除本机的百度授权？',
+          '将清除「${book.name}」在本机的百度登录信息、自动备份设置和回执。账本和网盘中的文件都会保留。',
+          action: '确认清除',
+          destructive: true,
+        ) &&
+        _current &&
+        !state.loaded &&
+        state.revision == revision) {
+      await pan.unbind(book);
+    }
+  }
+
+  Widget _loginProgress(BaiduStatus state) {
+    final switching = state.user != null && !state.needsLogin;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          state.saving
+              ? '正在保存登录信息…'
+              : state.checkingUser
+              ? '正在核对百度账号…'
+              : switching
+              ? '请在百度授权页选择其他账号并授权。'
+              : '请在百度官方页面登录并授权，完成后会自动返回。',
+          style: context.palette.small,
+        ),
+        if (!state.saving)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => pan.cancelBinding(book),
+              child: const Text('取消登录'),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _detail(String name, String value) {
+    final colors = context.palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: colors.small.copyWith(fontSize: 13)),
+          gap(12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: colors.small.copyWith(fontSize: 13, color: colors.ink),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _account(BaiduStatus state, BaiduUser user) {
+    final colors = context.palette;
+    // 自动上传尚未落盘时允许用户关闭；手动上传另有取消按钮。
+    final canToggle =
+        !_working &&
+        (!state.busy || (state.uploading && state.automatic && !state.saving));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _detail('账号', user.label),
+        _detail('备份目录', pan.config.backupDirectory),
+        _detail('上次备份', state.lastUpload ?? '尚未备份'),
+        if (state.fileId case final id?) _detail('文件 ID', id),
+        _detail('授权有效期', '至 ${isoDay(state.expiresAt!)}'),
+        const Divider(height: 16),
+        MergeSemantics(
+          child: Row(
+            children: [
+              Expanded(child: Text('每日自动备份', style: colors.strong)),
+              Switch.adaptive(
+                value: state.automatic,
+                onChanged: canToggle ? (v) => _run(() => _automatic(v)) : null,
+              ),
+            ],
+          ),
+        ),
+        if (state.uploading)
+          Text(state.saving ? '正在保存回执…' : '正在上传…', style: colors.small),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final colors = context.palette;
     final state = widget.backups?.status(book);
     final user = state?.user;
-    final waiting = state?.authorizing ?? false;
+    final linked = state != null && user != null && !state.expired;
     final disabled = _working || (state?.busy ?? false);
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('百度网盘', style: colors.strong),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text('百度网盘', style: colors.strong),
+              if (linked && !state.authorizing)
+                Text(
+                  '已绑定',
+                  style: colors.small.copyWith(
+                    color: colors.income,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
           gap(6),
           if (state == null)
-            Text('此版本尚未配置百度网盘，不能绑定账号。', style: colors.small)
-          else if (!state.loaded && state.error == null && !waiting)
-            Text('正在核对本账本的绑定状态…', style: colors.small)
-          else if (waiting) ...[
-            Text(
-              state.saving ? '正在保存绑定…' : '请在系统浏览器完成授权，返回后核对账号。',
-              style: colors.small,
-            ),
-            if (!state.saving)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => pan.cancelBinding(book),
-                  child: const Text('取消绑定'),
-                ),
+            Text('当前版本未启用百度网盘登录。你仍可使用本地备份或 WebDAV。', style: colors.small)
+          else if (state.authorizing)
+            _loginProgress(state)
+          else if (!state.loaded) ...[
+            if (state.error case final error?) ...[
+              Text(error, style: colors.small.copyWith(color: colors.expense)),
+              gap(12),
+              FilledButton(
+                onPressed: disabled ? null : () => _run(() => pan.load(book)),
+                child: const Text('重新读取'),
               ),
+              TextButton(
+                onPressed: disabled ? null : () => _run(_clearUnreadable),
+                child: Text('清除本机授权', style: TextStyle(color: colors.expense)),
+              ),
+            ] else
+              Text('正在读取当前账本的登录信息…', style: colors.small),
           ] else ...[
-            if (user != null) Text(user.label, style: colors.strong),
-            if (state.expired)
-              Text(
-                state.error ?? '授权已失效，请重新绑定。',
-                style: colors.small.copyWith(color: colors.expense),
-              )
-            else if (user == null)
-              Text('通过百度授权，直接备份本账本。授权通常有效 30 天，到期需重新绑定。', style: colors.small)
-            else ...[
-              Text(
-                '授权至 ${isoDay(state.expiresAt!)} · 我的应用数据/${pan.config.appName}',
-                style: colors.small,
-              ),
-              gap(10),
-              Row(
-                children: [
-                  Expanded(child: Text('每日自动上传', style: colors.strong)),
-                  Switch.adaptive(
-                    value: state.automatic,
-                    onChanged:
-                        disabled &&
-                            !(state.uploading &&
-                                state.automatic &&
-                                !_working &&
-                                !state.saving)
-                        ? null
-                        : (v) => _run(() => _automatic(v)),
-                  ),
-                ],
-              ),
-              Text(
-                state.uploading
-                    ? '正在上传…'
-                    : state.lastUpload == null
-                    ? '尚未上传此账本'
-                    : '上次上传：${state.lastUpload}\n文件 ID：${state.fileId}',
-                style: colors.small,
-              ),
-            ],
-            if (!state.expired && state.error != null)
-              Text(
-                state.error!,
-                style: colors.small.copyWith(color: colors.expense),
-              ),
+            if (linked)
+              _account(state, user)
+            else if (user != null)
+              _detail('账号', user.label)
+            else if (state.error == null)
+              Text('登录后可将当前账本备份到你的百度网盘。登录不会上传账本。', style: colors.small),
+            if (state.error case final error?)
+              Text(error, style: colors.small.copyWith(color: colors.expense)),
             gap(12),
             if (state.uploading && !state.saving)
               OutlinedButton(
                 onPressed: () => pan.cancelUpload(book),
                 child: const Text('取消上传'),
               )
-            else if (user == null || state.expired)
-              FilledButton(
-                onPressed: disabled ? null : () => _run(_bind),
-                child: Text(user == null ? '绑定百度网盘' : '重新绑定'),
-              )
-            else
+            else if (linked)
               FilledButton(
                 onPressed: disabled ? null : () => _run(_upload),
                 child: const Text('立即备份'),
+              )
+            else
+              FilledButton(
+                onPressed: disabled ? null : () => _run(_login),
+                child: Text(state.expired ? '重新登录' : '登录百度网盘'),
               ),
             if (user != null)
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 children: [
-                  if (!state.expired)
+                  if (linked)
                     TextButton(
-                      onPressed: disabled ? null : () => _run(_bind),
-                      child: const Text('更换账号'),
+                      onPressed: disabled ? null : () => _run(_login),
+                      child: Text(state.needsLogin ? '重新登录' : '切换账号'),
                     ),
                   TextButton(
                     onPressed: _working || state.saving

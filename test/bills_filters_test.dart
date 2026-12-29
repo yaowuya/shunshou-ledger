@@ -6,6 +6,7 @@ import 'package:shunshou_ledger/application/ledger_store.dart';
 import 'package:shunshou_ledger/domain/filter.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/bills/studio_bills.dart';
 import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 void main() {
@@ -71,7 +72,7 @@ void main() {
 
   void expectVisibleTags(WidgetTester t) {
     final bounds = t.getRect(
-      find.ancestor(of: find.text('全部分类'), matching: find.byType(Strip)),
+      find.ancestor(of: find.byTooltip(category), matching: find.byType(Strip)),
     );
     for (final tooltip in [date, direction, category]) {
       final chip = find.byTooltip(tooltip);
@@ -94,6 +95,7 @@ void main() {
     final searchNode = t.getSemantics(editor);
     expect(searchNode.rect.height, lessThanOrEqualTo(56));
     expect(searchNode.label, isNot(contains('账单明细')));
+    await tap(t, find.byTooltip('筛选'));
     await tap(t, find.text('一日三餐'));
     await tap(t, search);
     final focus = t.widget<EditableText>(editor).focusNode;
@@ -101,10 +103,12 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('没有符合条件的账单'), findsOneWidget);
     expect(
-      t.getSemantics(find.text('共 0 笔 · 支出 ¥0.00')),
+      t.getSemantics(find.byType(StudioBillSummary)),
       isSemantics(isLiveRegion: true),
     );
     expect(find.text('重置筛选'), findsOneWidget);
+    expect(find.text('共 0 笔'), findsOneWidget);
+    expect(find.text('支出 ¥0.00'), findsOneWidget);
     expect(t.widget<EditableText>(editor).focusNode, same(focus));
     expect(focus.hasFocus, isTrue);
     expect(t.testTextInput.isVisible, isTrue);
@@ -113,33 +117,41 @@ void main() {
     expect(rows(t), ['中餐', '晚餐']);
     await tap(t, find.byTooltip('清空搜索'));
     expect(rows(t), ['中餐', '早餐', '晚餐']);
+    expect(find.text('共 3 笔'), findsOneWidget);
+    expect(find.text('支出 ¥44.00'), findsOneWidget);
     expect(find.byTooltip(category), findsOneWidget);
     expect(
-      t.getSemantics(find.text('共 3 笔 · 支出 ¥44.00')),
+      t.getSemantics(find.byType(StudioBillSummary)),
       isSemantics(isLiveRegion: true),
     );
   });
 
   testWidgets('收起后逐项移除日期、分类、收支，保留关键词和金额排序', (t) async {
     await open(t);
-    for (final label in ['支出', '一日三餐', '筛选', '近7天', '按时间 ↓']) {
-      await tap(t, find.text(label));
-    }
+    await tap(t, find.text('支出'));
+    await tap(t, find.byTooltip('筛选'));
+    await tap(t, find.text('一日三餐'));
+    await tap(t, find.byTooltip('选择范围'));
+    await tap(t, find.text('近 7 天'));
+    await tap(t, find.text('按时间 ↓'));
     await t.enterText(search, '饭');
     await t.pumpAndSettle();
-    await tap(t, find.text('收起'));
+    await tap(t, find.byTooltip('收起'));
     expect(t.testTextInput.isVisible, isFalse);
     expect(rows(t), ['中餐']);
     expectVisibleTags(t);
     await tap(t, find.byTooltip(date));
     expect(rows(t), ['晚餐', '中餐']);
-    expect(find.text('共 2 笔 · 支出 ¥36.00'), findsOneWidget);
+    expect(find.text('共 2 笔'), findsOneWidget);
+    expect(find.text('支出 ¥36.00'), findsOneWidget);
     await tap(t, find.byTooltip(category));
     expect(rows(t), ['晚餐', '中餐', '买菜']);
     await tap(t, find.byTooltip(direction));
     expect(rows(t), ['工资收入', '晚餐', '中餐', '买菜']);
     expect(t.widget<EditableText>(editor).controller.text, '饭');
-    expect(find.text('共 4 笔 · 支出 ¥41.00 · 收入 +¥50.00'), findsOneWidget);
+    expect(find.text('共 4 笔'), findsOneWidget);
+    expect(find.text('支出 ¥41.00'), findsOneWidget);
+    expect(find.text('收入 +¥50.00'), findsOneWidget);
     await tap(t, find.text('重置筛选'));
     expect(t.widget<EditableText>(editor).controller.text, isEmpty);
     expect(rows(t), ['中餐', '早餐', '买菜', '工资收入', '晚餐']);
@@ -148,13 +160,15 @@ void main() {
 
   testWidgets('横滑浏览其他分类后收起时间栏，已选条件回到可见处', (t) async {
     await open(t);
-    for (final text in ['支出', '一日三餐', '筛选', '今天']) {
-      await tap(t, find.text(text));
-    }
+    await tap(t, find.text('支出'));
+    await tap(t, find.byTooltip('筛选'));
+    await tap(t, find.text('一日三餐'));
+    await tap(t, find.byTooltip('选择范围'));
+    await tap(t, find.text('今天'));
     await t.ensureVisible(find.text('其他杂项'));
     await t.pumpAndSettle();
     expect(find.byTooltip(date).hitTestable(), findsNothing);
-    await tap(t, find.text('收起'));
+    await tap(t, find.byTooltip('收起'));
     expectVisibleTags(t);
     expect(rows(t), ['中餐']);
   });
@@ -177,9 +191,9 @@ void main() {
   testWidgets('窄屏横滑选末尾分类后，三项条件完整显示且能直接更换分类', (t) async {
     await open(t);
     await tap(t, find.text('支出'));
-    await tap(t, find.text('筛选'));
+    await tap(t, find.byTooltip('选择范围'));
     await tap(t, find.text('本月'));
-    await tap(t, find.text('收起'));
+    await tap(t, find.byTooltip('筛选'));
     await t.ensureVisible(find.text('其他杂项'));
     await t.pumpAndSettle();
     await tap(t, find.text('其他杂项'));
@@ -194,11 +208,13 @@ void main() {
 
   testWidgets('切换昨天与今天时日期标签可独立移除', (t) async {
     await open(t);
-    await tap(t, find.text('筛选'));
+    await tap(t, find.byTooltip('选择范围'));
     expect(find.text('昨天').hitTestable(), findsOneWidget);
     await tap(t, find.text('昨天'));
     expect(rows(t), ['早餐']);
-    expect(find.text('2026-12-04 · 1 笔'), findsOneWidget);
+    expect(find.text('12 月 4 日'), findsOneWidget);
+    expect(find.text('共 1 笔'), findsOneWidget);
+    await tap(t, find.byTooltip('选择范围'));
     await tap(t, find.text('今天'));
     expect(rows(t), ['中餐']);
     await tap(t, find.byTooltip(date));

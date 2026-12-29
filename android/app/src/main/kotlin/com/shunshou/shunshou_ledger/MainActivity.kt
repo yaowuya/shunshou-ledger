@@ -141,7 +141,7 @@ class MainActivity : FlutterActivity() {
                         clipData = ClipData.newRawUri("备份", uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    startActivity(Intent.createChooser(send, "选择百度网盘或夸克网盘"))
+                    startActivity(Intent.createChooser(send, "分享账本备份"))
                 } catch (_: Exception) {
                     result.error("share", "无法分享，请先另存再从网盘上传", null)
                     return@runOnUiThread

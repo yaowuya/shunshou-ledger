@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'bill_checks.dart';
 import 'navigation.dart' as platform;
 
 import 'package:shunshou_ledger/presentation/categories/categories_page.dart';
@@ -1464,11 +1465,12 @@ void _reassign() {
     expect(within(card('生活开支'), '12 项 · 已用 2 笔'), findsOneWidget);
     await t.back();
     await t.click('明细');
+    await showBillFilters(t);
     await t.click('一日三餐');
     present('没有符合条件的账单');
-    present('共 0 笔 · 支出 ¥0.00');
+    expectBillSummary('共 0 笔 · 支出 ¥0.00');
     await t.click('生活开支');
-    present('共 2 笔 · 支出 ¥20.00');
+    expectBillSummary('共 2 笔 · 支出 ¥20.00');
     for (final row in rows) {
       await t.hit(within(find.byKey(ValueKey(row.id)), '早餐'));
       present('生活开支 / 早餐');
@@ -1553,11 +1555,10 @@ void _sync() {
     await t.save('早饭');
     await t.back();
     await t.click('明细');
-    await t.click('筛选');
-    await t.query('早餐');
+    await t.typeIn(billSearch, '早餐');
     present('没有符合条件的账单');
-    await t.query('早饭');
-    present('共 1 笔 · 支出 ¥8.00');
+    await t.typeIn(billSearch, '早饭');
+    expectBillSummary('共 1 笔 · 支出 ¥8.00');
     await t.hit(within(find.byKey(ValueKey(row.id)), '早饭'));
     present('一日三餐 / 早饭');
     present('¥8.00');
@@ -1968,7 +1969,7 @@ void _empty() {
     await t.back();
     await t.click('明细');
     present('这个账本还没有记录');
-    present('共 0 笔 · 支出 ¥0.00');
+    expectBillSummary('共 0 笔 · 支出 ¥0.00');
   });
   testWidgets('E190 从空收入恢复分类并在详情核对首笔稿费', (t) async {
     final s = await open(t, app: true, categories: onlyGroups(true, []));

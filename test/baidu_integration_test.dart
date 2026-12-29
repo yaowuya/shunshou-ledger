@@ -38,7 +38,7 @@ class _Drive extends http.BaseClient {
         final f = (request as http.Request).bodyFields;
         path = f['path']!;
         digest = (jsonDecode(f['block_list']!) as List).single as String;
-        expect(path, startsWith('/apps/合成直传/'));
+        expect(path, matches(RegExp(r'^/apps/合成直传/[^/]+\.json$')));
         expect(f['rtype'], '0');
         result = {
           'errno': 0,
@@ -141,6 +141,9 @@ void main() {
     expect(drive.steps, isEmpty);
     await pan.bind(current, confirm: (user) async => user.uk == '43219876');
     expect(drive.steps, ['uinfo']);
+    expect(pan.status(current).automatic, isFalse);
+    expect(pan.status(unrelated).user, isNull);
+    expect(drive.sent, isEmpty);
     await pan.uploadNow(current);
     expect(drive.steps, [
       'uinfo',
@@ -163,6 +166,10 @@ void main() {
     expect(drive.sent.values.last, Backup.encode(empty, csv: false));
     await again.onOpen([current, unrelated], day);
     expect(drive.sent, hasLength(2));
+    expect(drive.sent.keys.toSet(), hasLength(2));
+    for (final path in drive.sent.keys) {
+      expect(path.split('/').sublist(0, 3), ['', 'apps', config.appName]);
+    }
     expect(logins, 1);
   });
 }

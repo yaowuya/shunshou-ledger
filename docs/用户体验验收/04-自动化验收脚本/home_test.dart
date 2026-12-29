@@ -12,11 +12,13 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'bill_checks.dart';
 import 'navigation.dart';
 
 import 'package:shunshou_ledger/domain/backup.dart';
 import 'package:shunshou_ledger/data/local/backup_files.dart';
 import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/bills/studio_bills.dart';
 import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart' as app;
@@ -186,14 +188,25 @@ extension on WidgetTester {
   void details(List<String> ids, String expense, {String? income}) {
     tab('明细');
     expect(find.text('账单明细'), findsOneWidget);
-    expect(
-      find.text(
-        '共 ${ids.length} 笔 · 支出 ¥$expense${income == null ? '' : ' · 收入 +¥$income'}',
-      ),
-      findsOneWidget,
+    expectBillSummary(
+      '共 ${ids.length} 笔 · 支出 ¥$expense${income == null ? '' : ' · 收入 +¥$income'}',
     );
     expect(listed.map((r) => r.id), unorderedEquals(ids));
     if (ids.isEmpty) expect(find.text('没有符合条件的账单'), findsOneWidget);
+  }
+
+  Future<void> checkBillPeriod(String title, int count) async {
+    final first = DateTime(_year, _month);
+    final month = first == _today
+        ? isoDay(_today)
+        : '${isoDay(first)} 至 ${isoDay(_today)}';
+    expectBillPeriod(title == '本月' ? month : title, count);
+    await click(find.byTooltip('选择范围'));
+    final choices = widgetList<StudioRangeChoice>(
+      find.byType(StudioRangeChoice),
+    );
+    expect(choices.where((c) => c.selected).map((c) => c.title), [title]);
+    await back();
   }
 
   // 文件 I/O 在真实事件循环中完成。每次让出事件循环后推进测试帧，
@@ -937,8 +950,9 @@ void _navigation() {
 
   testWidgets('明细搜索模拟系统键盘边距时底栏消失，收起恢复选中', (t) async {
     await t.home([_breakfast()]);
-    await t.steps(['明细', '筛选']);
-    await t.tap(find.byType(TextField));
+    await t.tapLabel('明细');
+    await showBillFilters(t);
+    await t.tap(billSearch);
     await t.pumpAndSettle();
     expect(t.testTextInput.isVisible, isTrue);
     t.view.viewInsets = const FakeViewPadding(bottom: 310);
@@ -970,8 +984,7 @@ void _navigation() {
     await t.tapLabel('2 笔 ›');
     t.details(['早餐', '工资收入'], '8.00', income: '50.00');
     t.selected('全部');
-    await t.tapLabel('筛选');
-    t.selected('本月');
+    await t.checkBillPeriod('本月', 2);
     await t.tapLabel('概览');
     t.tab('概览');
     expect(find.byType(BillsPage), findsNothing);
@@ -984,8 +997,7 @@ void _navigation() {
     await t.tapLabel('0 笔 ›');
     t.details([], '0.00');
     expect(find.text('重置筛选').hitTestable(), findsOneWidget);
-    await t.tapLabel('筛选');
-    t.selected('本月');
+    await t.checkBillPeriod('本月', 0);
   });
 
   testWidgets('从三餐明细系统返回只退一层，回到概览四组图例', (t) async {
@@ -1008,10 +1020,10 @@ void _navigation() {
     t.details(['早餐', '地铁'], '11.00');
     expect(find.byType(BackButton), findsNothing);
     expect(find.text('重置筛选'), findsNothing);
-    t.selected('全部分类');
     t.selected('全部');
-    await t.tapLabel('筛选');
-    t.selected('全部时间');
+    await t.checkBillPeriod('全部日期', 2);
+    await showBillFilters(t);
+    t.selected('全部分类');
   });
 
   testWidgets('临时明细转到设置后系统返回不再回临时明细', (t) async {
@@ -1410,8 +1422,10 @@ void _summaryCases() {
     expect(t.listed.single.id, '地铁');
     await t.tapLabel('明细');
     t.details(['地铁'], '5.00');
-    t.selected('全部分类');
+    expectBillPeriod('全部日期', 1);
     t.selected('全部');
+    await showBillFilters(t);
+    t.selected('全部分类');
     expect(find.text('重置筛选'), findsNothing);
   });
 
@@ -1520,9 +1534,9 @@ void _legendCases() {
       for (final id in ids) {
         expect(_inRow(id, find.text(id)), findsOneWidget);
       }
-      await t.tapLabel('筛选');
       t.selected('支出');
-      t.selected('本月');
+      t.selected(index == 0 ? '生活＋购物' : label);
+      await t.checkBillPeriod('本月', ids.length);
     });
   }
 
@@ -1587,9 +1601,9 @@ void _legendCases() {
       await t.tapLabel('一日三餐');
       t.details([], '0.00');
       expect(find.text('早餐'), findsNothing);
-      await t.tapLabel('筛选');
-      t.selected('本月');
+      await t.checkBillPeriod('本月', 0);
       t.selected('支出');
+      t.selected('一日三餐');
       await t.back();
     }
   });
@@ -1853,9 +1867,9 @@ void _recent() {
     await t.tapLabel(_footer);
     t.details(rows.map((r) => r.id).toList(), '12.00', income: '500.00');
     t.selected('全部');
+    await t.checkBillPeriod('全部日期', 13);
+    await showBillFilters(t);
     t.selected('全部分类');
-    await t.tapLabel('筛选');
-    t.selected('全部时间');
     await t.bottom();
     expect(find.text('工资收入').hitTestable(), findsOneWidget);
     t.scroll.jumpTo(0);

@@ -22,7 +22,7 @@ class BaiduAuth {
   }
 
   Future<BaiduToken?> authorize(BaiduConfig config) async {
-    if (_cancelled != null) throw const BaiduError('已有绑定操作，请先结束本次授权');
+    if (_cancelled != null) throw const BaiduError('正在登录百度网盘，请稍后再试');
     final random = Random.secure();
     final state = base64Url.encode(
       List.generate(24, (_) => random.nextInt(256)),
@@ -44,13 +44,13 @@ class BaiduAuth {
       ]).timeout(_limit);
       if (raw == null || cancelled.isCompleted) return null;
       if (!_clock().toUtc().isBefore(started.add(_limit))) {
-        throw const BaiduError('百度授权已超时，请重新绑定');
+        throw const BaiduError('百度授权已超时，请重新登录');
       }
       return _parse(raw, config.redirect, state, started);
     } on BaiduError {
       rethrow;
     } on TimeoutException {
-      throw const BaiduError('百度授权已超时，请重新绑定');
+      throw const BaiduError('百度授权已超时，请重新登录');
     } on PlatformException catch (error) {
       if (error.code == 'requires_android_12') {
         throw const BaiduError('安全绑定百度网盘需要 Android 12 或更高版本');
@@ -60,7 +60,7 @@ class BaiduAuth {
       }
       throw const BaiduError('无法打开百度授权，请检查浏览器及应用链接设置');
     } catch (_) {
-      throw const BaiduError('无法确认百度授权，请重新绑定');
+      throw const BaiduError('无法确认百度授权，请重新登录');
     } finally {
       _cancelled = null;
       // 超时或用户退出时也要清理原生等待者。旧请求不能关闭新的授权。
@@ -79,7 +79,7 @@ class BaiduAuth {
   }
 
   BaiduToken? _parse(String raw, Uri redirect, String state, DateTime start) {
-    const invalid = BaiduError('百度授权返回无效，请重新绑定');
+    const invalid = BaiduError('百度授权返回无效，请重新登录');
     final prefix = '$redirect#';
     if (raw.length > 8192 || !raw.startsWith(prefix)) throw invalid;
     final fragment = raw.substring(prefix.length);

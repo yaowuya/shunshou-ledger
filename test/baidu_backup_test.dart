@@ -29,6 +29,17 @@ class _DelayedVault extends BaiduVault {
   }
 }
 
+class _FailingVault extends BaiduVault {
+  _FailingVault(super.config);
+  bool fail = false;
+
+  @override
+  Future<void> save(String bookId, BaiduConnection? connection) async {
+    if (fail) throw StateError('synthetic-private-value');
+    await super.save(bookId, connection);
+  }
+}
+
 class _Dav implements WebDavClient {
   final submitted = Completer<Uint8List>();
   final uploads = <Uint8List>[];
@@ -129,7 +140,11 @@ void main() {
     username: 'test',
     password: 'fixture-only',
   );
-  Future<void> bind(Book b) => pan.bind(b, confirm: (_) async => true);
+  Future<void> bind(Book b) async {
+    await pan.load(b);
+    await pan.bind(b, confirm: (_) async => true);
+  }
+
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
     time = now;
@@ -273,6 +288,44 @@ void main() {
     expect(current.status(first).user, isNull);
     expect(calls.tokens, isEmpty);
   });
+  test('不属于前台批次的百度授权读取被打断后可重试，不接收旧结果', () async {
+    await bind(first);
+    final vault = _DelayedVault(config);
+    final current = create(vault: vault);
+    addTearDown(current.dispose);
+    final reading = current.load(first);
+    await vault.started.future;
+    current.suspend();
+    vault.pending.complete(null);
+    await reading;
+    expect(current.status(first).loaded, isFalse);
+    expect(current.status(first).error, contains('重新读取'));
+    await current.load(first);
+    expect(current.status(first).user!.uk, calls.uk);
+    expect(current.status(first).error, isNull);
+    expect(calls.uploads, isEmpty);
+  });
+  test('未成功读取本机授权前不能绑定并覆盖旧账号', () async {
+    await bind(first);
+    await pan.setAutomatic(first, true);
+    final oldUk = calls.uk;
+    final reading = _DelayedVault(config);
+    final client = create(vault: reading);
+    addTearDown(client.dispose);
+    calls.uk = '987654321';
+    final load = client.load(first);
+    reading.pending.completeError(StateError('mock vault locked'));
+    await load;
+    expect(client.status(first).loaded, isFalse);
+    await expectLater(
+      client.bind(first, confirm: (_) async => true),
+      throwsA(isA<BaiduError>()),
+    );
+    expect(calls.tokens, hasLength(1));
+    await client.load(first);
+    expect(client.status(first).user!.uk, oldUk);
+    expect(client.status(first).automatic, isTrue);
+  });
   testWidgets('安全存储读取超时可重试，迟到的凭据不生效', (t) async {
     final vault = _DelayedVault(config);
     final current = create(vault: vault);
@@ -389,6 +442,40 @@ void main() {
     await controller.onOpen(store.books, now);
     expect(calls.uploads.last.$4, Backup.encode(second, csv: false));
   });
+  test('换号登录或解绑保存失败时仍保留原账号、自动上传许可和最后回执', () async {
+    final vault = _FailingVault(config);
+    final client = create(vault: vault);
+    addTearDown(client.dispose);
+    await client.load(first);
+    await client.bind(first, confirm: (_) async => true);
+    await client.setAutomatic(first, true);
+    await client.uploadNow(first);
+    final oldUk = calls.uk;
+    calls.uk = '87654321';
+    vault.fail = true;
+    for (final op in [
+      () => client.bind(first, confirm: (_) async => true),
+      () => client.unbind(first),
+    ]) {
+      await expectLater(
+        op(),
+        throwsA(
+          isA<BaiduError>().having((e) => e.message, '脱敏', contains('安全存储')),
+        ),
+      );
+      final current = client.status(first);
+      expect(current.busy, isFalse);
+      expect(current.user!.uk, oldUk);
+      expect(current.automatic, isTrue);
+      expect(current.fileId, '987654');
+      final restored = (await vault.read(first.id))!;
+      expect(restored.user.uk, oldUk);
+      expect(restored.automatic, isTrue);
+      expect(restored.fileId, '987654');
+    }
+    expect(calls.uploads, hasLength(1));
+  });
+
   test('授权期满不联网，重新绑定不继承开关或回执', () async {
     await bind(first);
     await pan.setAutomatic(first, true);
@@ -432,6 +519,7 @@ void main() {
   test('跳转系统授权时会离开前台，取消或返回旧页面后不得写入账号', () async {
     auth.delayed = Completer<BaiduToken?>();
     var current = true;
+    await pan.load(second);
     final work = pan.bind(
       second,
       confirm: (_) async => true,

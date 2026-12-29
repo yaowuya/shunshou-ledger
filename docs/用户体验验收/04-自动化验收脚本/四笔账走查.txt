@@ -93,13 +93,16 @@ shot=22-home
 point=145,221
 expect=20.00
 shot=23-group
-swipe=216,132,66,132
+# 收支与日期常驻。点搜索框右侧图标展开，再水平滑至普通生活开支。
+point=320,117
+expect=按时间
+swipe=275,218,93,218
 shot=24-labels
-point=107,136
+tap=生活开支
 expect=共 1 笔
 expect=10.00
 shot=25-label-change
-point=123,295
+tap=买菜
 expect=账单详情
 shot=26b-detail
 tap=删除账单
@@ -126,11 +129,13 @@ shot=33-income
 point=304,116
 shot=34-insight
 point=101,594
-point=306,107
-point=119,156
+# 先展开筛选，再从常驻搜索框输入金额。收起后保留关键词。
+point=320,109
+expect=按时间
+point=123,109
 input=10.00
 shot=35-search
-point=307,137
+point=320,109
 expect=共 2 笔
 shot=36-collapsed
 errors

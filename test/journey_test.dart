@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shunshou_ledger/main.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
-import 'package:shunshou_ledger/presentation/shared/ui.dart';
+import 'package:shunshou_ledger/presentation/bills/studio_bills.dart';
 import 'package:shunshou_ledger/application/ledger_store.dart';
 
 void main() {
@@ -48,27 +48,57 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('明细搜索常驻，时间栏收起后仍可逐项移除条件', (t) async {
+  Future<void> tool(WidgetTester t, String title) async {
+    await t.tap(find.byTooltip(title).hitTestable());
+    await t.pumpAndSettle();
+  }
+
+  Future<void> checkPeriod(WidgetTester t, String title) async {
+    await tool(t, '选择范围');
+    final choices = t.widgetList<StudioRangeChoice>(
+      find.byType(StudioRangeChoice),
+    );
+    expect(choices.where((c) => c.selected).map((c) => c.title), [title]);
+    await tool(t, '关闭');
+  }
+
+  testWidgets('明细搜索常驻，筛选收起后仍可逐项移除条件', (t) async {
     await open(t);
     t.view.physicalSize = const Size(320, 640);
     await t.pumpAndSettle();
     await tap(t, '明细');
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
-    expect(find.text('全部时间'), findsNothing);
+    expect(find.text('全部日期').hitTestable(), findsOneWidget);
     expect(find.text('自定义日期'), findsNothing);
     final category = find.text('全部分类');
-    final filter = find.text('筛选');
-    expect(t.getCenter(category).dy, closeTo(t.getCenter(filter).dy, 1));
-    final top = t.getTopLeft(find.text('按时间 ↓')).dy;
+    final filter = find.byTooltip('筛选');
+    expect(category, findsNothing);
+    expect(
+      t.getCenter(find.byType(TextField)).dy,
+      closeTo(t.getCenter(filter).dy, 1),
+    );
+    expect(
+      t.getCenter(find.text('全部日期')).dy,
+      closeTo(t.getCenter(find.text('支出')).dy, 1),
+    );
+    final top = t.getTopLeft(find.byType(StudioBillSummary)).dy;
+    await tool(t, '筛选');
+    expect(category, findsOneWidget);
+    expect(
+      t.getTopLeft(find.byType(StudioBillSummary)).dy - top,
+      greaterThan(50),
+    );
     await tap(t, '一日三餐');
-    await tap(t, '筛选');
-    expect(find.text('全部时间'), findsOneWidget);
+    await tool(t, '选择范围');
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('全部日期')),
+      findsOneWidget,
+    );
     expect(find.text('自定义日期'), findsOneWidget);
-    expect(t.getTopLeft(find.text('按时间 ↓')).dy - top, greaterThan(50));
     await tap(t, '今天');
     await t.enterText(find.byType(TextField), 'NightSnack');
     await t.pumpAndSettle();
-    await tap(t, '收起');
+    await tool(t, '收起');
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('今天'), findsNothing);
     expect(find.byTooltip('移除日期筛选'), findsOneWidget);
@@ -76,24 +106,17 @@ void main() {
     expect(find.text('早餐'), findsOneWidget);
     expect(find.text('买菜'), findsNothing);
     expect(find.text('重置筛选'), findsOneWidget);
-    await tap(t, '筛选');
+    await tool(t, '筛选');
     expect(
       t.widget<TextField>(find.byType(TextField)).controller!.text,
       'NightSnack',
     );
-    expect(
-      t
-          .widget<Pill>(
-            find.ancestor(of: find.text('今天'), matching: find.byType(Pill)),
-          )
-          .active,
-      isTrue,
-    );
-    await tap(t, '收起');
+    await checkPeriod(t, '今天');
+    await tool(t, '收起');
     await tap(t, '重置筛选');
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('买菜'), findsOneWidget);
-    await tap(t, '筛选');
+    await tool(t, '筛选');
     expect(
       t.widget<TextField>(find.byType(TextField)).controller!.text,
       isEmpty,
@@ -101,13 +124,16 @@ void main() {
     await tap(t, '概览');
     await tap(t, '明细');
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
-    expect(find.text('全部时间'), findsNothing);
+    expect(find.text('全部日期').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('筛选').hitTestable(), findsOneWidget);
+    expect(find.text('按时间 ↓'), findsNothing);
+    expect(find.text('全部分类'), findsNothing);
     expect(t.takeException(), isNull);
   });
   testWidgets('首次输入即无结果，搜索框保留光标并能继续输入或退格', (t) async {
     await open(t);
     await tap(t, '明细');
-    await tap(t, '筛选');
+    await tool(t, '筛选');
     final editor = find.byType(EditableText);
     await t.showKeyboard(find.byType(TextField));
     final focus = t.widget<EditableText>(editor).focusNode;
@@ -124,19 +150,20 @@ void main() {
       expect(t.testTextInput.isVisible, isTrue);
     }
     expect(find.text('没有符合条件的账单'), findsOneWidget);
-    await tap(t, '收起');
+    await tool(t, '收起');
     expect(t.testTextInput.isVisible, isFalse);
   });
 
   testWidgets('搜索键盘弹出时底栏让位，关闭后恢复明细和关键词', (t) async {
     await open(t);
     await tap(t, '明细');
-    await tap(t, '筛选');
+    await tool(t, '筛选');
     await t.enterText(find.byType(TextField), 'NightSnack');
     t.view.viewInsets = const FakeViewPadding(bottom: 260);
     await t.pumpAndSettle();
     expect(find.text('记一笔'), findsNothing);
-    expect(find.text('筛选'), findsNothing);
+    expect(find.byTooltip('筛选'), findsNothing);
+    expect(find.byTooltip('收起').hitTestable(), findsOneWidget);
     expect(find.text('早餐').hitTestable(), findsOneWidget);
     t.view.resetViewInsets();
     await t.pumpAndSettle();
@@ -155,15 +182,8 @@ void main() {
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('本月'), findsNothing);
     expect(find.byTooltip('移除日期筛选'), findsOneWidget);
-    await tap(t, '筛选');
-    expect(
-      t
-          .widget<Pill>(
-            find.ancestor(of: find.text('本月'), matching: find.byType(Pill)),
-          )
-          .active,
-      isTrue,
-    );
+    await tool(t, '筛选');
+    await checkPeriod(t, '本月');
     await tap(t, '一日三餐');
     await tap(t, '支出');
     expect(find.text('买菜'), findsNothing);
@@ -179,15 +199,16 @@ void main() {
     );
     await tap(t, '重置筛选');
     expect(find.text('账单明细'), findsOneWidget);
-    expect(find.text('近7天'), findsOneWidget);
+    await checkPeriod(t, '全部日期');
+    expect(find.byTooltip('收起'), findsOneWidget);
     expect(find.text('买菜'), findsOneWidget);
     expect(find.text('早餐'), findsOneWidget);
   });
   testWidgets('按金额排序搜索时，日期不会挤掉命中的短备注', (t) async {
     await open(t);
     await tap(t, '明细');
+    await tool(t, '筛选');
     await tap(t, '按时间 ↓');
-    await tap(t, '筛选');
     await t.enterText(find.byType(TextField), 'NightSnack');
     await t.pumpAndSettle();
     final result = find.byWidgetPredicate(

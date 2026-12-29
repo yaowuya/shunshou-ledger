@@ -28,10 +28,10 @@ class BillsPage extends StatefulWidget {
 }
 
 enum _Period {
-  all('全部时间', ''),
+  all('全部日期', ''),
   today('今天', '仅今天'),
   yesterday('昨天', '仅昨天'),
-  week('近7天', '近 7 天'),
+  week('近 7 天', '近 7 天'),
   month('本月', '本月至今'),
   year('本年', '本年至今'),
   custom('自定义日期', '指定日期');
@@ -87,11 +87,7 @@ class _BillsPageState extends State<BillsPage> {
             _Period.custom,
           ])
             StudioRangeChoice(
-              title: switch (option) {
-                _Period.week => '近 7 天',
-                _Period.all => '全部日期',
-                _ => option.title,
-              },
+              title: option.title,
               subtitle: option == _Period.all || option == _Period.custom
                   ? ''
                   : _rangeLabel(option, rangeFor(option, today), today),
@@ -171,12 +167,8 @@ class _BillsPageState extends State<BillsPage> {
     final groups = book.categories.where(
       (c) => c.primary && (income == null || c.income == income),
     );
-    final expense = result.expense, incoming = result.income;
-    final rangeText = activeRange == null
-        ? '全部时间'
-        : activeRange.days == 1
-        ? isoDay(activeRange.start)
-        : activeRange.label;
+    final studio = colors.isStudio;
+    final rightSort = !studio || colors == weekendReceipt;
     final groupId = child == null && parents?.length == 1
         ? parents!.single
         : null;
@@ -233,242 +225,161 @@ class _BillsPageState extends State<BillsPage> {
       ),
     );
 
-    late final categories = Strip(
-      [
-        if (activeRange != null)
-          tag(period.tag, '移除日期筛选', () => pick(_Period.all)),
-        if (direction != null)
-          tag(direction, '移除收支筛选', () => changeDirection(0)),
-        if (selectedCategory != null)
-          tag(
-            ambiguous ? '分类 · $selectedCategory' : selectedCategory,
-            '移除分类筛选',
-            () => setState(resetCategory),
-          ),
-        Pill(
-          '全部分类',
-          active: selectedCategory == null,
-          onTap: () => setState(resetCategory),
+    final tags = [
+      if (activeRange != null && (filtersOpen || !studio))
+        tag(period.tag, '移除日期筛选', () => pick(_Period.all)),
+      if (direction != null && (filtersOpen || !studio))
+        tag(direction, '移除收支筛选', () => changeDirection(0)),
+      if (selectedCategory != null)
+        tag(
+          ambiguous ? '分类 · $selectedCategory' : selectedCategory,
+          '移除分类筛选',
+          () => setState(resetCategory),
         ),
-        for (final g in groups)
-          if (g.id != groupId)
-            Pill(
-              g.name,
-              onTap: () => setState(() {
-                resetCategory();
-                parents = {g.id};
-              }),
-            ),
-      ],
-      // 改选或收起时回到开头，横滑浏览也不会把当前条件留在屏外。
-      key: ValueKey((filtersOpen, period, income, groupId, child, label)),
-    );
+    ];
+    // 改选或收起时回到开头，横滑浏览也不会把当前条件留在屏外。
+    final stripKey = ValueKey((
+      filtersOpen,
+      period,
+      income,
+      groupId,
+      child,
+      label,
+    ));
+    late final categories = Strip([
+      ...tags,
+      Pill(
+        '全部分类',
+        active: selectedCategory == null,
+        height: rightSort ? 36 : 32,
+        onTap: () => setState(resetCategory),
+      ),
+      for (final g in groups)
+        if (g.id != groupId)
+          Pill(
+            g.name,
+            height: rightSort ? 36 : 32,
+            onTap: () => setState(() {
+              resetCategory();
+              parents = {g.id};
+            }),
+          ),
+    ], key: stripKey);
     final sort = Pill(
       amount ? '按金额 ↓' : '按时间 ↓',
-      horizontal: 6,
-      bg: colors.isStudio ? colors.mist : colors.pale,
+      horizontal: rightSort ? 13 : 6,
+      height: rightSort ? 36 : 32,
+      size: rightSort ? 13 : 12,
+      bg: colors.mist,
       fg: colors.accent,
       onTap: () => setState(() => amount = !amount),
     );
-
-    if (colors.isStudio) {
-      final fromMonthTotal =
-          period == _Period.month &&
-          widget.initial.currentMonth &&
-          widget.initial.income == income &&
-          income != null &&
-          selectedCategory == null;
-      // 仅默认的本月至今范围不应遮住新账本的首笔入口。
-      final defaultRange = !narrowed && period == _Period.month;
-      final firstEntry = blank || (book.rows.isEmpty && defaultRange);
-      return BillList._studio(
-        store: widget.store,
-        result: result,
-        today: today,
-        showDailyTotals: filtersOpen,
-        header: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            StudioHeader('账单明细', onBack: widget.onBack),
-            StudioBillSearch(
-              controller: search,
-              onChanged: (_) => setState(() {}),
-              expanded: filtersOpen,
-              toggle: toggleFilters,
-            ),
-            StudioBillFilters(
-              date: fromMonthTotal
-                  ? (income! ? '本月收入' : '本月支出')
-                  : _rangeLabel(period, activeRange, today),
-              onDate: choosePeriod,
-              direction: directionIndex,
-              onDirection: changeDirection,
-            ),
-            if (filtersOpen) ...[
-              categories,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  sort,
-                  if (filtered.isNotEmpty && (!defaultRange || amount))
-                    TextButton(onPressed: reset, child: const Text('重置筛选')),
-                ],
-              ),
-              gap(8),
-            ] else if (selectedCategory != null || amount) ...[
-              Strip([
-                if (selectedCategory != null)
-                  tag(
-                    selectedCategory,
-                    '移除分类筛选',
-                    () => setState(resetCategory),
-                  ),
-                if (amount) sort,
-              ]),
-              gap(8),
-            ],
-            StudioBillSummary(result: result, income: income),
-            if (filtered.isEmpty) ...[
-              gap(12),
-              StudioBillEmpty(
-                emptyBook: firstEntry,
-                action: firstEntry
-                    ? '记录第一笔'
-                    : defaultRange
-                    ? '查看全部日期'
-                    : '重置筛选',
-                onTap: firstEntry
-                    ? () => openEntry(context, widget.store)
-                    : defaultRange
-                    ? () => pick(_Period.all)
-                    : reset,
-              ),
-            ],
-          ],
+    final fromMonthTotal =
+        period == _Period.month &&
+        widget.initial.currentMonth &&
+        widget.initial.income == income &&
+        income != null &&
+        selectedCategory == null;
+    // 新布局只共用筛选控件，保留原版的全账范围和交互主题的本月至今。
+    final defaultRange = studio
+        ? !narrowed && period == _Period.month
+        : !hasFilter;
+    final firstEntry = blank || (book.rows.isEmpty && defaultRange);
+    final showReset = filtered.isNotEmpty && (!defaultRange || amount);
+    // 大字时不要将已选分类挤在重置和金额排序两个按钮之间。
+    final inlineTag =
+        !filtersOpen &&
+        tags.length == 1 &&
+        (!amount || MediaQuery.textScalerOf(context).scale(13) <= 16);
+    final resetButton = TextButton(
+      onPressed: reset,
+      style: TextButton.styleFrom(
+        foregroundColor: colors.accent,
+        minimumSize: const Size(0, 36),
+        maximumSize: const Size(double.infinity, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: fit('重置筛选', const TextStyle(fontSize: 13)),
+    );
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (studio)
+          StudioHeader('账单明细', onBack: widget.onBack)
+        else ...[
+          Heading('账单明细', onBack: widget.onBack),
+          gap(14),
+        ],
+        StudioBillSearch(
+          controller: search,
+          onChanged: (_) => setState(() {}),
+          expanded: filtersOpen,
+          toggle: toggleFilters,
         ),
-      );
-    }
-
-    return BillList(
-      store: widget.store,
-      result: result,
-      header: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Heading(
-            '账单明细',
-            onBack: widget.onBack,
-            trailing: Segments(
-              const ['全部', '支出', '收入'],
-              directionIndex,
-              changeDirection,
-              horizontal: 10,
+        StudioBillFilters(
+          date: fromMonthTotal
+              ? (income! ? '本月收入' : '本月支出')
+              : _rangeLabel(period, activeRange, today),
+          range: activeRange,
+          onDate: choosePeriod,
+          direction: directionIndex,
+          onDirection: changeDirection,
+        ),
+        if (filtersOpen)
+          categories
+        else if (rightSort && !inlineTag && tags.isNotEmpty)
+          Strip(tags, key: stripKey),
+        if (rightSort) ...[
+          if (filtersOpen || (!inlineTag && tags.isNotEmpty)) gap(10),
+          if (filtersOpen || amount || inlineTag || (!studio && showReset)) ...[
+            Row(
+              mainAxisAlignment: showReset || inlineTag
+                  ? MainAxisAlignment.spaceBetween
+                  : MainAxisAlignment.end,
+              children: [
+                // 两个操作都限宽，辅助大字号时排序仍与汇总右缘对齐。
+                if (showReset)
+                  if (inlineTag) resetButton else Flexible(child: resetButton),
+                if (inlineTag) Expanded(child: Strip(tags, key: stripKey)),
+                if (filtersOpen || amount)
+                  if (inlineTag) sort else Flexible(child: sort),
+              ],
             ),
-          ),
-          gap(10),
-          // Android 上输入框不能把标题、统计和空结果一起并入自己的点击区域。
-          Semantics(
-            container: true,
-            child: SearchBox(
-              search,
-              '搜索分类、金额或备注',
-              (_) => setState(() {}),
-              key: const ValueKey('bills-search'),
-            ),
+            gap(10),
+          ],
+        ] else if (filtersOpen) ...[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              sort,
+              if (showReset)
+                TextButton(onPressed: reset, child: const Text('重置筛选')),
+            ],
           ),
           gap(8),
-          Row(
-            children: [
-              Expanded(child: categories),
-              gap(6),
-              Semantics(
-                expanded: filtersOpen,
-                child: Pill(
-                  filtersOpen ? '收起' : '筛选',
-                  icon: compact
-                      ? null
-                      : filtersOpen
-                      ? Icons.keyboard_arrow_up
-                      : Icons.tune_rounded,
-                  horizontal: 7,
-                  fg: colors.accent,
-                  bg: colors.mist,
-                  active: filtersOpen || hasFilter,
-                  accent: true,
-                  onTap: toggleFilters,
-                ),
-              ),
-            ],
+        ] else if (tags.isNotEmpty || amount) ...[
+          Strip([...tags, if (amount) sort]),
+          gap(8),
+        ],
+        StudioBillSummary(result: result, income: income),
+        if (studio && filtered.isEmpty) ...[
+          gap(12),
+          StudioBillEmpty(
+            emptyBook: firstEntry,
+            action: firstEntry
+                ? '记录第一笔'
+                : defaultRange
+                ? '查看全部日期'
+                : '重置筛选',
+            onTap: firstEntry
+                ? () => openEntry(context, widget.store)
+                : defaultRange
+                ? () => pick(_Period.all)
+                : reset,
           ),
-          if (filtersOpen) ...[
-            gap(8),
-            Strip([
-              for (final option in _Period.values.where(
-                (p) => p != _Period.year,
-              ))
-                Pill(
-                  option.title,
-                  height: 32,
-                  horizontal: 7,
-                  active: period == option,
-                  accent: true,
-                  onTap: () => pick(option),
-                ),
-            ]),
-          ],
-          if (hasFilter) ...[
-            gap(5),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '$rangeText · ${filtered.length} 笔',
-                    style: colors.small,
-                  ),
-                ),
-                if (filtered.isNotEmpty)
-                  Semantics(
-                    container: true,
-                    button: true,
-                    child: InkWell(
-                      onTap: reset,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 7,
-                        ),
-                        child: Text(
-                          '重置筛选',
-                          style: colors.small.copyWith(color: colors.accent),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-          gap(hasFilter ? 5 : 10),
-          Panel(
-            color: colors.pale,
-            border: colors.pale,
-            radius: 16,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    container: true,
-                    liveRegion: true,
-                    child: Text(
-                      '共 ${filtered.length} 笔${income == true ? '' : ' · 支出 ${money(expense)}'}${income == true || incoming > 0 ? ' · 收入 ${money(incoming, signed: true)}' : ''}',
-                      style: colors.small.copyWith(color: colors.ink),
-                    ),
-                  ),
-                ),
-                sort,
-              ],
-            ),
-          ),
+        ],
+        if (!studio) ...[
           gap(16),
           if (blank)
             Panel(
@@ -510,8 +421,17 @@ class _BillsPageState extends State<BillsPage> {
               ),
             ),
         ],
-      ),
+      ],
     );
+    return studio
+        ? BillList._studio(
+            store: widget.store,
+            result: result,
+            today: today,
+            showDailyTotals: filtersOpen,
+            header: header,
+          )
+        : BillList(store: widget.store, result: result, header: header);
   }
 }
 

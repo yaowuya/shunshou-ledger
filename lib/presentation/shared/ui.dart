@@ -72,6 +72,7 @@ class Panel extends StatelessWidget {
   }
 }
 
+/// 胶囊按钮或标签。横向列表按标签自然宽度排布，限宽时只缩小文字并保留完整内容。
 class Pill extends StatelessWidget {
   const Pill(
     this.label, {
@@ -130,14 +131,20 @@ class Pill extends StatelessWidget {
                   Icon(icon, size: 16, color: textColor),
                   gap(4),
                 ],
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: size,
-                    fontWeight: active || fg != null
-                        ? FontWeight.w600
-                        : FontWeight.w500,
+                // 横向列表按文字自然宽度展开；底栏等固定宽度的按钮只缩放超出的文字。
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: size,
+                        fontWeight: active || fg != null
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ),
               ],

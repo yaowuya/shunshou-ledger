@@ -7,9 +7,11 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'bill_checks.dart';
 import 'navigation.dart';
 
 import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/bills/studio_bills.dart';
 import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
 import 'package:shunshou_ledger/domain/filter.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
@@ -63,8 +65,8 @@ Finder inside(Finder parent, Finder child) =>
 Finder row(String id) => find.byKey(ValueKey(id));
 Finder body(String id) => inside(row(id), find.byType(AnimatedContainer));
 Finder inRow(String id, String text) => inside(body(id), find.text(text));
-Finder get search =>
-    inside(find.byKey(const ValueKey('bills-search')), find.byType(TextField));
+Finder get dateButton => find.byTooltip('选择范围');
+Finder get billSummary => find.byType(StudioBillSummary);
 Finder get categoryStrip =>
     find.ancestor(of: find.text('全部分类'), matching: find.byType(Strip));
 Finder get dateTag => find.byTooltip('移除日期筛选');
@@ -80,6 +82,10 @@ Finder get noteBox => find.byKey(const ValueKey('entry-note'));
 
 void visible(List<String> texts, {Finder? within}) {
   for (final text in texts) {
+    if (within == null && text.startsWith('共 ') && text.contains(' 笔 · ')) {
+      expectBillSummary(text);
+      continue;
+    }
     final target = find.text(text);
     expect(
       within == null ? target : inside(within, target),
@@ -164,12 +170,12 @@ extension BillActions on WidgetTester {
   }
 
   Future<void> query(String value) async {
-    expect(search.hitTestable(), findsOneWidget);
-    await enterText(search, value);
+    expect(billSearch.hitTestable(), findsOneWidget);
+    await enterText(billSearch, value);
     await pumpAndSettle();
   }
 
-  String get keyword => widget<TextField>(search).controller!.text;
+  String get keyword => widget<TextField>(billSearch).controller!.text;
   String get digits => widget<TextField>(amount).controller!.text;
 
   // 根据实际渲染的图标和行坐标核对完整结果，避免金额、分类与页头文案重名。
@@ -189,40 +195,69 @@ extension BillActions on WidgetTester {
   }
 
   // 日期、收支也在分类栏内，按移除按钮的用途区分，避免误排除同名分类。
-  List<Pill> get categories {
+  List<Pill> categoryPills(Finder strip) {
     final otherTags = {
       for (final tag in [dateTag, directionTag])
         ...widgetList<Pill>(inside(tag, find.byType(Pill))),
     };
-    return widgetList<Pill>(inside(categoryStrip, find.byType(Pill)))
+    return widgetList<Pill>(inside(strip, find.byType(Pill)))
         .where((p) => !otherTags.contains(p))
         .toList();
   }
 
+  List<Pill> get categories => categoryPills(categoryStrip);
+
   void onlyCategory(String name) {
-    expect(categories.where((p) => p.active).map((p) => p.label), [name]);
-    if (name == '全部分类') {
+    // 收起后仍从带叉号的分类标签定位所在栏，核对只有该分类高亮。
+    final all = name == '全部分类';
+    final strip = all
+        ? categoryStrip
+        : find.ancestor(of: categoryTag, matching: find.byType(Strip));
+    expect(categoryPills(strip).where((p) => p.active).map((p) => p.label), [
+      name,
+    ]);
+    if (all) {
       expect(categoryTag, findsNothing);
     } else {
+      expect(categoryTag, findsOneWidget);
       visible([name], within: categoryTag);
     }
   }
 
-  Future<void> scrollCategories(String target) async {
-    for (
-      var i = 0;
-      i < 14 && find.text(target).hitTestable().evaluate().isEmpty;
-      i++
-    ) {
-      await drag(categoryStrip, const Offset(-155, 0));
+  Future<Finder> scrollToCategory(String target) async {
+    final choice = inside(categoryStrip, find.text(target)).hitTestable();
+    for (var i = 0; i < 14 && choice.evaluate().isEmpty; i++) {
+      await drag(categoryStrip.hitTestable(), const Offset(-155, 0));
       await pumpAndSettle();
     }
-    await tap(find.text(target).hitTestable());
-    await pumpAndSettle();
+    expect(choice, findsOneWidget, reason: target);
+    return choice;
+  }
+
+  Future<void> selectedPeriod(String title) async {
+    await click(dateButton);
+    final sheet = find.byType(StudioBillDialog);
+    final choices = widgetList<StudioRangeChoice>(
+      inside(sheet, find.byType(StudioRangeChoice)),
+    );
+    expect(choices.map((choice) => choice.title), [
+      '今天',
+      '近 7 天',
+      '本月',
+      '本年',
+      '昨天',
+      '全部日期',
+      '自定义日期',
+    ]);
+    expect(
+      choices.where((choice) => choice.selected).map((choice) => choice.title),
+      [title],
+    );
+    await click(inside(sheet, find.byTooltip('关闭')));
   }
 
   Future<void> choose(DateTime start, [DateTime? end]) async {
-    await labelTap('自定义日期');
+    await chooseBillPeriod(this, '自定义日期');
     var cursor = today;
     for (final date in [start, ?end]) {
       final months = (date.year - cursor.year) * 12 + date.month - cursor.month;
@@ -234,16 +269,21 @@ extension BillActions on WidgetTester {
     }
   }
 
-  void resetState() {
+  Future<void> resetState(int count) async {
     selected('全部');
     onlyCategory('全部分类');
-    selected('全部时间');
     expect(dateTag, findsNothing);
     expect(directionTag, findsNothing);
     expect(keyword, isEmpty);
-    visible([byTime, '收起']);
+    expect(
+      inside(billSearch, find.byTooltip('收起')).hitTestable(),
+      findsOneWidget,
+    );
+    visible([byTime]);
     absent([reset, byAmount]);
     expect(find.textContaining(RegExp(r' · \d+ 笔$')), findsNothing);
+    expectBillPeriod('全部日期', count);
+    await selectedPeriod('全部日期');
   }
 }
 
@@ -269,12 +309,16 @@ void main() {
 void filters() {
   testWidgets('C02 整本账按时间列出本月和上月收支', (t) async {
     await t.open(rows: four);
-    visible(['账单明细', byTime, '共 4 笔 · 支出 ¥33.00 · 收入 +¥500.00']);
+    visible(['账单明细', '共 4 笔 · 支出 ¥33.00 · 收入 +¥500.00']);
+    expectBillPeriod('全部日期', 4);
+    absent([byTime, '全部分类', reset]);
     expect(find.byType(RoundBack), findsNothing);
     selected('明细');
     selected('全部');
-    t.onlyCategory('全部分类');
     t.rows(['工资收入', '早餐', '买菜', '地铁']);
+    await showBillFilters(t);
+    t.onlyCategory('全部分类');
+    visible([byTime]);
   });
 
   testWidgets('C03 空账本展示零笔零支出及首笔引导', (t) async {
@@ -307,6 +351,7 @@ void filters() {
 
   testWidgets('C07 空账本只换排序不会触发筛选', (t) async {
     await t.open(rows: []);
+    await showBillFilters(t);
     await t.labelTap(byTime);
     visible([byAmount, empty]);
     absent([reset, none]);
@@ -324,37 +369,54 @@ void filters() {
     absent([none, reset]);
   });
 
-  testWidgets('C12 收起时间栏保留日期和搜索原文且忽略外围空格', (t) async {
+  testWidgets('C12 收起筛选保留日期和搜索原文且忽略外围空格', (t) async {
     await t.open();
-    await t.steps(['筛选', '今天']);
+    await showBillFilters(t);
+    await chooseBillPeriod(t, '今天');
     await t.query('  NightSnack  ');
     expect(t.testTextInput.isVisible, isTrue);
-    await t.labelTap('收起');
+    await hideBillFilters(t);
     expect(t.testTextInput.isVisible, isFalse);
-    expect(search.hitTestable(), findsOneWidget);
+    expect(billSearch.hitTestable(), findsOneWidget);
     expect(t.keyword, '  NightSnack  ');
-    absent(['今天', '全部时间']);
+    absent([byTime, '全部分类', '今天']);
+    expect(find.textContaining(RegExp(r' · \d+ 笔$')), findsNothing);
     visible(['仅今天'], within: dateTag);
-    visible(['$todayText · 1 笔', breakfastOnly]);
+    visible(['${today.month} 月 ${today.day} 日'], within: dateButton);
+    expectBillPeriod(todayText, 1);
+    expectBillSummary(breakfastOnly);
     selected('仅今天');
-    selected('筛选');
+    expect(
+      inside(billSearch, find.byTooltip('筛选')).hitTestable(),
+      findsOneWidget,
+    );
     t.rows(['早餐']);
   });
 
-  testWidgets('C14 展开面板从副标题重置全部查询条件', (t) async {
+  testWidgets('C14 展开面板从排序左侧重置全部查询条件', (t) async {
     await t.open(rows: four);
-    await t.steps(['支出', '一日三餐', '筛选', '今天', byTime]);
+    await showBillFilters(t);
+    await t.steps(['支出', '一日三餐']);
+    await chooseBillPeriod(t, '今天');
+    await t.labelTap(byTime);
     await t.query('NightSnack');
-    visible(['$todayText · 1 笔', byAmount, reset]);
+    expectBillPeriod(todayText, 1);
+    visible([byAmount, reset]);
+    expect(
+      t.getTopRight(find.text(reset)).dx,
+      lessThan(t.getTopLeft(find.text(byAmount)).dx),
+    );
     t.rows(['早餐']);
     await t.labelTap(reset);
-    t.resetState();
+    await t.resetState(4);
     t.rows(['工资收入', '早餐', '买菜', '地铁']);
   });
 
   testWidgets('C15 无结果时只在空卡提供重置并恢复时间顺序', (t) async {
     await t.open();
-    await t.steps([byTime, '收入', '职业收入', '筛选', '今天']);
+    await showBillFilters(t);
+    await t.steps([byTime, '收入', '职业收入']);
+    await chooseBillPeriod(t, '今天');
     await t.query('早餐');
     visible([none, '试试其他关键词、分类或日期范围', reset]);
     final card = find.ancestor(
@@ -362,7 +424,7 @@ void filters() {
       matching: find.byType(Panel),
     );
     await t.click(inside(card, find.text(reset)));
-    t.resetState();
+    await t.resetState(3);
     visible([allThree]);
     t.rows(['工资收入', '早餐', '买菜']);
   });
@@ -376,8 +438,9 @@ void filters() {
       await t.labelTap(direction);
       visible(['仅$direction'], within: directionTag);
       selected('仅$direction');
+      await showBillFilters(t);
       t.onlyCategory('全部分类');
-      await t.drag(categoryStrip, const Offset(-200, 0));
+      await t.drag(categoryStrip.hitTestable(), const Offset(-200, 0));
       await t.pumpAndSettle();
       expect(t.categories.map((p) => p.label), [
         '全部分类',
@@ -407,11 +470,13 @@ void filters() {
   ]) {
     testWidgets(name, (t) async {
       await t.open();
-      await t.scrollCategories(category);
+      await showBillFilters(t);
+      await t.click(await t.scrollToCategory(category));
       selected('全部');
       t.onlyCategory(category);
       t.rows([id]);
-      visible(['全部时间 · 1 笔', total]);
+      expectBillPeriod('全部日期', 1);
+      expectBillSummary(total);
     });
   }
 
@@ -422,6 +487,7 @@ void filters() {
         tx('晚餐', 1200, date: when(0, 18)),
       ],
     );
+    await showBillFilters(t);
     await t.labelTap('生活开支');
     t.rows(['买菜']);
     await t.labelTap('一日三餐');
@@ -432,6 +498,7 @@ void filters() {
 
   testWidgets('C23 再点已选的大类标签移除该条件并恢复整本账', (t) async {
     await t.open();
+    await showBillFilters(t);
     await t.labelTap('一日三餐');
     t.onlyCategory('一日三餐');
     t.rows(['早餐']);
@@ -461,67 +528,92 @@ void filters() {
           if (changeDirection) tx('工资收入', 8000),
         ],
       );
-      await t.steps([
-        changeDirection ? '收入' : '支出',
-        '筛选',
-        '今天',
-        changeDirection ? '职业收入' : '一日三餐',
-      ]);
+      await t.labelTap(changeDirection ? '收入' : '支出');
+      await chooseBillPeriod(t, '今天');
+      await showBillFilters(t);
+      await t.labelTap(changeDirection ? '职业收入' : '一日三餐');
       await t.query('8');
       await t.labelTap(byTime);
       t.onlyCategory(changeDirection ? '职业收入' : '一日三餐');
       t.rows([changeDirection ? '工资收入' : '早餐']);
       await t.labelTap(changeDirection ? '支出' : '全部分类');
       t.onlyCategory('全部分类');
-      selected('今天');
+      await t.selectedPeriod('今天');
       selected('支出');
       expect(t.keyword, '8');
       visible([byAmount, '共 2 笔 · 支出 ¥26.00']);
       t.rows(['买菜', '早餐']);
 
-      await t.labelTap('收起');
+      if (!changeDirection) await t.labelTap('一日三餐');
+      await hideBillFilters(t);
       if (changeDirection) {
         await t.click(directionTag);
         expect(directionTag, findsNothing);
         selected('全部');
         t.rows(['工资收入', '买菜', '早餐']);
-        visible(['$todayText · 3 笔', '共 3 笔 · 支出 ¥26.00 · 收入 +¥80.00']);
+        expectBillPeriod(todayText, 3);
+        expectBillSummary('共 3 笔 · 支出 ¥26.00 · 收入 +¥80.00');
       } else {
-        await t.labelTap('一日三餐');
+        for (final tag in [dateTag, directionTag, categoryTag]) {
+          expect(tag.hitTestable(), findsOneWidget);
+        }
+        t.onlyCategory('一日三餐');
         t.rows(['早餐']);
         await t.click(categoryTag);
         visible(['仅支出'], within: directionTag);
         selected('支出');
         t.rows(['买菜', '早餐']);
-        visible(['$todayText · 2 笔', '共 2 笔 · 支出 ¥26.00']);
+        expectBillPeriod(todayText, 2);
+        expectBillSummary('共 2 笔 · 支出 ¥26.00');
       }
-      t.onlyCategory('全部分类');
+      expect(categoryTag, findsNothing);
       visible(['仅今天'], within: dateTag);
-      visible([byAmount, '筛选']);
+      expect(find.byTooltip('筛选').hitTestable(), findsOneWidget);
+      visible([byAmount]);
       expect(t.keyword, '8');
+      await showBillFilters(t);
+      t.onlyCategory('全部分类');
     });
   }
 
-  testWidgets('C25 窄屏横滑选择其他杂项后右侧筛选仍能展开', (t) async {
+  testWidgets('C25 窄屏横滑分类不移动搜索框右侧筛选图标，收起保留所选大类', (t) async {
     await t.open(rows: [tx('意外丢失', 500), tx('早餐', 800)], size: narrow);
-    await t.scrollCategories('其他杂项');
-    t.rows(['意外丢失']);
+    Finder toggle(String label) =>
+        inside(billSearch, find.byTooltip(label)).hitTestable();
+    final position = t.getCenter(toggle('筛选'));
+    expect(position.dx, greaterThan(t.getCenter(billSearch).dx));
+    await showBillFilters(t);
+    expect(t.getCenter(toggle('收起')), position);
+    expect(
+      t.getBottomLeft(billSearch).dy,
+      lessThan(t.getTopLeft(categoryStrip).dy),
+    );
+    expect(find.text('其他杂项').hitTestable(), findsNothing);
+    final other = await t.scrollToCategory('其他杂项');
+    expect(t.getCenter(toggle('收起')), position);
+    await t.click(other);
     t.onlyCategory('其他杂项');
     expect(categoryTag.hitTestable(), findsOneWidget);
+    t.rows(['意外丢失']);
+    await hideBillFilters(t);
+    expect(t.getCenter(toggle('筛选')), position);
+    expect(billSearch.hitTestable(), findsOneWidget);
     expect(
-      t.getTopRight(categoryStrip).dx,
-      lessThan(t.getTopLeft(find.text('筛选')).dx),
+      inside(categoryTag, find.text('其他杂项')).hitTestable(),
+      findsOneWidget,
     );
-    await t.tap(find.text('筛选').hitTestable());
-    await t.pumpAndSettle();
-    expect(search.hitTestable(), findsOneWidget);
-    visible(['收起', '全部时间', '自定义日期']);
-    selected('全部时间');
+    selected('其他杂项');
+    expectBillPeriod('全部日期', 1);
+    t.rows(['意外丢失']);
+    await showBillFilters(t);
+    t.onlyCategory('其他杂项');
+    await t.selectedPeriod('全部日期');
     t.rows(['意外丢失']);
   });
 
   testWidgets('C30 取消方向筛选恢复全部大类和三笔流水', (t) async {
     final store = await t.open();
+    await showBillFilters(t);
     await t.steps(['收入', '全部']);
     selected('全部');
     expect(t.categories.map((p) => p.label), [
@@ -532,7 +624,8 @@ void filters() {
     visible([allThree]);
     t.rows(['工资收入', '早餐', '买菜']);
     absent([reset]);
-    expect(find.textContaining('全部时间 ·'), findsNothing);
+    expectBillPeriod('全部日期', 3);
+    expect(find.textContaining(RegExp(r' · \d+ 笔$')), findsNothing);
   });
 }
 
@@ -546,8 +639,8 @@ void periods() {
         tx('中餐', 900, date: when(-1)),
       ],
     );
-    await t.steps(['筛选', '今天']);
-    visible(['$todayText · 2 笔']);
+    await chooseBillPeriod(t, '今天');
+    expectBillPeriod(todayText, 2);
     t.rows(['宵夜', '早餐']);
   });
 
@@ -558,8 +651,8 @@ void periods() {
           tx('早餐', 800, id: '第$n天', date: when(n)),
       ],
     );
-    await t.steps(['筛选', '近7天']);
-    visible(['${isoDay(when(6))} 至 $todayText · 3 笔']);
+    await chooseBillPeriod(t, '近 7 天');
+    expectBillPeriod('${isoDay(when(6))} 至 $todayText', 3);
     t.rows(['第0天', '第1天', '第6天']);
   });
 
@@ -580,15 +673,17 @@ void periods() {
       ),
     );
     await t.pumpAndSettle();
-    await t.steps(['筛选', '本月']);
-    selected('本月');
-    visible(['2026-03-01 · 1 笔']);
+    await chooseBillPeriod(t, '本月');
+    await t.selectedPeriod('本月');
+    visible(['3 月'], within: dateButton);
+    expectBillPeriod('2026-03-01', 1);
     t.rows(['早餐']);
-    // 前台校时：没有生命周期通知，再次展开筛选也要更新月份。
+    // 前台校时没有生命周期通知，展开筛选时也应刷新月份。
     first = DateTime(2026, 2, 28, 23, 59);
-    await t.steps(['收起', '筛选']);
-    selected('本月');
-    visible(['2026-02-01 至 2026-02-28 · 1 笔']);
+    await showBillFilters(t);
+    await t.selectedPeriod('本月');
+    visible(['2 月'], within: dateButton);
+    expectBillPeriod('2026-02-01 至 2026-02-28', 1);
     t.rows(['地铁']);
   });
   testWidgets('C34 本月从月初到今天并排除未来流水', (t) async {
@@ -601,13 +696,13 @@ void periods() {
         tx('晚餐', 200, date: when(-1)),
       ],
     );
-    await t.steps(['筛选', '本月']);
-    selected('本月');
-    visible(['${isoDay(first)} 至 $todayText · 2 笔']);
+    await chooseBillPeriod(t, '本月');
+    await t.selectedPeriod('本月');
+    expectMonthCount(2);
     t.rows(['买菜', '早餐']);
-  }, skip: today.day == 1);
+  });
 
-  testWidgets('C36 全部时间恢复上月早餐且保留其它条件', (t) async {
+  testWidgets('C36 全部日期恢复上月早餐且保留其它条件', (t) async {
     await t.open(
       rows: [
         tx('早餐', 800, date: lastMonth, id: '上月'),
@@ -615,24 +710,31 @@ void periods() {
         tx('买菜', 800),
       ],
     );
-    await t.steps(['支出', '筛选', '今天', '一日三餐']);
+    await t.labelTap('支出');
+    await chooseBillPeriod(t, '今天');
+    await showBillFilters(t);
+    await t.labelTap('一日三餐');
     await t.query('8');
     t.rows(['早餐']);
-    await t.labelTap('全部时间');
-    selected('全部时间');
+    await chooseBillPeriod(t, '全部日期');
+    await t.selectedPeriod('全部日期');
     selected('支出');
     t.onlyCategory('一日三餐');
     expect(t.keyword, '8');
-    visible(['全部时间 · 2 笔']);
+    expectBillPeriod('全部日期', 2);
     t.rows(['早餐', '上月']);
-    await t.steps(['今天', byTime, '收起']);
+    await chooseBillPeriod(t, '今天');
+    await t.labelTap(byTime);
+    await hideBillFilters(t);
     t.rows(['早餐']);
     await t.click(dateTag);
     expect(dateTag, findsNothing);
     selected('支出');
     t.onlyCategory('一日三餐');
     expect(t.keyword, '8');
-    visible(['筛选', byAmount, '全部时间 · 2 笔', '共 2 笔 · 支出 ¥16.00']);
+    expect(find.byTooltip('筛选').hitTestable(), findsOneWidget);
+    expectBillPeriod('全部日期', 2);
+    visible([byAmount, '共 2 笔 · 支出 ¥16.00']);
     t.rows(['早餐', '上月']);
   });
 
@@ -644,11 +746,11 @@ void periods() {
         tx('买菜', 300, id: '晚', date: when(1, 20)),
       ],
     );
-    await t.labelTap('筛选');
     await t.choose(when(1));
     await t.labelTap('确认范围');
-    selected('自定义日期');
-    visible(['账单明细', '$yesterdayText · 2 笔']);
+    await t.selectedPeriod('自定义日期');
+    visible(['账单明细']);
+    expectBillPeriod(yesterdayText, 2);
     t.rows(['晚', '早']);
   });
 
@@ -661,29 +763,28 @@ void periods() {
         tx('买菜', 800, date: april(31)),
       ],
     );
+    await showBillFilters(t);
     await t.labelTap('一日三餐');
     await t.query('8');
-    await t.labelTap('筛选');
     await t.choose(april(30), april(31));
     await t.labelTap('确认范围');
     t.onlyCategory('一日三餐');
     expect(t.keyword, '8');
-    visible([
-      '${today.year}-04-30 至 ${today.year}-05-01 · 2 笔',
-      '共 2 笔 · 支出 ¥16.00',
-    ]);
+    visible(['4月30日 – 5月1日'], within: dateButton);
+    expectBillPeriod('${today.year}-04-30 至 ${today.year}-05-01', 2);
+    expectBillSummary('共 2 笔 · 支出 ¥16.00');
     t.rows(['第31天', '第30天']);
   });
 
   testWidgets('C40 关闭未确认日期草稿仍按今天搜早餐', (t) async {
     await t.open();
-    await t.steps(['筛选', '今天']);
+    await chooseBillPeriod(t, '今天');
     await t.query('NightSnack');
     await t.choose(when(1));
     await t.click(find.byTooltip('关闭'));
-    selected('今天');
+    await t.selectedPeriod('今天');
     expect(t.keyword, 'NightSnack');
-    visible(['$todayText · 1 笔']);
+    expectBillPeriod(todayText, 1);
     t.rows(['早餐']);
   });
 
@@ -695,20 +796,21 @@ void periods() {
         tx('晚餐', 400),
       ],
     );
-    await t.labelTap('筛选');
     await t.choose(when(2), when(1));
     await t.labelTap('确认范围');
-    void original() {
-      selected('自定义日期');
-      visible(['${isoDay(when(2))} 至 $yesterdayText · 2 笔', expenseTwo]);
+    Future<void> original() async {
+      await t.selectedPeriod('自定义日期');
+      expectBillPeriod('${isoDay(when(2))} 至 $yesterdayText', 2);
+      expectBillSummary(expenseTwo);
       t.rows(['买菜', '早餐']);
     }
 
-    original();
-    await t.steps(['自定义日期', '清空']);
+    await original();
+    await chooseBillPeriod(t, '自定义日期');
+    await t.labelTap('清空');
     expect(find.text('请选择'), findsNWidgets(2));
     await t.back();
-    original();
+    await original();
   });
 
   testWidgets('C42 自定义昨天后切今天只选中今天', (t) async {
@@ -718,16 +820,13 @@ void periods() {
         tx('买菜', 2200),
       ],
     );
-    await t.labelTap('筛选');
     await t.choose(when(1));
     await t.labelTap('确认范围');
-    selected('自定义日期');
+    await t.selectedPeriod('自定义日期');
     t.rows(['早餐']);
-    await t.labelTap('今天');
-    for (final key in ['全部时间', '今天', '近7天', '本月', '自定义日期']) {
-      selected(key, key == '今天');
-    }
-    visible(['$todayText · 1 笔']);
+    await chooseBillPeriod(t, '今天');
+    await t.selectedPeriod('今天');
+    expectBillPeriod(todayText, 1);
     t.rows(['买菜']);
   });
 }
@@ -784,7 +883,7 @@ void searches() {
       await t.query(value);
       expect(t.keyword, value);
       t.rows(ids, ordered: false);
-      visible(['全部时间 · ${ids.length} 笔']);
+      expectBillPeriod('全部日期', ids.length);
       if (ids.isEmpty) {
         visible([none, reset]);
       } else {
@@ -805,15 +904,18 @@ void searches() {
 
   testWidgets('C59 纯空格收起摘要不显示空引号仍可重置', (t) async {
     await t.open();
-    await t.labelTap('筛选');
+    await showBillFilters(t);
     await t.query('   ');
-    await t.labelTap('收起');
+    await hideBillFilters(t);
     expect(t.keyword, '   ');
     t.rows(['工资收入', '早餐', '买菜']);
-    visible(['全部时间 · 3 笔', allThree, reset]);
+    expectBillPeriod('全部日期', 3);
+    visible([allThree, reset]);
+    expect(find.textContaining(RegExp(r'“\s*”|「\s*」')), findsNothing);
     await t.labelTap(reset);
     expect(t.keyword, isEmpty);
-    absent([reset, '全部时间 · 3 笔']);
+    absent([reset]);
+    expectBillPeriod('全部日期', 3);
   });
 
   for (final (name, whole) in [
@@ -822,8 +924,8 @@ void searches() {
   ]) {
     testWidgets(name, (t) async {
       await t.open();
-      if (!whole) await t.labelTap('筛选');
-      await t.click(search);
+      if (!whole) await showBillFilters(t);
+      await t.click(billSearch);
       if (!whole) {
         t.testTextInput.enterText('NightSnack');
         await t.pumpAndSettle();
@@ -851,7 +953,8 @@ void searches() {
       );
       absent([none]);
       t.rows(['早餐']);
-      visible(['全部时间 · 1 笔', breakfastOnly]);
+      expectBillPeriod('全部日期', 1);
+      expectBillSummary(breakfastOnly);
     });
   }
 
@@ -864,13 +967,15 @@ void searches() {
         tx('早餐', 1000, date: when(1), id: '昨日'),
       ],
     );
-    await t.steps(['筛选', '今天', '支出', '一日三餐', byTime]);
+    await chooseBillPeriod(t, '今天');
+    await showBillFilters(t);
+    await t.steps(['支出', '一日三餐', byTime]);
     await t.query('早餐');
     t.rows(['早餐']);
     await t.click(find.byTooltip('清空搜索'));
     expect(find.byTooltip('清空搜索'), findsNothing);
     expect(t.keyword, isEmpty);
-    selected('今天');
+    await t.selectedPeriod('今天');
     selected('支出');
     t.onlyCategory('一日三餐');
     t.rows(['晚餐', '早餐']);
@@ -893,6 +998,7 @@ void searches() {
     t.rows(['早餐', '买菜'], ordered: false);
     visible(['咖啡', '08:35 · 一日三餐'], within: body('早餐'));
     visible(['咖啡', '08:35 · 生活开支'], within: body('买菜'));
+    await showBillFilters(t);
     await t.labelTap('一日三餐');
     t.rows(['早餐']);
     expect(t.keyword, '咖啡');
@@ -911,15 +1017,16 @@ void searches() {
         ],
         size: drag ? const Size(360, 844) : narrow,
       );
-      if (drag) await t.labelTap('筛选');
-      await t.click(search);
+      if (drag) await showBillFilters(t);
+      await t.click(billSearch);
       await t.query('早餐');
       expect(t.testTextInput.isVisible, isTrue);
       t.view.viewInsets = const FakeViewPadding(bottom: 200);
       await t.pumpAndSettle();
       final outside = MediaQuery.viewInsetsOf(t.element(find.byType(PageFrame)))
           .bottom;
-      final insideScaffold = MediaQuery.viewInsetsOf(t.element(search)).bottom;
+      final insideScaffold = MediaQuery.viewInsetsOf(t.element(billSearch))
+          .bottom;
       expect(outside, 200);
       final tabs = [
         for (final label in ['明细', '概览'])
@@ -932,11 +1039,8 @@ void searches() {
       if (drag) {
         await t.drag(first.hitTestable(), const Offset(0, -105));
       } else {
-        final summary = find.ancestor(
-          of: find.text(byTime),
-          matching: find.byType(Panel),
-        );
-        await t.tapAt(t.getTopLeft(summary) + const Offset(7, 18));
+        expect(billSummary.hitTestable(), findsOneWidget);
+        await t.tapAt(t.getTopLeft(billSummary) + const Offset(7, 18));
       }
       await t.pumpAndSettle();
       // 先验证应用确实关闭输入连接，再模拟系统撤销键盘占位。
@@ -956,7 +1060,7 @@ void searches() {
     });
   }
 
-  testWidgets('C72 窄屏粘贴八十字收起时间栏后搜索框可横滑且保留全文', (t) async {
+  testWidgets('C72 窄屏粘贴八十字收起筛选后搜索框可横滑且保留全文', (t) async {
     final text = '今天去了菜市场买菜' * 8 + '回来下厨做饭吃了';
     expect(text.length, 80);
     await t.open(
@@ -975,36 +1079,41 @@ void searches() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await t.labelTap('筛选');
-    await t.click(search);
+    await showBillFilters(t);
+    await t.click(billSearch);
     await t
         .state<EditableTextState>(find.byType(EditableText))
         .pasteText(SelectionChangedCause.toolbar);
     await t.pumpAndSettle();
     expect(t.keyword, text);
-    await t.labelTap('收起');
+    await hideBillFilters(t);
     expect(t.testTextInput.isVisible, isFalse);
-    expect(search.hitTestable(), findsOneWidget);
+    expect(billSearch.hitTestable(), findsOneWidget);
     expect(t.keyword, text);
-    expect(t.widget<TextField>(search).maxLines, 1);
+    expect(t.widget<TextField>(billSearch).maxLines, 1);
     final scroll = t
-        .state<ScrollableState>(inside(search, find.byType(Scrollable)))
+        .state<ScrollableState>(inside(billSearch, find.byType(Scrollable)))
         .position;
     expect(scroll.axis, Axis.horizontal);
     final before = scroll.pixels;
     await t.drag(
-      search,
+      billSearch,
       Offset(before > scroll.maxScrollExtent / 2 ? 90 : -90, 0),
     );
     await t.pumpAndSettle();
     expect(scroll.pixels, isNot(before));
     expect(t.keyword, text);
-    expect(find.text('全部时间 · 1 笔').hitTestable(), findsOneWidget);
+    expectBillPeriod('全部日期', 1);
+    expect(dateButton.hitTestable(), findsOneWidget);
+    expect(
+      inside(billSummary, find.text('共 1 笔')).hitTestable(),
+      findsOneWidget,
+    );
     expect(find.text(reset).hitTestable(), findsOneWidget);
-    await t.labelTap('筛选');
+    await showBillFilters(t);
     expect(t.keyword, text);
     t.rows(['买菜']);
-    await t.labelTap('收起');
+    await hideBillFilters(t);
     await t.labelTap(reset);
     expect(t.keyword, isEmpty);
     absent([reset]);
@@ -1012,6 +1121,19 @@ void searches() {
 }
 
 extension Presentation on WidgetTester {
+  void sortPosition(String mode) {
+    final button = find.ancestor(
+      of: find.text(mode),
+      matching: find.byType(Pill),
+    );
+    final sort = getRect(button.hitTestable());
+    final totals = getRect(billSummary);
+    expect(sort.right, closeTo(getRect(billSearch).right, .01));
+    expect(sort.right, closeTo(totals.right, .01));
+    expect(sort.top - getRect(categoryStrip).bottom, closeTo(10, .01));
+    expect(totals.top - sort.bottom, closeTo(10, .01));
+  }
+
   void ellipsis(Finder f, int lines) {
     final text = widget<Text>(f);
     expect(text.maxLines, lines);
@@ -1056,7 +1178,9 @@ void ordering() {
         tx('中餐', 1000, date: when(0, 12)),
       ],
     );
-    visible([byTime, heading(today), heading(when(1))]);
+    await showBillFilters(t);
+    t.sortPosition(byTime);
+    visible([heading(today), heading(when(1))]);
     t.rows(['中餐', '早餐', '晚餐']);
     t.dayTotals('中餐', today, ['¥18.00']);
     t.dayTotals('晚餐', when(1), ['¥18.00']);
@@ -1127,8 +1251,10 @@ void ordering() {
         tx('买菜', 10000, date: when(1, 10)),
       ],
     );
+    await showBillFilters(t);
     await t.labelTap(byTime);
-    visible([byAmount]);
+    t.sortPosition(byAmount);
+    visible([reset]);
     absent([heading(today), heading(when(1))]);
     t.rows(['买菜', '工资收入', '早餐']);
     for (final (id, line) in [
@@ -1139,6 +1265,19 @@ void ordering() {
       expect(inRow(id, line), findsOneWidget);
       expect(inside(row(id), find.byType(Pill)), findsNothing);
     }
+    await hideBillFilters(t);
+    final sort = find.ancestor(
+      of: find.text(byAmount),
+      matching: find.byType(Pill),
+    );
+    expect(
+      t.getRect(sort.hitTestable()).right,
+      closeTo(t.getRect(billSearch).right, .01),
+    );
+    await t.labelTap(reset);
+    absent([reset, byAmount, byTime]);
+    visible([heading(today), heading(when(1))]);
+    t.rows(['工资收入', '早餐', '买菜']);
   });
 
   testWidgets('C80 同额按今天晚早再昨天晚早倒序', (t) async {
@@ -1149,6 +1288,7 @@ void ordering() {
             tx('早餐', 800, id: '$ago-$h', date: when(ago, h)),
       ],
     );
+    await showBillFilters(t);
     await t.labelTap(byTime);
     t.rows(['0-20', '0-8', '1-20', '1-8']);
   });
@@ -1159,6 +1299,7 @@ void ordering() {
         for (final s in ['甲', '乙']) tx('早餐', 800, id: s, note: s),
       ],
     );
+    await showBillFilters(t);
     for (final mode in [byTime, byAmount, byTime]) {
       visible([mode, '共 2 笔 · 支出 ¥16.00']);
       t.rows(['甲', '乙'], ordered: false);
@@ -1171,10 +1312,14 @@ void ordering() {
 
   testWidgets('C83 切回时间排序恢复日期分组并保持当日支出合计', (t) async {
     await t.open();
-    await t.steps(['支出', '筛选', '今天', byTime]);
+    await t.labelTap('支出');
+    await chooseBillPeriod(t, '今天');
+    await showBillFilters(t);
+    await t.labelTap(byTime);
     visible([expenseTwo]);
     await t.labelTap(byAmount);
-    visible([byTime, expenseTwo]);
+    t.sortPosition(byTime);
+    visible([reset, expenseTwo]);
     t.dayTotals('早餐', today, ['¥30.00']);
     t.rows(['早餐', '买菜']);
   });
@@ -1188,13 +1333,19 @@ void ordering() {
       size: const Size(320, 420),
       rename: {'工资收入': longName, '早餐': longName},
     );
+    await showBillFilters(t);
     for (final mode in [byTime, byAmount]) {
       visible([mode]);
       for (final (id, value) in [
         ('工资收入', '+¥999,999,999.99'),
         ('早餐', '¥0.01'),
       ]) {
-        await t.ensureVisible(body(id));
+        // 筛选展开时，超长备注可能使末行尚未进入懒加载区域。
+        await t.scrollUntilVisible(
+          body(id),
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
         await t.pumpAndSettle();
         t.completeAmount(inRow(id, value));
         t.ellipsis(inRow(id, longName), 1);
@@ -1380,6 +1531,7 @@ void details() {
 
   testWidgets('C97 搜索结果进详情收模拟键盘并保留原金额排序', (t) async {
     await t.open();
+    await showBillFilters(t);
     await t.labelTap(byTime);
     await t.query('NightSnack');
     expect(t.testTextInput.isVisible, isTrue);
@@ -1465,6 +1617,7 @@ void edits() {
 
   testWidgets('C105 快捷改为三十元后返回列表并自动重排', (t) async {
     await t.open();
+    await showBillFilters(t);
     await t.labelTap(byTime);
     t.rows(['工资收入', '买菜', '早餐']);
     await t.quick('早餐');
@@ -1493,6 +1646,7 @@ void edits() {
 
   testWidgets('C107 同一大类编辑子类后仍命中且支出不变', (t) async {
     await t.open(rows: [three.first]);
+    await showBillFilters(t);
     await t.labelTap('一日三餐');
     await t.quick('早餐');
     await t.chooseChild('中餐');
@@ -1506,6 +1660,7 @@ void edits() {
 
   testWidgets('C108 改到生活开支后退出餐费筛选并可从全部找回', (t) async {
     await t.open(rows: [tx('早餐', 800), tx('晚餐', 1000)]);
+    await showBillFilters(t);
     await t.labelTap('一日三餐');
     await t.quick('早餐');
     await t.group('生活开支');
@@ -1554,15 +1709,15 @@ void edits() {
 
   testWidgets('C111 改为昨天保留时分且退出今天筛选', (t) async {
     await t.open(rows: [tx('早餐', 800)]);
-    await t.steps(['筛选', '今天']);
+    await chooseBillPeriod(t, '今天');
     await t.editDetail('早餐');
     await t.labelTap('昨天');
     await t.saveAndReturn();
     visible(['账单详情', '$yesterdayText 08:35']);
     await t.back();
-    selected('今天');
+    await t.selectedPeriod('今天');
     visible([none]);
-    await t.labelTap('全部时间');
+    await chooseBillPeriod(t, '全部日期');
     visible([heading(when(1)), '早餐', '08:35 · 一日三餐']);
   });
 
@@ -1783,16 +1938,16 @@ void repeats() {
 
   testWidgets('C130 历史范围再记今天新账不改变昨日筛选', (t) async {
     final store = await t.open(rows: [tx('早餐', 800, date: when(1))]);
-    await t.labelTap('筛选');
     await t.choose(when(1));
     await t.labelTap('确认范围');
     await t.repeat('早餐');
     await t.saveAndReturn(add: true);
     await t.back();
-    selected('自定义日期');
-    visible(['$yesterdayText · 1 笔', breakfastOnly]);
+    await t.selectedPeriod('自定义日期');
+    expectBillPeriod(yesterdayText, 1);
+    expectBillSummary(breakfastOnly);
     t.rows(['早餐']);
-    await t.labelTap('全部时间');
+    await chooseBillPeriod(t, '全部日期');
     final added = store.book.rows.singleWhere((r) => r.id != '早餐');
     t.rows([added.id, '早餐']);
     t.dayTotals(added.id, today, ['¥8.00']);
@@ -1880,6 +2035,7 @@ void deletions() {
 
   testWidgets('C136 取消行删除仍保留金额排序与支出条件', (t) async {
     await t.open();
+    await showBillFilters(t);
     await t.steps(['支出', byTime]);
     await t.quick('买菜', delete: true);
     await t.labelTap('取消');
@@ -2142,8 +2298,8 @@ void persistence() {
 
 String get monthRange =>
     '${isoDay(DateTime(today.year, today.month))} 至 $todayText';
-String monthCount(int count) =>
-    '${today.day == 1 ? todayText : monthRange} · $count 笔';
+void expectMonthCount(int count) =>
+    expectBillPeriod(today.day == 1 ? todayText : monthRange, count);
 
 extension DrillActions on WidgetTester {
   Future<Offset> fromOverviewBottom() async {
@@ -2171,7 +2327,7 @@ extension DrillActions on WidgetTester {
     await steps(['统计', '本月', '二级分类统计', '早餐']);
     onlyCategory('早餐');
     rows(['早餐']);
-    visible([monthCount(1)]);
+    expectMonthCount(1);
   }
 
   Future<void> januaryBar() async {
@@ -2202,8 +2358,10 @@ void navigation() {
   testWidgets('C152 本月零笔可从概览重置查看上月并原路返回', (t) async {
     await t.open(overview: true, rows: [tx('早餐', 800, date: lastMonth)]);
     await t.labelTap('0 笔 ›');
-    visible([monthCount(0), none]);
+    expectMonthCount(0);
+    visible([none]);
     await t.labelTap(reset);
+    expectBillPeriod('全部日期', 1);
     visible([heading(lastMonth), breakfastOnly]);
     t.rows(['早餐']);
     await t.click(find.byType(RoundBack));
@@ -2215,8 +2373,8 @@ void navigation() {
     await t.fromOverviewBottom();
     visible(['共 13 笔 · 支出 ¥118.00']);
     expect(find.byType(RoundBack).hitTestable(), findsOneWidget);
-    await t.labelTap('筛选');
-    selected('全部时间');
+    expectBillPeriod('全部日期', 13);
+    await t.selectedPeriod('全部日期');
     await t.scrollUntilVisible(
       find.text('买菜'),
       220,
@@ -2237,21 +2395,24 @@ void navigation() {
         tx('买菜', 500, date: lastMonth, id: '上月'),
       ],
     );
-    await t.steps(['生活开支', '筛选']);
-    selected('本月');
+    await t.labelTap('生活开支');
+    await showBillFilters(t);
+    await t.selectedPeriod('本月');
     selected('支出');
     t.onlyCategory('生活＋购物');
     selected('生活开支', false);
     expect(t.categories.where((p) => p.label == '生活＋购物'), hasLength(1));
     t.rows(['买菜', '超市购物'], ordered: false);
-    visible([monthCount(2), '共 2 笔 · 支出 ¥52.00']);
+    expectMonthCount(2);
+    expectBillSummary('共 2 笔 · 支出 ¥52.00');
   });
 
   testWidgets('C155 点同名普通大类从组合缩小至买菜', (t) async {
     await t.open(overview: true, rows: [tx('买菜', 2200), tx('超市购物', 3000)]);
     await t.labelTap('生活开支');
     t.rows(['买菜', '超市购物'], ordered: false);
-    await t.drag(categoryStrip, const Offset(-110, 0));
+    await showBillFilters(t);
+    await t.drag(categoryStrip.hitTestable(), const Offset(-110, 0));
     await t.pumpAndSettle();
     await t.click(
       inside(
@@ -2263,7 +2424,7 @@ void navigation() {
     );
     t.onlyCategory('生活开支');
     expect(t.categories.where((p) => p.label == '生活开支'), hasLength(1));
-    visible([monthCount(1)]);
+    expectMonthCount(1);
     t.rows(['买菜']);
   });
 
@@ -2281,9 +2442,11 @@ void navigation() {
       );
       await t.labelTap(legend);
       t.onlyCategory(legend);
+      await showBillFilters(t);
+      t.onlyCategory(legend);
       expect(t.categories.where((c) => c.label == legend), hasLength(1));
       t.rows(include, ordered: false);
-      visible([monthCount(2)]);
+      expectMonthCount(2);
     });
   }
 
@@ -2294,10 +2457,12 @@ void navigation() {
     );
     await t.labelTap('金融家庭');
     t.rows(['房租']);
-    await t.steps(['金融家庭', '筛选']);
+    t.onlyCategory('金融家庭');
+    await t.click(categoryTag);
+    await showBillFilters(t);
     t.onlyCategory('全部分类');
     selected('支出');
-    selected('本月');
+    await t.selectedPeriod('本月');
     t.rows(['房租', '买菜'], ordered: false);
     absent(['工资收入', '金融家庭']);
   });
@@ -2312,10 +2477,10 @@ void navigation() {
     );
     await t.steps(['统计', '本月', '支出结构']);
     visible(['$monthRange · 1 笔']);
-    await t.steps(['期间总支出', '筛选']);
+    await t.labelTap('期间总支出');
     selected('支出');
-    selected('自定义日期');
-    visible([monthCount(1)]);
+    await t.selectedPeriod('自定义日期');
+    expectMonthCount(1);
     t.rows(['早餐']);
   });
 
@@ -2333,7 +2498,8 @@ void navigation() {
     await t.click(link);
     t.onlyCategory('一日三餐');
     t.rows(meals, ordered: false);
-    visible([monthCount(4), '宵夜']);
+    expectMonthCount(4);
+    visible(['宵夜']);
   });
 
   testWidgets('C164 统计早餐重复选支出再切全部仍只查早餐', (t) async {
@@ -2350,11 +2516,12 @@ void navigation() {
 
   testWidgets('C165 点早餐标签清除子类并保留原支出日期', (t) async {
     await t.fromBreakfast(data: [...three, tx('晚餐', 1200)]);
-    await t.click(inside(categoryStrip, find.text('早餐')));
+    await t.click(categoryTag);
+    await showBillFilters(t);
     t.onlyCategory('全部分类');
     expect(inside(categoryStrip, find.text('早餐')), findsNothing);
     selected('支出');
-    visible([monthCount(3)]);
+    expectMonthCount(3);
     t.rows(['早餐', '晚餐', '买菜'], ordered: false);
   });
 
@@ -2362,6 +2529,7 @@ void navigation() {
     await t.fromBreakfast(
       data: [tx('早餐', 800), tx('晚餐', 1500), tx('买菜', 2200)],
     );
+    await showBillFilters(t);
     await t.labelTap('一日三餐');
     t.onlyCategory('一日三餐');
     expect(inside(categoryStrip, find.text('早餐')), findsNothing);
@@ -2373,9 +2541,11 @@ void navigation() {
       data: [tx('早餐', 800), tx('工资收入', 50000), tx('奖金收入', 12000)],
     );
     await t.labelTap('收入');
+    expect(categoryTag, findsNothing);
+    await showBillFilters(t);
     t.onlyCategory('全部分类');
     absent(['早餐', '一日三餐']);
-    visible([monthCount(2)]);
+    expectMonthCount(2);
     t.rows(['工资收入', '奖金收入'], ordered: false);
   });
 
@@ -2407,10 +2577,8 @@ void navigation() {
       );
       await t.steps(['统计', '本月', '收支结余', deficit ? '收支缺口' : '净结余（收入减支出）']);
       selected('全部');
-      visible([
-        monthCount(deficit ? 2 : 3),
-        deficit ? '共 2 笔 · 支出 ¥8.00 · 收入 +¥5.00' : allThree,
-      ]);
+      expectMonthCount(deficit ? 2 : 3);
+      expectBillSummary(deficit ? '共 2 笔 · 支出 ¥8.00 · 收入 +¥5.00' : allThree);
       t.rows(deficit ? ['早餐', '所收红包'] : ['工资收入', '早餐', '买菜'], ordered: false);
     });
   }
@@ -2419,23 +2587,37 @@ void navigation() {
     await t.januaryBar();
     await t.labelTap('月度收入');
     selected('收入');
-    visible([
-      '${today.year}-01-01 至 ${today.year}-01-31 · 1 笔',
-      '共 1 笔 · 收入 +¥500.00',
-    ]);
+    expectBillPeriod('${today.year}-01-01 至 ${today.year}-01-31', 1);
+    expectBillSummary('共 1 笔 · 收入 +¥500.00');
     t.rows(['工资收入']);
   });
 
   testWidgets('C174 收支表选择昨天无流水的日期进入零笔明细', (t) async {
-    await t.open(overview: true);
-    await t.steps(['统计', '本月', '收支结余']);
-    await t.click(find.byTooltip('查看收支表'));
     final yesterday = when(1);
+    await t.open(
+      overview: true,
+      rows: [
+        ...three,
+        tx('地铁', 300, date: when(2)),
+      ],
+    );
+    await t.labelTap('统计');
+    if (today.day == 1) {
+      // 月初的昨天在上月，选择该月才能在按日收支表中点到昨天。
+      await t.labelTap('自定义');
+      if (yesterday.year != today.year) await t.click(find.byTooltip('上一年'));
+      await t.steps(['${yesterday.month}月', '确认范围']);
+    } else {
+      await t.labelTap('本月');
+    }
+    await t.labelTap('收支结余');
+    await t.click(find.byTooltip('查看收支表'));
     await t.labelTap('${yesterday.month}月${yesterday.day}日');
-    visible(['$yesterdayText · 0 笔', none, reset]);
+    expectBillPeriod(yesterdayText, 0);
+    visible([none, reset]);
     selected('全部');
     t.rows([]);
-  }, skip: today.day == 1);
+  });
 
   testWidgets('C177 大额支出进入明细显示同日同子类的其他金额', (t) async {
     await t.open(
@@ -2449,7 +2631,8 @@ void navigation() {
     );
     await t.steps(['统计', '历年', '消费洞察', '¥1,000.00']);
     t.onlyCategory('房租');
-    visible(['$yesterdayText · 2 笔', '共 2 笔 · 支出 ¥1,020.00']);
+    expectBillPeriod(yesterdayText, 2);
+    expectBillSummary('共 2 笔 · 支出 ¥1,020.00');
     t.rows(['房租', '小额']);
   });
 }
@@ -2461,9 +2644,12 @@ void returns() {
     await t.ensureVisible(link);
     await t.pumpAndSettle();
     final pos = t.getTopLeft(link.hitTestable());
-    await t.steps(['查看明细', '筛选', '今天', byTime]);
+    await t.labelTap('查看明细');
+    await chooseBillPeriod(t, '今天');
+    await showBillFilters(t);
+    await t.labelTap(byTime);
     visible([byAmount]);
-    selected('今天');
+    await t.selectedPeriod('今天');
     await t.click(find.byType(RoundBack));
     expect(t.getTopLeft(link.hitTestable()), pos);
     final year = today.year;
@@ -2493,9 +2679,9 @@ void returns() {
     await t.labelTap('1 笔 ›');
     await t.detail('早餐');
     await t.back();
-    visible(['账单明细', monthCount(1)]);
-    await t.labelTap('筛选');
-    selected('本月');
+    visible(['账单明细']);
+    expectMonthCount(1);
+    await t.selectedPeriod('本月');
     await t.back();
     selected('概览');
     visible(['1 笔 ›']);
@@ -2504,7 +2690,7 @@ void returns() {
 
   testWidgets('C184 普通明细展开筛选后系统返回概览', (t) async {
     await t.open();
-    await t.labelTap('筛选');
+    await showBillFilters(t);
     expect(t.testTextInput.isVisible, isFalse);
     await t.back();
     selected('概览');
@@ -2514,6 +2700,7 @@ void returns() {
 
   testWidgets('C185 重按明细底栏保留支出条件和金额排序', (t) async {
     await t.open();
+    await showBillFilters(t);
     await t.steps(['支出', byTime, '明细']);
     selected('支出');
     selected('明细');
@@ -2529,32 +2716,36 @@ void returns() {
     expect(find.byType(RoundBack), findsOneWidget);
     await t.labelTap('明细');
     expect(find.byType(RoundBack), findsNothing);
-    expect(search.hitTestable(), findsOneWidget);
+    expect(billSearch.hitTestable(), findsOneWidget);
     expect(t.keyword, isEmpty);
     expect(dateTag, findsNothing);
     expect(directionTag, findsNothing);
-    t.onlyCategory('全部分类');
+    expect(categoryTag, findsNothing);
     selected('全部');
-    absent(['全部时间', '收起', reset]);
-    visible([
-      '筛选',
-      heading(lastMonth),
-      byTime,
-      '共 4 笔 · 支出 ¥33.00 · 收入 +¥500.00',
-    ]);
+    absent([byTime, byAmount, '全部分类', reset]);
+    expect(find.byTooltip('筛选').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('收起'), findsNothing);
+    expectBillPeriod('全部日期', 4);
+    visible([heading(lastMonth), '共 4 笔 · 支出 ¥33.00 · 收入 +¥500.00']);
     t.rows(['工资收入', '早餐', '买菜', '地铁']);
+    await showBillFilters(t);
+    t.onlyCategory('全部分类');
+    visible([byTime]);
   });
 
   testWidgets('C188 新记早餐后回统计带入的原筛选再返回统计核对增长', (t) async {
     final store = await t.open(overview: true);
     await t.steps(['统计', '本月']);
     expect(find.text('¥30.00'), findsWidgets);
-    await t.steps(['期间总支出', '一日三餐']);
+    await t.labelTap('期间总支出');
+    await showBillFilters(t);
+    await t.labelTap('一日三餐');
     t.rows(['早餐']);
     await t.addBreakfast('8');
     t.onlyCategory('一日三餐');
     selected('支出');
-    visible([monthCount(2), '共 2 笔 · 支出 ¥16.00']);
+    expectMonthCount(2);
+    expectBillSummary('共 2 笔 · 支出 ¥16.00');
     expect(find.text('早餐'), findsNWidgets(2));
     expect(store.book.rows, hasLength(4));
     await t.click(find.byType(RoundBack));
@@ -2586,14 +2777,17 @@ void returns() {
     await store.save(tx('工资收入', 50000, date: lastMonth));
     await store.select(a);
     await t.open(disk: store);
-    await t.steps(['一日三餐', '筛选', '今天']);
+    await showBillFilters(t);
+    await t.labelTap('一日三餐');
+    await chooseBillPeriod(t, '今天');
     await t.query('早餐');
     t.rows(['早餐']);
-    await t.steps(['收起', '设置', '当前账本 · 点击切换或新建 ›', '乙', '明细']);
+    await hideBillFilters(t);
+    await t.steps(['设置', '当前账本 · 点击切换或新建 ›', '乙', '明细']);
     t.rows(['工资收入']);
+    await showBillFilters(t);
     t.onlyCategory('全部分类');
-    await t.labelTap('筛选');
-    selected('全部时间');
+    await t.selectedPeriod('全部日期');
     expect(t.keyword, isEmpty);
     await t.detail('工资收入');
     visible(['所属账本', '乙']);
@@ -2689,7 +2883,7 @@ void interruptions() {
       ],
     );
     await t.query('早餐');
-    visible(['全部时间 · 41 笔']);
+    expectBillPeriod('全部日期', 41);
     final middle = body('流水20');
     final scroll = find.byType(Scrollable).first;
     await t.scrollUntilVisible(middle, 285, scrollable: scroll);
@@ -2704,10 +2898,11 @@ void interruptions() {
     visible(['一日三餐 / 早餐', '早餐店编号20', '$todayText 08:20']);
     await t.back();
     expect(offsets(), positions);
-    await t.scrollUntilVisible(search, -260, scrollable: scroll);
+    await t.scrollUntilVisible(billSearch, -260, scrollable: scroll);
     await t.pumpAndSettle();
     expect(t.keyword, '早餐');
-    visible(['全部时间 · 41 笔', '共 41 笔 · 支出 ¥328.00']);
+    expectBillPeriod('全部日期', 41);
+    expectBillSummary('共 41 笔 · 支出 ¥328.00');
   });
 
   testWidgets('C198 统计收入明细切设置再返回直接回到概览', (t) async {
@@ -2800,7 +2995,9 @@ void gestures() {
     final store = await t.open(size: const Size(320, 390));
     final initial = store.book.toJson();
     final first = body('工资收入');
-    final y = t.getTopLeft(first).dy;
+    await Scrollable.ensureVisible(t.element(first), alignment: .8);
+    await t.pumpAndSettle();
+    final y = t.getTopLeft(first.hitTestable()).dy;
     await t.timedDrag(
       first,
       const Offset(-26, 0),
@@ -2818,6 +3015,7 @@ void gestures() {
   testWidgets('C92 排序移动后删除确认仍对应展开的早餐', (t) async {
     final store = await t.open();
     final initial = store.book.toJson();
+    await showBillFilters(t);
     await t.swipe('早餐');
     t.rows(['工资收入', '早餐', '买菜']);
     await t.labelTap(byTime);

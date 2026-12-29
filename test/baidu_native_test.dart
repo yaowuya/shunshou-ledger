@@ -1,8 +1,51 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shunshou_ledger/data/remote/baidu_vault.dart';
+import 'package:shunshou_ledger/data/remote/webdav_vault.dart';
+import 'package:shunshou_ledger/domain/baidu.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('Android 网盘凭据读取失败时不允许安全存储自动删除', () async {
+    const channel = MethodChannel(
+      'plugins.it_nomads.com/flutter_secure_storage',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      throw PlatformException(code: 'synthetic-read-failure');
+    });
+    final config = BaiduConfig.parse(
+      'fixtureKey',
+      '合成备份',
+      'login.example.org',
+    )!;
+    await expectLater(
+      BaiduVault(config).read('test'),
+      throwsA(isA<PlatformException>()),
+    );
+    await expectLater(
+      const WebDavVault().read('test'),
+      throwsA(isA<PlatformException>()),
+    );
+    expect(calls.map((call) => call.method), ['read', 'read']);
+    for (final call in calls) {
+      final options = call.arguments['options'] as Map;
+      expect(options['resetOnError'], 'false');
+    }
+  });
+
   String read(String path) => File(path).readAsStringSync();
   const android = 'android/app/src/main';
   const kotlin = '$android/kotlin/com/shunshou/shunshou_ledger';
@@ -37,6 +80,14 @@ void main() {
     expect(scene, contains('requires_ios_17_4'));
     expect(scene, contains('BaiduEntitlementsSuffix'));
     expect(plist, contains(r'$(BAIDU_ENTITLEMENTS_SUFFIX)'));
+  });
+
+  test('Android 分享备份使用通用系统选择器，不指定网盘客户端', () {
+    inOrder(activity, [
+      'Intent(Intent.ACTION_SEND)',
+      'Intent.FLAG_GRANT_READ_URI_PERMISSION',
+      'Intent.createChooser(send, "分享账本备份")',
+    ]);
   });
 
   test('Android 仅允许系统默认的通用 HTTPS 浏览器接收授权参数', () {
@@ -87,7 +138,7 @@ void main() {
   test('Android 仅为完整有效的公开配置启用主 Activity 的精确 HTTPS 回调', () {
     inOrder(gradle, [
       'host.length <= 253',
-      '[a-z0-9-]{0,61}',
+      '[a-z0-9-]{0,61}[a-z0-9]',
       '[a-zA-Z0-9_-]{1,128}',
       'name.trim()',
       'toByteArray(Charsets.UTF_8).size <= 255',

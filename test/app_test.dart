@@ -64,7 +64,8 @@ void main() {
     expect(store.book.rows.total(true), 20000);
     expect(store.book.rows.length, 2);
     await click(t, '明细');
-    await click(t, '筛选');
+    await t.tap(find.byTooltip('筛选'));
+    await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).first, '12.35');
     await t.pumpAndSettle();
     await click(t, '早餐');
@@ -105,7 +106,8 @@ void main() {
     await click(t, '明细');
     await click(t, '收入');
     await click(t, '重置筛选');
-    await click(t, '筛选');
+    await t.tap(find.byTooltip('筛选'));
+    await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).first, '家庭日常补货');
     await t.pumpAndSettle();
     expect(find.text('日常用品'), findsOneWidget);
@@ -114,6 +116,8 @@ void main() {
     await click(t, '编辑');
     await click(t, '取消');
     await t.tap(find.byType(BackButton).hitTestable());
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('选择范围'));
     await t.pumpAndSettle();
     await click(t, '自定义日期');
     expect(find.text('选择日期范围'), findsOneWidget);

@@ -37,6 +37,8 @@ class BaiduVault {
   BaiduVault(this.config);
   final BaiduConfig config;
   static const _storage = FlutterSecureStorage(
+    // 读失败应交给面板重试或确认清除，不能由插件自动删除共享存储中的凭据。
+    aOptions: AndroidOptions(resetOnError: false),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.unlocked_this_device,
     ),
@@ -64,7 +66,7 @@ class BaiduVault {
     try {
       return _decode(saved);
     } catch (_) {
-      throw const BaiduError('无法读取百度网盘授权，请重新绑定');
+      throw const BaiduError('本机的百度授权信息已损坏，请清除本机授权后重新登录');
     }
   }
 

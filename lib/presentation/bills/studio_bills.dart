@@ -45,7 +45,7 @@ class StudioBillSearch extends StatelessWidget {
         key: const ValueKey('bills-search'),
         controller: controller,
         onChanged: onChanged,
-        onTapOutside: (_) => FocusScope.of(context).unfocus(),
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         textInputAction: TextInputAction.search,
         style: TextStyle(fontSize: 14, color: colors.ink),
         decoration: InputDecoration(
@@ -79,17 +79,18 @@ class StudioBillSearch extends StatelessWidget {
                     onChanged('');
                   },
                 ),
-              Semantics(
-                expanded: expanded,
-                child: IconButton(
-                  tooltip: expanded ? '收起' : '筛选',
-                  icon: Icon(
+              IconButton(
+                tooltip: expanded ? '收起' : '筛选',
+                // 把展开状态并入按钮，避免滚出屏幕后留下单独的读屏节点。
+                icon: Semantics(
+                  expanded: expanded,
+                  child: Icon(
                     expanded ? Icons.keyboard_arrow_up : Icons.tune_rounded,
                     size: 19,
                   ),
-                  color: expanded ? colors.accent : colors.muted,
-                  onPressed: toggle,
                 ),
+                color: expanded ? colors.accent : colors.muted,
+                onPressed: toggle,
               ),
             ],
           ),
@@ -104,11 +105,13 @@ class StudioBillFilters extends StatelessWidget {
   const StudioBillFilters({
     super.key,
     required this.date,
+    required this.range,
     required this.onDate,
     required this.direction,
     required this.onDirection,
   });
   final String date;
+  final DateSpan? range;
   final VoidCallback onDate;
   final int direction;
   final ValueChanged<int> onDirection;
@@ -126,49 +129,61 @@ class StudioBillFilters extends StatelessWidget {
         children: [
           Tooltip(
             message: '选择范围',
-            child: InkWell(
-              onTap: onDate,
-              borderRadius: BorderRadius.circular(12),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        date,
-                        style: colors.strong.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: small ? 12 : 13,
-                          color: colors.accent,
+            child: Semantics(
+              button: true,
+              value: switch (range) {
+                null => null,
+                final dates =>
+                  dates.days == 1 ? isoDay(dates.start) : dates.label,
+              },
+              child: InkWell(
+                onTap: onDate,
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          date,
+                          style: colors.strong.copyWith(
+                            fontWeight: FontWeight.w600,
+                            fontSize: small ? 12 : 13,
+                            color: colors.accent,
+                          ),
                         ),
                       ),
-                    ),
-                    gap(4),
-                    StudioIcon('down', size: 15, color: colors.accent),
-                  ],
+                      gap(4),
+                      StudioIcon('down', size: 15, color: colors.accent),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                for (final (index, title) in ['全部', '支出', '收入'].indexed)
-                  Pill(
-                    title,
-                    active: direction == index,
-                    height: 40,
-                    size: 13,
-                    horizontal: small ? 9 : 11,
-                    fg: direction == index ? colors.onAction : colors.ink,
-                    bg: direction == index ? colors.action : colors.mist,
-                    onTap: () => onDirection(index),
-                  ),
-              ],
+          // 方向换行后也保留 40 高按钮与日期入口之间的 4 像素高度差。
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  for (final (index, title) in ['全部', '支出', '收入'].indexed)
+                    Pill(
+                      title,
+                      active: direction == index,
+                      height: 40,
+                      size: 13,
+                      horizontal: small ? 9 : 11,
+                      fg: direction == index ? colors.onAction : colors.ink,
+                      bg: direction == index ? colors.action : colors.mist,
+                      onTap: () => onDirection(index),
+                    ),
+                ],
+              ),
             ),
           ),
         ],
@@ -212,7 +227,11 @@ class StudioBillSummary extends StatelessWidget {
             ),
             StudioBillTotals(
               expense: income == true ? null : result.expense,
-              income: income == false ? null : result.income,
+              income:
+                  income == false ||
+                      (!colors.isStudio && income == null && result.income == 0)
+                  ? null
+                  : result.income,
             ),
           ],
         ),
@@ -243,7 +262,10 @@ class StudioBillTotals extends StatelessWidget {
         if (expense != null)
           Text('支出 ${context.displayMoney(expense!)}', style: style),
         if (income != null)
-          Text('收入 ${context.displayMoney(income!)}', style: style),
+          Text(
+            '收入 ${context.displayMoney(income!, signed: !colors.isStudio)}',
+            style: style,
+          ),
       ],
     );
   }

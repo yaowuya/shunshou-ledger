@@ -41,10 +41,13 @@ migrate_working_dir/
 /artifacts/*.aab
 /artifacts/*.html
 /artifacts/app-icon-preview/*.png
+# The bill filter comparison is a local review preview.
+/docs/theme-demo/bill-filters/
 
 # Machine-specific settings and local environment files
 /.superpowers/
 /.claude/settings.local.json
+/baidu-public.local.json
 .env
 .env.*
 !.env.example

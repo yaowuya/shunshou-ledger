@@ -214,7 +214,8 @@ class BaiduApi {
 
   static BaiduError _failure(int code) => switch (code) {
     401 || 20016 || 20017 => const BaiduError('百度网盘授权已失效，请重新授权', expired: true),
-    -6 || 31045 => const BaiduError('百度网盘权限不足或授权失效，请检查权限并重新授权'),
+    -6 ||
+    31045 => const BaiduError('百度网盘权限不足或授权失效，请重新登录并授权', reauthorize: true),
     403 || 20013 || 20020 || 31024 => const BaiduError('百度网盘应用权限不足，请检查应用授权设置'),
     429 || 20012 || 20003 || 31034 => const BaiduError('百度网盘请求过于频繁，请稍后重试'),
     -10 || 507 || 31112 => const BaiduError('百度网盘空间不足，请清理后重试'),

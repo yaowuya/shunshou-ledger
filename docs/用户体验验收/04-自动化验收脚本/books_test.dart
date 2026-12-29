@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'bill_checks.dart';
 import 'navigation.dart' as platform;
 
 import 'package:shunshou_ledger/domain/ledger.dart';
@@ -81,6 +82,13 @@ Finder _inSheet(Finder f) =>
 void _see(String label) =>
     expect(find.text(label).hitTestable(), findsOneWidget);
 void _gone(String label) => expect(find.text(label), findsNothing);
+
+void _seeBillSummary(String expected) {
+  expectBillSummary(expected);
+  for (final part in expected.split(' · ')) {
+    _see(part);
+  }
+}
 
 extension on WidgetTester {
   Future<void> start(
@@ -484,21 +492,29 @@ void main() {
     await s.addRow(30000, name: '工资收入', date: _previousMonth);
     await s.selectFirst();
     await t.start(s, settings: false);
-    await t.steps(['明细', '支出', '一日三餐', '筛选', '本月']);
-    await t.input('豆浆');
-    for (final label in ['支出', '一日三餐', '本月']) {
+    await t.steps(['明细', '支出']);
+    await chooseBillPeriod(t, '本月');
+    await showBillFilters(t);
+    await t.tapLabel('一日三餐');
+    await t.enterText(billSearch.hitTestable(), '豆浆');
+    await t.pumpAndSettle();
+    for (final label in ['支出', '一日三餐', '本月至今']) {
       t.selected(label);
     }
-    t.fieldIs('豆浆');
+    final month = monthToDate(DateTime.now());
+    expectBillPeriod(month.days == 1 ? isoDay(month.start) : month.label, 1);
+    expect(t.widget<TextField>(billSearch).controller!.text, '豆浆');
     _see('早餐');
-    await t.steps(['设置', _family, '旅行', '明细', '筛选']);
-    for (final label in ['全部', '全部分类', '全部时间']) {
-      t.selected(label);
-    }
-    t.fieldIs('');
+    await t.steps(['设置', _family, '旅行', '明细']);
+    _see('全部日期');
+    expectBillPeriod('全部日期', 1);
+    t.selected('全部');
+    expect(t.widget<TextField>(billSearch).controller!.text, isEmpty);
+    await showBillFilters(t);
+    t.selected('全部分类');
     _gone('重置筛选');
     _see('工资收入');
-    _see('共 1 笔 · 支出 ¥0.00 · 收入 +¥300.00');
+    _seeBillSummary('共 1 笔 · 支出 ¥0.00 · 收入 +¥300.00');
     _gone('早餐');
   });
 
@@ -621,7 +637,7 @@ void _creationTests() {
     t.summary('总账单', '1 笔');
     await checkCategories('生活开支', '早饭', 'group2.1');
     await t.tapLabel('明细');
-    _see('共 1 笔 · 支出 ¥8.80');
+    _seeBillSummary('共 1 笔 · 支出 ¥8.80');
     _see('早饭');
     expect(s.book.toJson(), before);
   });
