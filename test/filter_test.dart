@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/filter.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/domain/filter.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 
 import 'legacy_fixture.dart';
 

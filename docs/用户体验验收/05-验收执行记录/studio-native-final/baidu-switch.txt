@@ -1,0 +1,15 @@
+Offline Flutter UI branch checks. In-memory store; no authorization, network or upload.
+00:00 +0: 跟随系统 · build configuration enabled=false
+00:05 +1: 卡通版 · build configuration enabled=false
+00:06 +2: 薄荷留白 · build configuration enabled=false
+00:07 +3: 午夜节拍 · build configuration enabled=false
+00:08 +4: 蓝调海岸 · build configuration enabled=false
+00:08 +5: 周末小票 · build configuration enabled=false
+00:09 +6: All tests passed!
+00:00 +0: 跟随系统 · build configuration enabled=true
+00:03 +1: 卡通版 · build configuration enabled=true
+00:04 +2: 薄荷留白 · build configuration enabled=true
+00:05 +3: 午夜节拍 · build configuration enabled=true
+00:06 +4: 蓝调海岸 · build configuration enabled=true
+00:07 +5: 周末小票 · build configuration enabled=true
+00:08 +6: All tests passed!

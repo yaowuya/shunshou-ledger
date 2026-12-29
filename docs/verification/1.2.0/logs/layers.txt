@@ -1,0 +1,18 @@
+Baseline Dart files: 22
+Current Dart files: 32
+Files: {'app': 2, 'application': 4, 'data': 7, 'domain': 6, 'main.dart': 1, 'presentation': 12}
+Local import/export directives:
+  app -> app: 1
+  app -> application: 5
+  app -> domain: 2
+  app -> presentation: 8
+  application -> application: 3
+  application -> data: 7
+  application -> domain: 6
+  data -> data: 3
+  data -> domain: 7
+  domain -> domain: 5
+  main.dart -> app: 2
+  presentation -> application: 12
+  presentation -> domain: 17
+  presentation -> presentation: 21

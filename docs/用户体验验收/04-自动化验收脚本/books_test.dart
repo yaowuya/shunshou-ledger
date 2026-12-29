@@ -9,10 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart' as platform;
 
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 const _family = '家庭账本';
 const _picker = '切换或管理账本';

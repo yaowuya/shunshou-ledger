@@ -9,13 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart';
 
-import 'package:shunshou_ledger/bills.dart';
-import 'package:shunshou_ledger/entry.dart';
-import 'package:shunshou_ledger/filter.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
+import 'package:shunshou_ledger/domain/filter.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 const narrow = Size(320, 640);
 const normal = Size(390, 844);
@@ -63,9 +63,17 @@ Finder inside(Finder parent, Finder child) =>
 Finder row(String id) => find.byKey(ValueKey(id));
 Finder body(String id) => inside(row(id), find.byType(AnimatedContainer));
 Finder inRow(String id, String text) => inside(body(id), find.text(text));
-Finder get search => inside(find.byType(SearchBox), find.byType(TextField));
+Finder get search =>
+    inside(find.byKey(const ValueKey('bills-search')), find.byType(TextField));
 Finder get categoryStrip =>
     find.ancestor(of: find.text('全部分类'), matching: find.byType(Strip));
+Finder get dateTag => find.byTooltip('移除日期筛选');
+Finder get directionTag => find.byTooltip('移除收支筛选');
+Finder get categoryTag => find.byTooltip('移除分类筛选');
+Finder get receipt => find.byKey(const ValueKey('entry-receipt'));
+Finder get selectedItems => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.selected == true,
+);
 Finder get dialog => find.byType(Dialog);
 Finder get amount => find.byKey(const ValueKey('entry-amount'));
 Finder get noteBox => find.byKey(const ValueKey('entry-note'));
@@ -156,7 +164,7 @@ extension BillActions on WidgetTester {
   }
 
   Future<void> query(String value) async {
-    if (search.evaluate().isEmpty) await labelTap('筛选');
+    expect(search.hitTestable(), findsOneWidget);
     await enterText(search, value);
     await pumpAndSettle();
   }
@@ -180,10 +188,25 @@ extension BillActions on WidgetTester {
     }
   }
 
-  List<Pill> get categories =>
-      widgetList<Pill>(inside(categoryStrip, find.byType(Pill))).toList();
-  void onlyCategory(String name) =>
-      expect(categories.where((p) => p.active).map((p) => p.label), [name]);
+  // 日期、收支也在分类栏内，按移除按钮的用途区分，避免误排除同名分类。
+  List<Pill> get categories {
+    final otherTags = {
+      for (final tag in [dateTag, directionTag])
+        ...widgetList<Pill>(inside(tag, find.byType(Pill))),
+    };
+    return widgetList<Pill>(inside(categoryStrip, find.byType(Pill)))
+        .where((p) => !otherTags.contains(p))
+        .toList();
+  }
+
+  void onlyCategory(String name) {
+    expect(categories.where((p) => p.active).map((p) => p.label), [name]);
+    if (name == '全部分类') {
+      expect(categoryTag, findsNothing);
+    } else {
+      visible([name], within: categoryTag);
+    }
+  }
 
   Future<void> scrollCategories(String target) async {
     for (
@@ -215,6 +238,8 @@ extension BillActions on WidgetTester {
     selected('全部');
     onlyCategory('全部分类');
     selected('全部时间');
+    expect(dateTag, findsNothing);
+    expect(directionTag, findsNothing);
     expect(keyword, isEmpty);
     visible([byTime, '收起']);
     absent([reset, byAmount]);
@@ -299,12 +324,19 @@ void filters() {
     absent([none, reset]);
   });
 
-  testWidgets('C12 收起摘要保留日期和去除外围空格的关键词', (t) async {
+  testWidgets('C12 收起时间栏保留日期和搜索原文且忽略外围空格', (t) async {
     await t.open();
     await t.steps(['筛选', '今天']);
     await t.query('  NightSnack  ');
+    expect(t.testTextInput.isVisible, isTrue);
     await t.labelTap('收起');
-    visible(['$todayText · 「NightSnack」 · 1 笔']);
+    expect(t.testTextInput.isVisible, isFalse);
+    expect(search.hitTestable(), findsOneWidget);
+    expect(t.keyword, '  NightSnack  ');
+    absent(['今天', '全部时间']);
+    visible(['仅今天'], within: dateTag);
+    visible(['$todayText · 1 笔', breakfastOnly]);
+    selected('仅今天');
     selected('筛选');
     t.rows(['早餐']);
   });
@@ -342,6 +374,9 @@ void filters() {
     testWidgets(name, (t) async {
       final store = await t.open(size: narrow);
       await t.labelTap(direction);
+      visible(['仅$direction'], within: directionTag);
+      selected('仅$direction');
+      t.onlyCategory('全部分类');
       await t.drag(categoryStrip, const Offset(-200, 0));
       await t.pumpAndSettle();
       expect(t.categories.map((p) => p.label), [
@@ -395,11 +430,22 @@ void filters() {
     visible(['共 2 笔 · 支出 ¥20.00']);
   });
 
-  testWidgets('C23 再点已选的大类不会自动取消', (t) async {
+  testWidgets('C23 再点已选的大类标签移除该条件并恢复整本账', (t) async {
     await t.open();
-    await t.steps(['一日三餐', '一日三餐']);
+    await t.labelTap('一日三餐');
     t.onlyCategory('一日三餐');
     t.rows(['早餐']);
+    visible([breakfastOnly]);
+    expect(
+      inside(categoryTag, find.byIcon(Icons.close_rounded)),
+      findsOneWidget,
+    );
+    await t.click(categoryTag);
+    t.onlyCategory('全部分类');
+    selected('一日三餐', false);
+    t.rows(['工资收入', '早餐', '买菜']);
+    visible([allThree]);
+    absent([reset]);
   });
 
   for (final (name, changeDirection) in [
@@ -423,6 +469,7 @@ void filters() {
       ]);
       await t.query('8');
       await t.labelTap(byTime);
+      t.onlyCategory(changeDirection ? '职业收入' : '一日三餐');
       t.rows([changeDirection ? '工资收入' : '早餐']);
       await t.labelTap(changeDirection ? '支出' : '全部分类');
       t.onlyCategory('全部分类');
@@ -431,6 +478,27 @@ void filters() {
       expect(t.keyword, '8');
       visible([byAmount, '共 2 笔 · 支出 ¥26.00']);
       t.rows(['买菜', '早餐']);
+
+      await t.labelTap('收起');
+      if (changeDirection) {
+        await t.click(directionTag);
+        expect(directionTag, findsNothing);
+        selected('全部');
+        t.rows(['工资收入', '买菜', '早餐']);
+        visible(['$todayText · 3 笔', '共 3 笔 · 支出 ¥26.00 · 收入 +¥80.00']);
+      } else {
+        await t.labelTap('一日三餐');
+        t.rows(['早餐']);
+        await t.click(categoryTag);
+        visible(['仅支出'], within: directionTag);
+        selected('支出');
+        t.rows(['买菜', '早餐']);
+        visible(['$todayText · 2 笔', '共 2 笔 · 支出 ¥26.00']);
+      }
+      t.onlyCategory('全部分类');
+      visible(['仅今天'], within: dateTag);
+      visible([byAmount, '筛选']);
+      expect(t.keyword, '8');
     });
   }
 
@@ -438,13 +506,18 @@ void filters() {
     await t.open(rows: [tx('意外丢失', 500), tx('早餐', 800)], size: narrow);
     await t.scrollCategories('其他杂项');
     t.rows(['意外丢失']);
+    t.onlyCategory('其他杂项');
+    expect(categoryTag.hitTestable(), findsOneWidget);
     expect(
       t.getTopRight(categoryStrip).dx,
       lessThan(t.getTopLeft(find.text('筛选')).dx),
     );
     await t.tap(find.text('筛选').hitTestable());
     await t.pumpAndSettle();
-    expect(search, findsOneWidget);
+    expect(search.hitTestable(), findsOneWidget);
+    visible(['收起', '全部时间', '自定义日期']);
+    selected('全部时间');
+    t.rows(['意外丢失']);
   });
 
   testWidgets('C30 取消方向筛选恢复全部大类和三笔流水', (t) async {
@@ -546,10 +619,20 @@ void periods() {
     await t.query('8');
     t.rows(['早餐']);
     await t.labelTap('全部时间');
+    selected('全部时间');
     selected('支出');
     t.onlyCategory('一日三餐');
     expect(t.keyword, '8');
     visible(['全部时间 · 2 笔']);
+    t.rows(['早餐', '上月']);
+    await t.steps(['今天', byTime, '收起']);
+    t.rows(['早餐']);
+    await t.click(dateTag);
+    expect(dateTag, findsNothing);
+    selected('支出');
+    t.onlyCategory('一日三餐');
+    expect(t.keyword, '8');
+    visible(['筛选', byAmount, '全部时间 · 2 笔', '共 2 笔 · 支出 ¥16.00']);
     t.rows(['早餐', '上月']);
   });
 
@@ -580,6 +663,7 @@ void periods() {
     );
     await t.labelTap('一日三餐');
     await t.query('8');
+    await t.labelTap('筛选');
     await t.choose(april(30), april(31));
     await t.labelTap('确认范围');
     t.onlyCategory('一日三餐');
@@ -721,11 +805,14 @@ void searches() {
 
   testWidgets('C59 纯空格收起摘要不显示空引号仍可重置', (t) async {
     await t.open();
+    await t.labelTap('筛选');
     await t.query('   ');
     await t.labelTap('收起');
+    expect(t.keyword, '   ');
     t.rows(['工资收入', '早餐', '买菜']);
-    visible(['全部时间 · 3 笔', reset]);
+    visible(['全部时间 · 3 笔', allThree, reset]);
     await t.labelTap(reset);
+    expect(t.keyword, isEmpty);
     absent([reset, '全部时间 · 3 笔']);
   });
 
@@ -735,7 +822,7 @@ void searches() {
   ]) {
     testWidgets(name, (t) async {
       await t.open();
-      await t.labelTap('筛选');
+      if (!whole) await t.labelTap('筛选');
       await t.click(search);
       if (!whole) {
         t.testTextInput.enterText('NightSnack');
@@ -752,6 +839,7 @@ void searches() {
       visible([none]);
       expect(t.keyword, 'NightSnackX');
       final after = t.widget<EditableText>(find.byType(EditableText)).focusNode;
+      expect(after, same(before));
       final keyboard = t.testTextInput.isVisible;
       // 复用同一输入连接。重新点击或调用 tester.enterText 会掩盖意外失焦。
       t.testTextInput.enterText(t.keyword.substring(0, t.keyword.length - 1));
@@ -759,7 +847,7 @@ void searches() {
       expect(
         (keyboard, after.hasFocus, t.keyword),
         (true, true, 'NightSnack'),
-        reason: '无匹配后应能直接删去 X，焦点节点是否被替换=${!identical(before, after)}',
+        reason: '无匹配后应能直接删去 X，不必重新点击搜索框',
       );
       absent([none]);
       t.rows(['早餐']);
@@ -823,7 +911,7 @@ void searches() {
         ],
         size: drag ? const Size(360, 844) : narrow,
       );
-      await t.labelTap('筛选');
+      if (drag) await t.labelTap('筛选');
       await t.click(search);
       await t.query('早餐');
       expect(t.testTextInput.isVisible, isTrue);
@@ -860,17 +948,15 @@ void searches() {
       visible(['明细', '概览', '共 30 笔 · 支出 ¥240.00']);
       expect(t.keyword, '早餐');
       absent(['编辑', '删除']);
-      if (!drag) {
-        expect(
-          tabs,
-          isEmpty,
-          reason: '键盘出现时底栏仍可见且可点击，页面外层下边距 $outside，搜索框所在区域下边距 $insideScaffold',
-        );
-      }
+      expect(
+        tabs,
+        isEmpty,
+        reason: '键盘出现时底栏仍可见且可点击，页面外层下边距 $outside，搜索框所在区域下边距 $insideScaffold',
+      );
     });
   }
 
-  testWidgets('C72 窄屏粘贴八十字摘要省略且可重新展开全文', (t) async {
+  testWidgets('C72 窄屏粘贴八十字收起时间栏后搜索框可横滑且保留全文', (t) async {
     final text = '今天去了菜市场买菜' * 8 + '回来下厨做饭吃了';
     expect(text.length, 80);
     await t.open(
@@ -897,13 +983,30 @@ void searches() {
     await t.pumpAndSettle();
     expect(t.keyword, text);
     await t.labelTap('收起');
-    t.ellipsis(find.text('全部时间 · 「$text」 · 1 笔'), 2);
+    expect(t.testTextInput.isVisible, isFalse);
+    expect(search.hitTestable(), findsOneWidget);
+    expect(t.keyword, text);
+    expect(t.widget<TextField>(search).maxLines, 1);
+    final scroll = t
+        .state<ScrollableState>(inside(search, find.byType(Scrollable)))
+        .position;
+    expect(scroll.axis, Axis.horizontal);
+    final before = scroll.pixels;
+    await t.drag(
+      search,
+      Offset(before > scroll.maxScrollExtent / 2 ? 90 : -90, 0),
+    );
+    await t.pumpAndSettle();
+    expect(scroll.pixels, isNot(before));
+    expect(t.keyword, text);
+    expect(find.text('全部时间 · 1 笔').hitTestable(), findsOneWidget);
     expect(find.text(reset).hitTestable(), findsOneWidget);
     await t.labelTap('筛选');
     expect(t.keyword, text);
     t.rows(['买菜']);
     await t.labelTap('收起');
     await t.labelTap(reset);
+    expect(t.keyword, isEmpty);
     absent([reset]);
   });
 }
@@ -1202,9 +1305,7 @@ extension EntryChecks on WidgetTester {
       ),
       findsOneWidget,
     );
-    final active = find.byWidgetPredicate(
-      (w) => w is Semantics && w.properties.selected == true,
-    );
+    final active = selectedItems;
     expect(
       inside(inside(find.byType(GridView), active), find.text(child)),
       findsOneWidget,
@@ -1408,7 +1509,11 @@ void edits() {
     await t.labelTap('一日三餐');
     await t.quick('早餐');
     await t.group('生活开支');
+    visible(['一日三餐', '早餐']);
+    final activeChild = inside(find.byType(GridView), selectedItems);
+    expect(activeChild, findsNothing);
     await t.chooseChild('买菜');
+    expect(inside(activeChild, find.text('买菜')), findsOneWidget);
     await t.saveAndReturn();
     t.onlyCategory('一日三餐');
     t.rows(['晚餐']);
@@ -1562,6 +1667,7 @@ void edits() {
     final original = store.book.toJson();
     await t.editDetail('早餐');
     await t.group('无子类');
+    visible(['请先在分类管理中添加二级分类']);
     await t.labelTap('保存');
     visible(['请选择二级分类', '取消', '保存']);
     expect(t.digits, '8.00');
@@ -1576,10 +1682,13 @@ void edits() {
     await t.editDetail('早餐');
     await t.labelTap('9');
     await t.save();
-    await t.click(inside(find.byType(ListView), find.text('早餐')));
+    visible(['已记 1 笔', '¥9.00'], within: receipt);
+    await t.click(inside(receipt, find.text('早餐')));
+    expect(t.digits, '9.00');
+    visible(['取消修改'], within: receipt);
     await t.steps(['1', '0']);
     await t.save();
-    visible(['已记 1 笔', '¥10.00']);
+    visible(['已记 1 笔', '早餐', '¥10.00', '修改'], within: receipt);
     await t.labelTap('返回');
     visible(['账单详情', '¥10.00']);
     await t.back();
@@ -1890,10 +1999,18 @@ void deletions() {
         await t.labelTap('9');
       }
       await t.save(add: copy);
-      await t.click(find.byTooltip('删除早餐'));
-      visible(['早餐', copy ? '¥8.00' : '¥9.00'], within: dialog);
+      final price = copy ? '¥8.00' : '¥9.00';
+      visible(['已记 1 笔', '早餐', price], within: receipt);
+      await t.click(inside(receipt, find.byTooltip('更多操作，早餐')));
+      visible(['账单操作', '一日三餐 / 早餐  $price']);
+      await t.labelTap('删除这笔账单');
+      visible(['早餐', price, '离开记账页前，可以撤销最近一次删除。'], within: dialog);
       expect(inside(dialog, find.textContaining(todayText)), findsOneWidget);
-      await t.steps(['确认删除', '返回']);
+      expect(store.book.rows, hasLength(copy ? 2 : 1));
+      await t.labelTap('确认删除');
+      expect(receipt, findsNothing);
+      await t.pump(const Duration(seconds: 2));
+      await t.labelTap('返回');
       if (copy) {
         visible(['账单详情', '一日三餐 / 早餐', '$yesterdayText 08:35', '¥8.00']);
         expect(store.book.rows.single.toJson(), original.toJson());
@@ -2412,9 +2529,19 @@ void returns() {
     expect(find.byType(RoundBack), findsOneWidget);
     await t.labelTap('明细');
     expect(find.byType(RoundBack), findsNothing);
-    expect(search, findsNothing);
+    expect(search.hitTestable(), findsOneWidget);
+    expect(t.keyword, isEmpty);
+    expect(dateTag, findsNothing);
+    expect(directionTag, findsNothing);
+    t.onlyCategory('全部分类');
+    selected('全部');
     absent(['全部时间', '收起', reset]);
-    visible(['筛选', heading(lastMonth)]);
+    visible([
+      '筛选',
+      heading(lastMonth),
+      byTime,
+      '共 4 笔 · 支出 ¥33.00 · 收入 +¥500.00',
+    ]);
     t.rows(['工资收入', '早餐', '买菜', '地铁']);
   });
 

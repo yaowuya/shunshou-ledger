@@ -6,8 +6,8 @@
 |---|---|
 | [accept.py](accept.py) | 读取用例表，运行 Flutter 的机器报告，检查每个自动条目恰好匹配指定测试。多条绑定全部通过才签收。用例判断与测试函数统计分开 |
 | [index.template.html](index.template.html) | 汇总器内嵌经过转义的当轮数据，生成无需外网的离线索引。需查原图时保留相对目录结构 |
-| [build_android.py](build_android.py) | 将当前应用代码和资源复制到新的构建目录，只在副本中更换 Android 包名及桌面名称。离线获取依赖并使用锁文件。不覆盖当前 APK |
-| [install_android.py](install_android.py) | Windows SDK 下用 aapt 核对包名、标签和安装前状态，并拒绝覆盖已有验收包。仅用于本地模拟器。检查包名不是来源可信度校验，只使用自己刚构建的 APK |
+| [build_android.py](build_android.py) | 将当前应用代码和资源复制到新的构建目录，只在副本中更换 Android 包名及桌面名称。离线获取依赖并使用锁文件。不覆盖正式 APK，复测时复用同一个验收包后缀 |
+| [install_android.py](install_android.py) | Windows SDK 下用 aapt 核对包名、标签和安装前状态，仅允许本地模拟器。同包名已存在时用 `adb install -r` 覆盖更新，避免出现多个验收图标；若已有其他 `.uat*` 验收包则拒绝再装新副本。检查包名不是来源可信度校验，只使用自己刚构建的 APK |
 | [android_walk.py](android_walk.py) | 对指定的本地模拟器和独立验收包逐项执行。保存本轮 PNG、动作时间、所见文字及进程日志关键字检查结果，不自动把动作成功当成功能通过 |
 | [四笔账走查.txt](四笔账走查.txt) | 从分段实测中整理的 360×640 回放步骤，要求空账本、默认字号、无系统软键盘、页面未改版。失败立即停，不自动重试写操作 |
 | [check_export.py](check_export.py) | 只读指定合成账本的导出文件，按本轮四笔样本手算的结果核对文件内容、金额、方向、格式和哈希 |

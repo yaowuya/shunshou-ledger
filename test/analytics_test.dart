@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/analytics.dart';
-import 'package:shunshou_ledger/filter.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/presentation/analytics/analytics_page.dart';
+import 'package:shunshou_ledger/domain/filter.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 
 final today = day(DateTime.now());
 

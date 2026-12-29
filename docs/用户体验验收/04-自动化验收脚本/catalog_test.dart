@@ -9,11 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart' as platform;
 
-import 'package:shunshou_ledger/categories.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/presentation/categories/categories_page.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 const meals = ['早餐', '中餐', '晚餐', '宵夜'];
 const salaries = ['工资收入', '奖金收入', '加班收入', '理财收入', '利息收入', '兼职收入'];
@@ -41,24 +41,6 @@ const seedling = Category(
 );
 
 // 只固定传入三餐预选的本地时刻。分类查找和记账页的回退选项仍由应用决定。
-class _NoonBook extends Book {
-  _NoonBook(Book source)
-    : super(
-        id: source.id,
-        name: source.name,
-        created: source.created,
-        categories: source.categories,
-        rows: source.rows,
-        budget: source.budget,
-        catalogSource: source.catalogSource,
-      );
-
-  @override
-  Category? mealAt(DateTime localTime) => super.mealAt(
-    DateTime(localTime.year, localTime.month, localTime.day, 12),
-  );
-}
-
 List<String> names(Iterable<Category> items) =>
     items.map((c) => c.name).toList();
 List<Category> onlyGroups(bool income, List<String> ids) => [
@@ -1888,25 +1870,23 @@ void _delete() {
     t.checkCard('一日三餐', '4 项 · 已用 1 笔', meals);
     await t.protect('早餐', 1);
   });
-  testWidgets('E182 重建同名中餐后模拟正午默认早餐且仍可手选中餐', (t) async {
+  testWidgets('E182 删除后同名重建不再当作默认餐别', (t) async {
     final s = await open(t, app: true);
-    expect(_NoonBook(s.book).mealAt(DateTime.now())?.name, '中餐');
-    await t.deleteCategory('中餐');
+    expect(s.book.defaultMeal()?.name, '早餐');
+    await t.deleteCategory('早餐');
     await t.addChild('一日三餐');
-    await t.save('中餐');
+    await t.save('早餐');
     expect(
-      s.book.leaves.singleWhere((c) => c.name == '中餐').id,
-      isNot('group0.1'),
+      s.book.leaves.singleWhere((c) => c.name == '早餐').id,
+      isNot('group0.0'),
     );
-    expect(s.book.mealAt(DateTime(2026, 12, 26, 12)), isNull);
+    expect(s.book.defaultMeal(), isNull);
     await t.back();
-    await s.replace(_NoonBook(s.book), expected: s.book);
-    await t.pumpAndSettle();
     await t.click('记一笔');
-    expect(t.texts(grid).first, '早餐');
-    t.entrySelected('早餐');
+    expect(t.texts(grid).first, '中餐');
+    t.entrySelected('中餐');
     await t.click('一日三餐 · 4');
-    await t.pickEntry('中餐');
+    await t.pickEntry('早餐');
   });
   testWidgets('E195 未确认整组删除时卸载界面并重开仍完整保留', (t) async {
     final s = await open(t, app: true, disk: true);

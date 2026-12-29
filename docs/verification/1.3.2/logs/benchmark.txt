@@ -1,0 +1,12 @@
+00:00 +0: loading D:/01-code/shunshou-ledger/tool/ledger_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 20000 笔合成流水，预热 3 次后取 11 次耗时
+all-by-time median_us=4 p90_us=4 samples_us=[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5]
+text-search median_us=1323 p90_us=1898 samples_us=[1117, 1149, 1179, 1297, 1301, 1323, 1376, 1432, 1632, 1898, 1902]
+category-counts median_us=6 p90_us=6 samples_us=[6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]
+overview-theme median_us=45882 p90_us=48706 samples_us=[35441, 39355, 40704, 41875, 43341, 45882, 46062, 46296, 46388, 48706, 51229]
+bills-theme median_us=60061 p90_us=64633 samples_us=[43714, 45498, 46856, 50899, 60037, 60061, 61416, 62021, 63699, 64633, 69163]
+amount-input median_us=20019 p90_us=22890 samples_us=[17570, 18115, 18572, 18995, 19784, 20019, 20151, 21342, 22351, 22890, 31500]
+category-grid replacements=0/14
+00:04 +1: (tearDownAll)
+00:04 +1: All tests passed!

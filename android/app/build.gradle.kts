@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -27,6 +29,27 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Reuse Flutter's public build configuration for the verified OAuth callback.
+        val defines = project.findProperty("dart-defines")?.toString().orEmpty()
+            .split(',').filter { it.isNotEmpty() }
+            .map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+            .associate { it.substringBefore('=') to it.substringAfter('=', "") }
+        val host = defines["BAIDU_REDIRECT_HOST"].orEmpty()
+        val name = defines["BAIDU_APP_NAME"].orEmpty()
+        // Keep the App Link off whenever BaiduConfig.parse would disable binding in Dart.
+        val enabled = host.length <= 253 && host.matches(
+            Regex("""(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}"""),
+        ) && defines["BAIDU_APP_KEY"].orEmpty().matches(Regex("[a-zA-Z0-9_-]{1,128}")) &&
+            name.isNotEmpty() && name == name.trim() && !name.startsWith('.') && !name.endsWith('.') &&
+            name.toByteArray(Charsets.UTF_8).size <= 255 &&
+            !Regex("""[\p{Cc}\p{Cf}<>|:"*?/\\%#]""").containsMatchIn(name)
+        manifestPlaceholders["baiduHost"] = if (enabled) host else "disabled.invalid"
+        manifestPlaceholders["baiduEnabled"] = enabled.toString()
+        manifestPlaceholders["baiduLaunchMode"] = if (enabled) "singleTask" else "singleTop"
+        // Use the launcher component itself. Without configuration it must not handle web links.
+        manifestPlaceholders["baiduLinkAction"] =
+            if (enabled) "android.intent.action.VIEW" else "com.shunshou.shunshou_ledger.BAIDU_DISABLED"
     }
 
     buildTypes {

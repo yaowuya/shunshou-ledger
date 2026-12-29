@@ -1,0 +1,14 @@
+Synthetic data only. Flutter widget render before/after layering.
+home width=320 y=[72,405) changed_pixels=0
+home width=360 y=[72,405) changed_pixels=0
+home width=390 y=[72,429) changed_pixels=0
+stats width=320 y=[0,378) changed_pixels=0
+stats width=360 y=[0,378) changed_pixels=0
+stats width=390 y=[0,378) changed_pixels=0
+backup width=320 y=[0,557) changed_pixels=0
+backup width=360 y=[0,557) changed_pixels=0
+backup width=390 y=[0,557) changed_pixels=0
+dav width=320 y=[33,568) changed_bbox=(0, 12, 320, 73) (dismiss handle removed for guarded save); below header unchanged
+dav width=360 y=[155,690) changed_bbox=(0, 29, 360, 91) (dismiss handle removed for guarded save); below header unchanged
+dav width=390 y=[309,844) changed_bbox=(0, 29, 390, 90) (dismiss handle removed for guarded save); below header unchanged
+Final proof images match all 12 cropped regions from the final test render.

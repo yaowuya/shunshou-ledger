@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/entry.dart';
-import 'package:shunshou_ledger/ledger.dart';
-import 'package:shunshou_ledger/store.dart';
+import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
 
 void main() {
   setUpAll(
@@ -58,8 +58,9 @@ void main() {
     await tap('保存');
     expect(store.book.rows.single.note, '备注：早餐');
     expect(store.book.rows.first.cents, 900);
-    await t.tap(find.byTooltip('删除早餐'));
+    await t.tap(find.byTooltip('更多操作，早餐'));
     await t.pumpAndSettle();
+    await tap('删除这笔账单');
     final confirmation = find.byType(Dialog);
     expect(confirmation, findsOneWidget);
     expect(
@@ -78,8 +79,9 @@ void main() {
     expect(t.getTopRight(action).dx - t.getTopRight(price).dx, closeTo(12, 1));
     await tap('取消');
     expect(store.book.rows.single.cents, 900);
-    await t.tap(find.byTooltip('删除早餐'));
+    await t.tap(find.byTooltip('更多操作，早餐'));
     await t.pumpAndSettle();
+    await tap('删除这笔账单');
     await tap('确认删除');
     expect(store.book.rows, isEmpty);
     await t.pump(const Duration(seconds: 2));

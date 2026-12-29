@@ -1,0 +1,9 @@
+01 mark box: (48, 140, 150, 242) mean absolute RGB diff (inner 78%, 0-255): 4.02 blue/ivory/orange pixels: [5455, 1954, 194]
+74 mark box: (111, 1410, 231, 1530) mean absolute RGB diff (inner 78%, 0-255): 1.37 blue/ivory/orange pixels: [7639, 2750, 274]
+04 save (764, 1450, 1070, 1919) blue/white px (interior): 53546 1275
+06 save (764, 1450, 1070, 1919) blue/white px (interior): 53546 1275
+08 dock (271, 1705, 791, 1907) blue/white px (interior): 30415 28284
+14 save (764, 1450, 1070, 1919) blue/white px (interior): 53546 1275
+16 dock (271, 1705, 791, 1907) blue/white px (interior): 30415 38327
+17 dock (271, 1705, 791, 1907) blue/white px (interior): 30415 38327
+sRGB contrast #4568EF vs white: 4.688

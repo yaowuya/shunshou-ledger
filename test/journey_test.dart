@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/ledger.dart';
-import 'package:shunshou_ledger/ui.dart';
-import 'package:shunshou_ledger/store.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
 
 void main() {
   setUpAll(
@@ -48,12 +48,12 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('明细默认只露出分类，展开搜索和时间后可收起并保留条件', (t) async {
+  testWidgets('明细搜索常驻，时间栏收起后仍可逐项移除条件', (t) async {
     await open(t);
     t.view.physicalSize = const Size(320, 640);
     await t.pumpAndSettle();
     await tap(t, '明细');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('全部时间'), findsNothing);
     expect(find.text('自定义日期'), findsNothing);
     final category = find.text('全部分类');
@@ -64,13 +64,15 @@ void main() {
     await tap(t, '筛选');
     expect(find.text('全部时间'), findsOneWidget);
     expect(find.text('自定义日期'), findsOneWidget);
-    expect(t.getTopLeft(find.text('按时间 ↓')).dy - top, greaterThan(75));
+    expect(t.getTopLeft(find.text('按时间 ↓')).dy - top, greaterThan(50));
     await tap(t, '今天');
     await t.enterText(find.byType(TextField), 'NightSnack');
     await t.pumpAndSettle();
     await tap(t, '收起');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('今天'), findsNothing);
+    expect(find.byTooltip('移除日期筛选'), findsOneWidget);
+    expect(find.byTooltip('移除分类筛选'), findsOneWidget);
     expect(find.text('早餐'), findsOneWidget);
     expect(find.text('买菜'), findsNothing);
     expect(find.text('重置筛选'), findsOneWidget);
@@ -89,7 +91,7 @@ void main() {
     );
     await tap(t, '收起');
     await tap(t, '重置筛选');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('买菜'), findsOneWidget);
     await tap(t, '筛选');
     expect(
@@ -98,7 +100,8 @@ void main() {
     );
     await tap(t, '概览');
     await tap(t, '明细');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    expect(find.text('全部时间'), findsNothing);
     expect(t.takeException(), isNull);
   });
   testWidgets('首次输入即无结果，搜索框保留光标并能继续输入或退格', (t) async {
@@ -149,8 +152,9 @@ void main() {
   testWidgets('概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类', (t) async {
     await open(t);
     await tap(t, '3 笔 ›');
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(find.text('本月'), findsNothing);
+    expect(find.byTooltip('移除日期筛选'), findsOneWidget);
     await tap(t, '筛选');
     expect(
       t
@@ -193,6 +197,39 @@ void main() {
     expect(t.renderObject<RenderParagraph>(result).didExceedMaxLines, isFalse);
     expect(find.text('买菜'), findsNothing);
   });
+  testWidgets('底栏进入和重新进入统计都选本月，年度支出入口仍选本年', (t) async {
+    await open(t);
+    bool selected(String name) => t
+        .widget<Semantics>(
+          find
+              .ancestor(
+                of: find.text(name),
+                matching: find.byWidgetPredicate(
+                  (w) => w is Semantics && w.properties.selected != null,
+                ),
+              )
+              .first,
+        )
+        .properties
+        .selected!;
+    final now = DateTime.now();
+    await tap(t, '统计');
+    expect(selected('本月'), isTrue);
+    expect(
+      find.textContaining(isoDay(DateTime(now.year, now.month))),
+      findsWidgets,
+    );
+    await tap(t, '概览');
+    await tap(t, '${now.year}年支出 ›');
+    expect(selected('本年'), isTrue);
+    await tap(t, '期间总支出');
+    await tap(t, '统计');
+    expect(selected('本年'), isTrue);
+    await tap(t, '概览');
+    await tap(t, '统计');
+    expect(selected('本月'), isTrue);
+  });
+
   testWidgets('从首页本月收入进入明细，点底栏统计也保留收入来源和月份', (t) async {
     await open(t);
     await tap(t, '本月收入 ›');

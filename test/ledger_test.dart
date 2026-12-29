@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/ledger.dart';
-import 'package:shunshou_ledger/store.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
 
 import 'legacy_fixture.dart';
 
@@ -11,36 +11,19 @@ void main() {
   setUpAll(
     () => Catalog.load(File('assets/categories.json').readAsStringSync()),
   );
-  test('三餐按本地时间在 11 点和 17 点切换，改名或排序保留关联，删除不重建', () {
-    final book = Book.empty('时段');
-    for (final (h, m, name) in [
-      (0, 0, '早餐'),
-      (8, 0, '早餐'),
-      (10, 59, '早餐'),
-      (11, 0, '中餐'),
-      (12, 30, '中餐'),
-      (16, 59, '中餐'),
-      (17, 0, '晚餐'),
-      (19, 30, '晚餐'),
-      (23, 59, '晚餐'),
-    ]) {
-      expect(
-        book.mealAt(DateTime(2026, 12, 26, h, m))?.name,
-        name,
-        reason: '$h:$m',
-      );
-    }
-    final noon = DateTime(2026, 12, 26, 12);
-    final lunch = book.mealAt(noon)!;
-    final others = book.categories.where((c) => c.id != lunch.id).toList();
+  test('默认餐别固定为早餐，与时间无关，改名或排序保留关联，删除不重建', () {
+    final book = Book.empty('默认餐别');
+    expect(book.defaultMeal()?.name, '早餐');
+    final meal = book.defaultMeal()!;
+    final others = book.categories.where((c) => c.id != meal.id).toList();
     final renamed = book.copyWith(
       categories: [
         ...others,
-        Category.fromJson({...lunch.toJson(), 'name': '午餐'}),
+        Category.fromJson({...meal.toJson(), 'name': '早点'}),
       ],
     );
-    expect(renamed.mealAt(noon)?.name, '午餐');
-    expect(book.copyWith(categories: others).mealAt(noon), isNull);
+    expect(renamed.defaultMeal()?.name, '早点');
+    expect(book.copyWith(categories: others).defaultMeal(), isNull);
   });
   test('图标库与旧版参考数据的日期分组', () {
     final b = legacyBook(now);

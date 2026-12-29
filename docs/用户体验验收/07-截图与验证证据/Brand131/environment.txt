@@ -1,0 +1,6 @@
+date +%F 2026-12-28
+date +%A Monday
+getprop ro.product.cpu.abi x86_64
+getprop ro.build.version.sdk 35
+settings get system font_scale 1.0
+cmd uimode night Night mode: no

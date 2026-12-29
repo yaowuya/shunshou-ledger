@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/entry.dart';
-import 'package:shunshou_ledger/ledger.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 void main() {
   setUpAll(
@@ -63,7 +63,7 @@ void main() {
     ]);
     expect(Book.empty('另一账本').commonExpenses.first.name, '早餐');
   });
-  testWidgets('进入记一笔按当地时段预选三餐，常用已满也能看到选中项，手选后不跳回', (t) async {
+  testWidgets('进入记一笔默认预选早餐，常用已满也能看到选中项，手选后不跳回', (t) async {
     final s = LedgerStore.memory();
     final used = s.book.leaves
         .where((c) => !c.income && c.parentId != 'group0')
@@ -80,12 +80,7 @@ void main() {
       );
     }
     final ranked = s.book.commonExpenses;
-    final hour = DateTime.now().hour;
-    final meal = hour < 11
-        ? '早餐'
-        : hour < 17
-        ? '中餐'
-        : '晚餐';
+    const meal = '早餐';
     await open(t, const Size(360, 616), initial: s);
     expect(find.text(meal), findsNWidgets(2));
     expect(items.hitTestable(), findsNWidgets(12));
@@ -110,7 +105,7 @@ void main() {
     );
     await t.pump(const Duration(seconds: 2));
   });
-  testWidgets('编辑或再记一笔沿用原分类，不受当前时段影响', (t) async {
+  testWidgets('编辑或再记一笔沿用原分类，不受默认预选影响', (t) async {
     final s = LedgerStore.memory();
     final c = s.book.leaves.firstWhere((c) => c.name == '买菜');
     final tx = Tx(
@@ -161,7 +156,7 @@ void main() {
     await t.pump(const Duration(seconds: 2));
     expect(t.takeException(), isNull);
   });
-  testWidgets('键盘在小屏不超过 170 高，分类空间优先且保留数字键位置', (t) async {
+  testWidgets('小屏键盘更高，分类块收紧且数字键位置不变', (t) async {
     await open(t, const Size(360, 616));
     final upper = t.getRect(
       find.ancestor(of: find.text('1'), matching: find.byType(Panel)).first,
@@ -169,9 +164,10 @@ void main() {
     final lower = t.getRect(
       find.ancestor(of: find.text('0'), matching: find.byType(Panel)).first,
     );
-    expect(lower.bottom - upper.top, lessThanOrEqualTo(170));
-    expect(t.getSize(find.byType(GridView)).height, greaterThanOrEqualTo(184));
-    expect(upper.height, greaterThanOrEqualTo(36));
+    expect(lower.bottom - upper.top, greaterThanOrEqualTo(190));
+    expect(t.getSize(find.byType(GridView)).height, greaterThanOrEqualTo(140));
+    expect(upper.height, greaterThanOrEqualTo(44));
+    expect(items.hitTestable(), findsNWidgets(12));
     expect(find.byIcon(Icons.backspace_outlined).hitTestable(), findsOneWidget);
   });
   testWidgets('备注默认隐藏，关闭不改已填备注，完成、编辑和清空正确', (t) async {
@@ -237,8 +233,12 @@ void main() {
     expect(find.text('常用 · 12'), findsNothing);
     expect(find.text('工资收入'), findsWidgets);
     await tap(t, '支出');
+    await t.ensureVisible(find.text('生活开支 · 11'));
+    await t.pumpAndSettle();
     await tap(t, '生活开支 · 11');
     expect(items, findsNWidgets(11));
+    await t.ensureVisible(find.text('常用 · 12'));
+    await t.pumpAndSettle();
     await tap(t, '常用 · 12');
     expect(items, findsNWidgets(12));
   });

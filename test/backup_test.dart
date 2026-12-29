@@ -3,8 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/backup.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/domain/backup.dart';
+import 'package:shunshou_ledger/data/local/backup_files.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 
 Book book({
   String id = 'local',
@@ -573,9 +574,9 @@ void main() {
     final second = book(id: '../a', rows: [expense('two')]);
     final name = Backup.filename(first, csv: false);
     final bytes = Backup.encode(first, csv: false);
-    expect(await Backup.history(root, first), isEmpty);
-    final older = await Backup.snapshot(root, first, name, bytes);
-    final latest = await Backup.snapshot(
+    expect(await BackupFiles.history(root, first), isEmpty);
+    final older = await BackupFiles.snapshot(root, first, name, bytes);
+    final latest = await BackupFiles.snapshot(
       root,
       first,
       name,
@@ -591,18 +592,18 @@ void main() {
       'two',
     );
     await File('${older.path}.part').writeAsBytes([1, 2]);
-    expect(await Backup.history(root, second), isEmpty);
-    final other = await Backup.snapshot(
+    expect(await BackupFiles.history(root, second), isEmpty);
+    final other = await BackupFiles.snapshot(
       root,
       second,
       '流水.csv',
       Backup.encode(second, csv: true),
     );
-    expect((await Backup.history(root, first)).map((f) => f.path), [
+    expect((await BackupFiles.history(root, first)).map((f) => f.path), [
       latest.path,
       older.path,
     ]);
-    expect((await Backup.history(root, second)).single.path, other.path);
+    expect((await BackupFiles.history(root, second)).single.path, other.path);
   });
 
   test('快照接口拒绝异常文件名与空数据，不写出可见历史', () async {
@@ -622,13 +623,16 @@ void main() {
       '.json',
       'a.csv\n',
     ]) {
-      await expectLater(Backup.snapshot(root, local, name, bytes), invalidFile);
+      await expectLater(
+        BackupFiles.snapshot(root, local, name, bytes),
+        invalidFile,
+      );
     }
     await expectLater(
-      Backup.snapshot(root, local, 'a.csv', Uint8List(0)),
+      BackupFiles.snapshot(root, local, 'a.csv', Uint8List(0)),
       invalidFile,
     );
-    expect(await Backup.history(root, local), isEmpty);
+    expect(await BackupFiles.history(root, local), isEmpty);
   });
 
   test('JSON 按本地自然年导出，保留未使用分类', () {

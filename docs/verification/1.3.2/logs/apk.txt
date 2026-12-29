@@ -1,0 +1,26 @@
+2026-12-28T18:20:51+08:00
+APK app-release.apk  57058755 bytes
+SHA-256 c2195c9af3530b41d9d6563dd0a9f59cd1a114913a675bf4a4e95fbc0c78a1a7
+PASS archive integrity, Flutter code for three ABIs, local SVG catalog
+package: name='com.shunshou.shunshou_ledger' versionCode='8' versionName='1.3.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='com.shunshou.shunshou_ledger.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'顺手记'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+PASS APK verification
+
+PASS 16KiB ZIP alignment (artifacts/shunshou-ledger-1.3.2.apk)
+
+归档副本 artifacts/shunshou-ledger-1.3.2.apk
+57058755 bytes 54.42 MiB
+SHA-256 c2195c9af3530b41d9d6563dd0a9f59cd1a114913a675bf4a4e95fbc0c78a1a7

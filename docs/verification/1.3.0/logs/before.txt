@@ -1,0 +1,46 @@
+entry-red.txt
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "地铁": []>
+00:03 +0 -1: 浏览分组和返回常用不会改选，保留算式和勾选 [E]
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with widget matching predicate (considering only
+00:05 +0 -2: 跨组搜索可取消、无结果可恢复，分类按收支隔离 [E]
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with text "修改" (considering only hit-testable
+00:07 +0 -3: 修改和取消后恢复未存金额、选区、分类、日期和备注 [E]
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "本次已记": []>
+00:08 +0 -4: 查看全部按收支合计，更多里确认删除，撤销还原原始 ID 和内容 [E]
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with widget matching predicate (considering only
+00:09 +0 -5: 删除唯一一笔后可恢复，再记一笔不覆盖原 ID，支持小屏 [E]
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with widget matching predicate (considering only
+00:10 +0 -6: 撤销碰到同编号或切换账本时不得覆盖流水 [E]
+
+guard-red.txt
+Bad state: Too many elements
+00:50 +5 -1: 快速双击回执的保存不能误存恢复的金额，稍后可正常保存 [E]
+Expected: '地铁'
+  Actual: '演唱会'
+01:18 +5 -2: 输入法同帧修改并提交时按最新搜索词选中 [E]
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 2 widgets with text "其他娱乐" (considering only hit-testable
+01:30 +5 -3: 软键盘退出后仍能点到搜索选中的最后一行 [E]
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with text "地铁" descending from widgets with type
+01:38 +5 -4: 小屏连续录入始终能直接点到常用末排的文字 [E]
+Expected: empty
+  Actual: [Instance of 'Tx']
+01:44 +5 -5: 过期回执编辑不能把已经删除的流水重新写入 [E]
+
+edge-red.txt
+Expected: has semantics with hint: 随系统切换浅色与深色 with actions: [tap]  with flags: isButton  without
+  Actual: SemanticsNode:<SemanticsNode#68(Rect.fromLTRB(18.0, 67.0, 260.0, 119.0), actions: [focus,
+00:10 +4 -1: [checkout]/build/ux130/trial/test/theme_test.dart: 320×568 可选四款固定配色，系统明暗变化后仍保持选中与文字对比度 [E]
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with widget matching predicate (considering only
+00:11 +4 -2: [checkout]/build/ux130/trial/test/bills_filters_test.dart: 横滑浏览其他分类后收起时间栏，已选条件回到可见处 [E]
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 2 widgets with text "仅支出": [
+00:12 +5 -3: [checkout]/build/ux130/trial/test/bills_filters_test.dart: 自定义组合名与收支标签同名时可区分 [E]

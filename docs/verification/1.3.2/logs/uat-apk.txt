@@ -1,0 +1,10 @@
+验收包 D:\01-code\shunshou-ledger\build\uat-pp6__nm4\build\app\outputs\flutter-apk\app-release.apk
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+PASS 16KiB ZIP alignment

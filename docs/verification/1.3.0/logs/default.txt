@@ -1,0 +1,206 @@
+00:00 +0: loading [checkout]/build/ux130/package/test/analytics_test.dart
+00:00 +0: [checkout]/build/ux130/package/test/analytics_test.dart: (setUpAll)
+00:00 +0: [checkout]/build/ux130/package/test/analytics_test.dart: 多笔大额收入的储蓄提示不溢出
+00:00 +1: [checkout]/build/ux130/package/test/analytics_test.dart: 多笔大额收入的储蓄提示不溢出
+00:00 +2: [checkout]/build/ux130/package/test/analytics_test.dart: 多笔大额收入的储蓄提示不溢出
+00:00 +3: [checkout]/build/ux130/package/test/analytics_test.dart: 多笔大额收入的储蓄提示不溢出
+00:01 +4: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:02 +5: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:03 +6: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:03 +7: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:04 +8: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:06 +9: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:06 +10: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:07 +11: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:07 +12: [checkout]/build/ux130/package/test/app_test.dart: 原型主流程，连续记账算式、编辑和删除
+00:07 +13: [checkout]/build/ux130/package/test/app_test.dart: 明细搜索与切换筛选，左滑编辑、日期范围
+00:09 +14: [checkout]/build/ux130/package/test/app_test.dart: 明细搜索与切换筛选，左滑编辑、日期范围
+00:09 +15: [checkout]/build/ux130/package/test/app_test.dart: 明细搜索与切换筛选，左滑编辑、日期范围
+00:09 +16: [checkout]/build/ux130/package/test/app_test.dart: 明细搜索与切换筛选，左滑编辑、日期范围
+00:09 +17: [checkout]/build/ux130/package/test/app_test.dart: 小屏切换导航、统计、预算、分类与空账本
+00:12 +18: [checkout]/build/ux130/package/test/app_test.dart: 小屏切换导航、统计、预算、分类与空账本
+00:12 +19: [checkout]/build/ux130/package/test/backup_controller_test.dart: 只在前台打开或从后台返回时检查，记账、跨午夜与后台等待都不触发
+00:12 +20: [checkout]/build/ux130/package/test/backup_controller_test.dart: 本次开启时未授权的账本，不能因为另一本上传期间开启开关就被一起上传
+00:13 +21: [checkout]/build/ux130/package/test/backup_controller_test.dart: 短暂失焦恢复仍然使用原日期和原授权，不重做已完成的账本
+00:13 +22: [checkout]/build/ux130/package/test/backup_controller_test.dart: 排队时本地快照被替换，不把其他账本内容发往已授权目录
+00:13 +23: [checkout]/build/ux130/package/test/backup_controller_test.dart: 当日快照写入失败仍显示以前的文件，允许查看配置及断开云端
+00:13 +24: [checkout]/build/ux130/package/test/backup_controller_test.dart: 每本独立自动备份，未授权不访问网盘，重复打开只存一份
+00:13 +25: [checkout]/build/ux130/package/test/backup_controller_test.dart: 开启自动上传不立即传，开应用后仅上传授权的账本，失败重试且重启去重
+00:14 +26: [checkout]/build/ux130/package/test/backup_controller_test.dart: WebDAV 已收件但本机首次保存回执失败，下次打开只补记回执
+00:14 +27: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:14 +28: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:14 +29: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:14 +30: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +31: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +32: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +33: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +34: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +35: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +36: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +37: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +38: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +39: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +40: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +41: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +42: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +43: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +44: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +45: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +46: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +47: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +48: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +49: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +50: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +51: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +52: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +53: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +54: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +55: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +56: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:15 +57: [checkout]/build/ux130/package/test/backup_page_test.dart: 连接表单打开期间已加载另一授权，必须提示重新核对
+00:16 +58: [checkout]/build/ux130/package/test/backup_page_test.dart: 关闭仍在测试的配置面板不会保存或切换网盘账号
+00:17 +59: [checkout]/build/ux130/package/test/bills_filters_test.dart: 直接搜索，首次零结果仍可退格，清空搜索保留当前分类
+00:18 +60: [checkout]/build/ux130/package/test/bills_filters_test.dart: 直接搜索，首次零结果仍可退格，清空搜索保留当前分类
+00:19 +61: [checkout]/build/ux130/package/test/bills_filters_test.dart: 直接搜索，首次零结果仍可退格，清空搜索保留当前分类
+00:19 +62: [checkout]/build/ux130/package/test/bills_filters_test.dart: 直接搜索，首次零结果仍可退格，清空搜索保留当前分类
+00:20 +63: [checkout]/build/ux130/package/test/backup_page_test.dart: 窄屏查看今日快照、确认授权、测试、手动上传和断开连接
+00:22 +64: [checkout]/build/ux130/package/test/bills_filters_test.dart: 收起后逐项移除日期、分类、收支，保留关键词和金额排序
+00:23 +65: [checkout]/build/ux130/package/test/backup_page_test.dart: 网盘分享先确认，只交给系统当前完整快照，不把面板打开误报为上传成功
+00:23 +66: [checkout]/build/ux130/package/test/bills_filters_test.dart: 横滑浏览其他分类后收起时间栏，已选条件回到可见处
+00:24 +67: [checkout]/build/ux130/package/test/bills_filters_test.dart: 横滑浏览其他分类后收起时间栏，已选条件回到可见处
+00:24 +68: [checkout]/build/ux130/package/test/bills_filters_test.dart: 自定义组合名与收支标签同名时可区分
+00:24 +69: [checkout]/build/ux130/package/test/bills_filters_test.dart: 窄屏横滑选末尾分类后，三项条件完整显示且能直接更换分类
+00:25 +70: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:25 +71: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:26 +72: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:26 +73: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:27 +74: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:27 +75: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:28 +76: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:28 +77: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:28 +78: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:29 +79: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:29 +80: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:30 +81: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:30 +82: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:30 +83: [checkout]/build/ux130/package/test/categories_test.dart: 分类管理支持上下排序、已用保护、切换收支与新增子类
+00:30 +84: [checkout]/build/ux130/package/test/daily_backup_test.dart: 大账本在重启时能完整校验分类和流水，文件未变化时继续复用
+00:31 +85: [checkout]/build/ux130/package/test/daily_backup_test.dart: (tearDownAll)
+00:32 +85: [checkout]/build/ux130/package/test/dates_test.dart: 按日选满整月后重开仍保留按日期模式，切换模式可返回原选择
+00:35 +86: [checkout]/build/ux130/package/test/entry_components_test.dart: 浏览分组和返回常用不会改选，保留算式和勾选
+00:37 +87: [checkout]/build/ux130/package/test/entry_components_test.dart: 浏览分组和返回常用不会改选，保留算式和勾选
+00:37 +88: [checkout]/build/ux130/package/test/dates_test.dart: 再次确认自定义日范围不自动扩大为整月
+00:37 +89: [checkout]/build/ux130/package/test/entry_components_test.dart: 跨组搜索可取消、无结果可恢复，分类按收支隔离
+00:42 +90: [checkout]/build/ux130/package/test/entry_input_test.dart: 点击金额直接显示光标，光标和选区同时作用于内置键盘
+00:43 +91: [checkout]/build/ux130/package/test/entry_components_test.dart: 修改和取消后恢复未存金额、选区、分类、日期和备注
+00:45 +92: [checkout]/build/ux130/package/test/entry_components_test.dart: 修改和取消后恢复未存金额、选区、分类、日期和备注
+00:46 +93: [checkout]/build/ux130/package/test/entry_components_test.dart: 修改和取消后恢复未存金额、选区、分类、日期和备注
+00:46 +94: [checkout]/build/ux130/package/test/entry_input_test.dart: 直接输入支持两位小数、加减和粘贴，非法内容不能覆盖有效金额
+00:48 +95: [checkout]/build/ux130/package/test/entry_components_test.dart: 查看全部按收支合计，更多里确认删除，撤销还原原始 ID 和内容
+00:49 +96: [checkout]/build/ux130/package/test/entry_input_test.dart: 金额框拒绝多行粘贴，保留原值和选区，合法单行仍能替换
+00:49 +97: [checkout]/build/ux130/package/test/entry_components_test.dart: 删除唯一一笔后可恢复，再记一笔不覆盖原 ID，支持小屏
+00:49 +98: [checkout]/build/ux130/package/test/entry_components_test.dart: 删除唯一一笔后可恢复，再记一笔不覆盖原 ID，支持小屏
+00:50 +99: [checkout]/build/ux130/package/test/entry_components_test.dart: 删除唯一一笔后可恢复，再记一笔不覆盖原 ID，支持小屏
+00:51 +100: [checkout]/build/ux130/package/test/entry_components_test.dart: 删除唯一一笔后可恢复，再记一笔不覆盖原 ID，支持小屏
+00:51 +101: [checkout]/build/ux130/package/test/entry_input_test.dart: 备注弹窗在屏幕及键盘以上的可见区域居中，取消不改变原金额和备注
+00:53 +102: [checkout]/build/ux130/package/test/entry_input_test.dart: 备注弹窗在屏幕及键盘以上的可见区域居中，取消不改变原金额和备注
+00:53 +103: [checkout]/build/ux130/package/test/entry_components_test.dart: 输入法同帧修改并提交时按最新搜索词选中
+00:54 +104: [checkout]/build/ux130/package/test/entry_components_test.dart: 软键盘退出后仍能点到搜索选中的最后一行
+00:55 +105: [checkout]/build/ux130/package/test/entry_components_test.dart: 软键盘退出后仍能点到搜索选中的最后一行
+00:55 +106: [checkout]/build/ux130/package/test/entry_layout_test.dart: 进入记一笔按当地时段预选三餐，常用已满也能看到选中项，手选后不跳回
+00:56 +107: [checkout]/build/ux130/package/test/entry_layout_test.dart: 进入记一笔按当地时段预选三餐，常用已满也能看到选中项，手选后不跳回
+00:59 +108: [checkout]/build/ux130/package/test/entry_components_test.dart: 窄屏双倍字号仍能打开回执和取消修改
+01:00 +109: [checkout]/build/ux130/package/test/entry_layout_test.dart: 编辑或再记一笔沿用原分类，不受当前时段影响
+01:02 +110: [checkout]/build/ux130/package/test/entry_layout_test.dart: 编辑或再记一笔沿用原分类，不受当前时段影响
+01:02 +111: [checkout]/build/ux130/package/test/entry_components_test.dart: 撤销碰到同编号或切换账本时不得覆盖流水
+01:03 +112: [checkout]/build/ux130/package/test/entry_layout_test.dart: 360 宽设备四列三排常用均可点，首次和连续录入不需要翻页
+01:03 +113: [checkout]/build/ux130/package/test/entry_layout_test.dart: 键盘在小屏不超过 170 高，分类空间优先且保留数字键位置
+01:04 +114: [checkout]/build/ux130/package/test/entry_layout_test.dart: 备注默认隐藏，关闭不改已填备注，完成、编辑和清空正确
+01:07 +115: [checkout]/build/ux130/package/test/entry_test.dart: 点金额直接输入、写备注、补记昨天、队列回填及确认删除
+01:09 +116: [checkout]/build/ux130/package/test/entry_test.dart: 点金额直接输入、写备注、补记昨天、队列回填及确认删除
+01:09 +117: [checkout]/build/ux130/package/test/entry_test.dart: 点金额直接输入、写备注、补记昨天、队列回填及确认删除
+01:12 +118: [checkout]/build/ux130/package/test/experience_edges_test.dart: 小屏空概览能直接点到记录第一笔
+01:14 +119: [checkout]/build/ux130/package/test/experience_edges_test.dart: 无收入子类时不显示常用支出，切回支出仍可选择
+01:15 +120: [checkout]/build/ux130/package/test/experience_edges_test.dart: 无收入子类时不显示常用支出，切回支出仍可选择
+01:15 +121: [checkout]/build/ux130/package/test/experience_edges_test.dart: 无收入子类时不显示常用支出，切回支出仍可选择
+01:16 +122: [checkout]/build/ux130/package/test/experience_edges_test.dart: 合并的生活与购物支出和单一生活开支标签可区分
+01:17 +123: [checkout]/build/ux130/package/test/experience_edges_test.dart: 合并的生活与购物支出和单一生活开支标签可区分
+01:17 +124: [checkout]/build/ux130/package/test/experience_edges_test.dart: 合并的生活与购物支出和单一生活开支标签可区分
+01:17 +125: [checkout]/build/ux130/package/test/experience_edges_test.dart: 合并的生活与购物支出和单一生活开支标签可区分
+01:18 +126: [checkout]/build/ux130/package/test/experience_edges_test.dart: 合并的生活与购物支出和单一生活开支标签可区分
+01:18 +127: [checkout]/build/ux130/package/test/first_launch_test.dart: 升级快照无法写入时保持旧文件完整
+01:18 +128: [checkout]/build/ux130/package/test/experience_edges_test.dart: 确认备注后返回可继续填写或放弃，只在明确保存时入账
+01:18 +129: [checkout]/build/ux130/package/test/experience_edges_test.dart: 确认备注后返回可继续填写或放弃，只在明确保存时入账
+01:18 +130: [checkout]/build/ux130/package/test/experience_edges_test.dart: 确认备注后返回可继续填写或放弃，只在明确保存时入账
+01:22 +131: [checkout]/build/ux130/package/test/journey_test.dart: 明细搜索常驻，时间栏收起后仍可逐项移除条件
+01:24 +132: [checkout]/build/ux130/package/test/journey_test.dart: 明细搜索常驻，时间栏收起后仍可逐项移除条件
+01:25 +133: [checkout]/build/ux130/package/test/journey_test.dart: 明细搜索常驻，时间栏收起后仍可逐项移除条件
+01:27 +134: [checkout]/build/ux130/package/test/journey_test.dart: 明细搜索常驻，时间栏收起后仍可逐项移除条件
+01:27 +135: [checkout]/build/ux130/package/test/journey_test.dart: 明细搜索常驻，时间栏收起后仍可逐项移除条件
+01:27 +136: [checkout]/build/ux130/package/test/journey_test.dart: 明细搜索常驻，时间栏收起后仍可逐项移除条件
+01:27 +137: [checkout]/build/ux130/package/test/journey_test.dart: 明细搜索常驻，时间栏收起后仍可逐项移除条件
+01:27 +138: [checkout]/build/ux130/package/test/journey_test.dart: 明细搜索常驻，时间栏收起后仍可逐项移除条件
+01:28 +139: [checkout]/build/ux130/package/test/journey_test.dart: 首次输入即无结果，搜索框保留光标并能继续输入或退格
+01:29 +140: [checkout]/build/ux130/package/test/journey_test.dart: 首次输入即无结果，搜索框保留光标并能继续输入或退格
+01:30 +141: [checkout]/build/ux130/package/test/journey_test.dart: 搜索键盘弹出时底栏让位，关闭后恢复明细和关键词
+01:31 +142: [checkout]/build/ux130/package/test/layers_test.dart: 核心代码按职责组织，禁止逆向依赖和页面直接做 IO
+01:31 +143: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:32 +144: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:32 +145: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:32 +146: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:32 +147: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:32 +148: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:32 +149: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:33 +150: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:33 +151: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:33 +152: [checkout]/build/ux130/package/test/journey_test.dart: 概览本月笔数进入明细，范围选择本月；按收支切换只清除冲突的分类
+01:33 +153: [checkout]/build/ux130/package/test/journey_test.dart: 按金额排序搜索时，日期不会挤掉命中的短备注
+01:34 +154: [checkout]/build/ux130/package/test/journey_test.dart: 底栏进入和重新进入统计都选本月，年度支出入口仍选本年
+01:35 +155: [checkout]/build/ux130/package/test/overview_test.dart: 未收到恢复通知时也按前台当前日期重新核对月度汇总
+01:36 +156: [checkout]/build/ux130/package/test/journey_test.dart: 从首页本月收入进入明细，点底栏统计也保留收入来源和月份
+01:36 +157: [checkout]/build/ux130/package/test/overview_test.dart: 图例和扇区按实际金额降序，同额稳定且颜色、点击跟随原分组
+01:36 +158: [checkout]/build/ux130/package/test/journey_test.dart: 从统计进入明细后系统返回到相同的统计视角与期间
+01:37 +159: [checkout]/build/ux130/package/test/journey_test.dart: 从统计进入明细后系统返回到相同的统计视角与期间
+01:37 +160: [checkout]/build/ux130/package/test/journey_test.dart: 没有流水时明细明确引导新增并允许直接进入记账
+01:39 +161: [checkout]/build/ux130/package/test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV
+01:39 +162: [checkout]/build/ux130/package/test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV
+01:39 +163: [checkout]/build/ux130/package/test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV
+01:39 +164: [checkout]/build/ux130/package/test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV
+01:39 +165: [checkout]/build/ux130/package/test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV
+01:39 +166: [checkout]/build/ux130/package/test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV
+01:39 +167: [checkout]/build/ux130/package/test/journey_test.dart: 设置预览是支出大类数，空账本可备份 JSON，不能导出不可恢复的空 CSV
+01:40 +168: [checkout]/build/ux130/package/test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+01:41 +169: [checkout]/build/ux130/package/test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+01:41 +170: [checkout]/build/ux130/package/test/query_reuse_test.dart: 输入和计算只刷新金额及操作键，分类网格与选择仍可更新
+01:44 +171: [checkout]/build/ux130/package/test/receipt_safety_test.dart: 撤销只恢复最后删除的一笔，不打断正在录入的草稿
+01:46 +172: [checkout]/build/ux130/package/test/receipt_safety_test.dart: 撤销只恢复最后删除的一笔，不打断正在录入的草稿
+01:48 +173: [checkout]/build/ux130/package/test/receipt_safety_test.dart: 撤销只恢复最后删除的一笔，不打断正在录入的草稿
+01:48 +174: [checkout]/build/ux130/package/test/receipt_safety_test.dart: 撤销只恢复最后删除的一笔，不打断正在录入的草稿
+01:48 +175: [checkout]/build/ux130/package/test/receipt_safety_test.dart: 撤销只恢复最后删除的一笔，不打断正在录入的草稿
+01:48 +176: [checkout]/build/ux130/package/test/receipt_safety_test.dart: 撤销只恢复最后删除的一笔，不打断正在录入的草稿
+01:48 +177: [checkout]/build/ux130/package/test/receipt_safety_test.dart: (tearDownAll)
+01:49 +177: [checkout]/build/ux130/package/test/settings_test.dart: (setUpAll)
+01:49 +177: [checkout]/build/ux130/package/test/settings_test.dart: 新建账本和预算输入校验，备份格式与范围切换
+01:51 +178: [checkout]/build/ux130/package/test/settings_test.dart: 新建账本和预算输入校验，备份格式与范围切换
+01:54 +179: [checkout]/build/ux130/package/test/theme_test.dart: 设置可选卡通版，不受系统明暗影响，切回跟随系统立即生效
+01:54 +180: [checkout]/build/ux130/package/test/settings_test.dart: 预算写入期间输入和快捷金额都不能改掉本次提交值
+01:55 +181: [checkout]/build/ux130/package/test/theme_test.dart: 320×568 可选四款固定配色，系统明暗变化后仍保持选中与文字对比度
+01:56 +182: [checkout]/build/ux130/package/test/theme_test.dart: 320×568 可选四款固定配色，系统明暗变化后仍保持选中与文字对比度
+01:56 +183: [checkout]/build/ux130/package/test/theme_test.dart: 320×568 可选四款固定配色，系统明暗变化后仍保持选中与文字对比度
+01:57 +184: [checkout]/build/ux130/package/test/theme_test.dart: 320×568 可选四款固定配色，系统明暗变化后仍保持选中与文字对比度
+01:57 +185: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:58 +186: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:58 +187: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:58 +188: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:58 +189: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:59 +190: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:59 +191: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:59 +192: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:59 +193: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:59 +194: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:59 +195: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:59 +196: [checkout]/build/ux130/package/test/theme_test.dart: 切换明暗时账本选择面板实时更新，保留正在输入的名称
+01:59 +197: [checkout]/build/ux130/package/test/webdav_test.dart: 证书错误和请求超时均安全报错并强制关闭连接
+01:59 +198: [checkout]/build/ux130/package/test/theme_test.dart: 已打开的记账页与备注弹窗随系统更新，保留金额、选区和草稿
+02:02 +199: [checkout]/build/ux130/package/test/theme_test.dart: (tearDownAll)
+02:02 +199: All tests passed!

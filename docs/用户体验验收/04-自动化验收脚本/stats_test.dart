@@ -10,12 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'navigation.dart';
 
-import 'package:shunshou_ledger/analytics.dart';
-import 'package:shunshou_ledger/bills.dart';
-import 'package:shunshou_ledger/ledger.dart';
+import 'package:shunshou_ledger/presentation/analytics/analytics_page.dart';
+import 'package:shunshou_ledger/presentation/bills/bills_page.dart';
+import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
-import 'package:shunshou_ledger/store.dart';
-import 'package:shunshou_ledger/ui.dart';
+import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 final today = day(DateTime.now());
 final year = today.year;
@@ -198,7 +198,7 @@ class ReportScreen {
     String type = '支出',
     String? category,
   }) {
-    final a = from ?? yearStart, b = to ?? today;
+    final a = from ?? monthStart, b = to ?? today;
     final range = a == b ? isoDay(a) : '${isoDay(a)} 至 ${isoDay(b)}';
     present('账单明细');
     active(type);
@@ -306,12 +306,18 @@ void main() {
 }
 
 void _periods() {
-  for (final (name, via, rows, start, count, amount) in [
+  for (final (name, via, rows, period, count, amount) in [
     (
-      'D01 底栏默认本年支出',
+      'D01 底栏默认本月支出',
       '统计',
-      [meal(8), pay(500), movie(30, lastYear)],
-      yearStart,
+      [
+        meal(8, monthStart),
+        pay(500),
+        movie(30, lastYear),
+        meal(6, lastMonth),
+        meal(7, offset(1)),
+      ],
+      '本月',
       2,
       '¥8.00',
     ),
@@ -319,15 +325,15 @@ void _periods() {
       'D02 环图中央查看本月支出',
       '${today.month}月',
       [meal(8), meal(6, lastMonth)],
-      monthStart,
+      '本月',
       1,
       '¥8.00',
     ),
     (
       'D03 年度支出卡排除去年',
       '$year年支出 ›',
-      [meal(20), movie(30, lastYear)],
-      yearStart,
+      [meal(20, yearStart), movie(30, lastYear)],
+      '本年',
       1,
       '¥20.00',
     ),
@@ -335,10 +341,10 @@ void _periods() {
     scenario(name, (s) async {
       await s.open(rows, via: via);
       s.report(
-        start,
+        period == '本月' ? monthStart : yearStart,
         today,
         count,
-        period: via == '${today.month}月' ? '本月' : '本年',
+        period: period,
         expense: amount,
       );
     });
@@ -725,6 +731,7 @@ void _calendar() {
   });
   scenario('D57 点遮罩放弃临时月份保留本年', (s) async {
     await s.open([meal(8, yearStart)]);
+    await s.tap('本年');
     s.report(yearStart, today, 1, period: '本年', expense: '¥8.00');
     await s.go(['自定义', '2月']);
     await s.t.tapAt(const Offset(10, 10));
@@ -976,6 +983,7 @@ void _structure() {
       movie(12.5),
       pay(1000),
     ]);
+    await s.tap('本年');
     stat('刚性必要', '12.5%');
     stat('阶段专项', '75%');
     stat('弹性可调', '12.5%');
@@ -1340,7 +1348,13 @@ void _cash() {
     ]);
     await s.days(date(1), date(1, 2));
     await s.go(['收支结余', '+¥90.00']);
-    s.bills([0, 1], '支出 ¥10.00 · 收入 +¥100.00', type: '全部', to: date(1, 2));
+    s.bills(
+      [0, 1],
+      '支出 ¥10.00 · 收入 +¥100.00',
+      type: '全部',
+      from: date(1),
+      to: date(1, 2),
+    );
   });
   for (final (name, button, rows, total) in [
     (
@@ -1380,7 +1394,7 @@ void _cash() {
     ]);
     await s.days(date(1), date(1, 3));
     await s.go(['收支结余', '3日', '日均支出']);
-    s.bills([0, 1], '支出 ¥30.00', to: date(1, 3));
+    s.bills([0, 1], '支出 ¥30.00', from: date(1), to: date(1, 3));
   });
   for (final (name, button, rows, total, category) in [
     (
@@ -1435,11 +1449,14 @@ void _cash() {
   }
   scenario('D229 年初到今天不计明天的支出', (s) async {
     await s.open([meal(8, yearStart), pay(20), movie(10, offset(1))]);
-    await s.tap('收支结余');
+    await s.go(['本年', '收支结余']);
     s.report(yearStart, today, 2, lens: '收支结余', period: '本年');
     stat('净结余（收入减支出）', '+¥12.00');
     await s.tap('净结余（收入减支出）');
-    s.bills([0, 1], '支出 ¥8.00 · 收入 +¥20.00', type: '全部');
+    s.bills([0, 1], '支出 ¥8.00 · 收入 +¥20.00', type: '全部', from: yearStart);
+    await s.back();
+    s.report(yearStart, today, 2, lens: '收支结余', period: '本年');
+    stat('净结余（收入减支出）', '+¥12.00');
   });
   scenario('宿主时区三月七至九日按三个自然日计日均', (s) async {
     await s.open([meal(30, DateTime(2026, 3, 8))]);
@@ -1845,7 +1862,7 @@ void _income() {
   scenario('D164 单来源汇总只计收入笔数', (s) async {
     await s.open([pay(300), pay(200), meal(8)]);
     await s.tap('收入来源');
-    s.report(yearStart, today, 3, period: '本年', lens: '收入来源');
+    s.report(monthStart, today, 3, period: '本月', lens: '收入来源');
     contents(labeled('期间总收入'), ['2 笔收入', '+¥500.00', '收入全部来自「工资收入」。']);
     present('1 个来源');
     stat('工资收入', '100%');
@@ -1879,7 +1896,7 @@ void _income() {
     ]);
     await s.months(date(1));
     await s.go(['收入来源', '期间总收入']);
-    s.bills([0, 1], '收入 +¥700.00', type: '收入', to: date(1, 31));
+    s.bills([0, 1], '收入 +¥700.00', type: '收入', from: date(1), to: date(1, 31));
   });
   scenario('D169 点进度条查跨年工资排除奖金', (s) async {
     await s.open([pay(300, lastYear), pay(400), item('奖金收入', 100)]);
@@ -1920,7 +1937,7 @@ void _income() {
     ]);
     await s.days(date(0), date(1, 2));
     await s.go(['收入来源', '$year年']);
-    s.bills([2], '收入 +¥50.00', type: '收入', to: date(1, 2));
+    s.bills([2], '收入 +¥50.00', type: '收入', from: date(1), to: date(1, 2));
   });
   scenario('D174 同名工资收入按所属大类分别下钻', (s) async {
     await s.open([pay(100), pay(200)], customChild: '工资收入');
@@ -1981,7 +1998,13 @@ void _habits() {
     ]);
     await s.months(date(1), date(2));
     await s.go(['消费洞察', '一日三餐 · 早餐']);
-    s.bills([0, 1, 2], '支出 ¥21.00', category: '早餐', to: date(3, 0));
+    s.bills(
+      [0, 1, 2],
+      '支出 ¥21.00',
+      category: '早餐',
+      from: date(1),
+      to: date(3, 0),
+    );
   });
   for (final (name, rows, a, b, months, peak, first, last, ids, amount, share)
       in [
@@ -2295,7 +2318,7 @@ void _returnTrips() {
     await s.back();
     s.bills([0], '支出 ¥25.00', from: today, category: '电影');
     await s.back();
-    s.report(yearStart, today, 1, lens: '消费洞察', period: '本年');
+    s.report(monthStart, today, 1, lens: '消费洞察', period: '本月');
     stat('电影', '¥25.00');
   });
   scenario('D201 无遮盖系统返回概览与当前账本', (s) async {
@@ -2361,14 +2384,14 @@ void _returnTrips() {
     await s.back();
     s.report(may8, may10, 2, expense: '¥28.00');
   });
-  scenario('D206 从设置重进统计恢复本年支出结构', (s) async {
+  scenario('D206 从设置重进统计恢复本月支出结构', (s) async {
     final march = DateTime(year - 1, 3);
-    await s.open([meal(8, march), movie(25)]);
+    await s.open([meal(8, march), movie(25), meal(12, lastMonth)]);
     await s.months(march);
     await s.tap('消费洞察');
     s.report(march, DateTime(year - 1, 3, 31), 1, lens: '消费洞察');
     await s.go(['设置', '统计']);
-    s.report(yearStart, today, 1, period: '本年', expense: '¥25.00');
+    s.report(monthStart, today, 1, period: '本月', expense: '¥25.00');
   });
   scenario('D207 取消记账保留季度金额和所选柱', (s) async {
     await s.open([meal(8, quarterStart), pay(100)]);
@@ -2463,7 +2486,7 @@ void _returnTrips() {
     present('账单详情');
     await s.back();
     await s.back();
-    s.report(yearStart, today, 1, lens: '消费洞察', period: '本年');
+    s.report(monthStart, today, 1, lens: '消费洞察', period: '本月');
     stat('电影', '¥25.00');
     stat('单月支出峰值', '¥25.00');
     expect(s.store.book.rows.single.id, 'row0');
@@ -2480,11 +2503,11 @@ void _returnTrips() {
       present('没有符合条件的账单');
       await s.back();
       s.report(
-        yearStart,
+        monthStart,
         today,
         income ? 0 : 1,
         lens: income ? '收入来源' : '支出结构',
-        period: '本年',
+        period: '本月',
       );
       present('这段时间还没有$type');
       await s.tap('收支结余');
@@ -2508,15 +2531,16 @@ void _returnTrips() {
         income: false,
         categoryId: film.id,
         cents: 2500,
-        date: yearStart,
+        date: monthStart,
       ),
     );
     await s.store.select(first);
     await s.open([meal(789)]);
-    await s.go(['本月', '二级分类统计', '一日三餐']);
+    await s.go(['本年', '二级分类统计', '一日三餐']);
+    selected(find.text('本年'));
     active('一日三餐');
     await s.go(['设置', switcher, '乙账本', '统计']);
-    s.report(yearStart, today, 1, period: '本年', expense: '¥25.00');
+    s.report(monthStart, today, 1, period: '本月', expense: '¥25.00');
     active('一级分类统计');
     stat('电影', '¥25.00');
     absent('一日三餐');
@@ -2533,11 +2557,11 @@ void _returnTrips() {
     await s.tap('收入来源');
     stat('工资收入', '+¥500.00');
     await s.go(['设置', switcher, '乙账本', '统计', '收入来源']);
-    s.report(yearStart, today, 0, period: '本年', lens: '收入来源');
+    s.report(monthStart, today, 0, period: '本月', lens: '收入来源');
     present('这段时间还没有收入');
     absent('工资收入');
     await s.go(['设置', switcher, first.name, '统计', '收入来源']);
-    s.report(yearStart, today, 1, period: '本年', lens: '收入来源');
+    s.report(monthStart, today, 1, period: '本月', lens: '收入来源');
     stat('工资收入', '+¥500.00');
     stat('期间总收入', '+¥500.00');
   });
@@ -2563,12 +2587,16 @@ void _returnTrips() {
     addTearDown(s.t.view.reset);
     await s.t.pumpWidget(LedgerApp(store: store));
     await s.t.pumpAndSettle();
+    await s.go(['统计', '本年']);
+    s.report(yearStart, today, 2, period: '本年', expense: '¥8.00');
     await s.t.pumpWidget(const SizedBox.shrink());
     store.dispose();
     final reopened = (await s.t.runAsync(() => LedgerStore.open(dir)))!;
     await s.t.pumpWidget(LedgerApp(store: reopened));
     await s.t.pumpAndSettle();
-    await s.go(['统计', '本月', '收支结余']);
+    await s.tap('统计');
+    s.report(monthStart, today, 2, period: '本月', expense: '¥8.00');
+    await s.tap('收支结余');
     s.report(
       monthStart,
       today,
@@ -2627,7 +2655,13 @@ void _returnTrips() {
     ], size: const Size(320, 568));
     await s.days(lastYear, date(1, 2));
     await s.go(['收支结余', '查看明细']);
-    s.bills([1], '支出 ¥0.00 · 收入 +¥50.00', type: '全部', to: date(1, 2));
+    s.bills(
+      [1],
+      '支出 ¥0.00 · 收入 +¥50.00',
+      type: '全部',
+      from: date(1),
+      to: date(1, 2),
+    );
     final subtitle = find.text(
       '${isoDay(date(1))} 至 ${isoDay(date(1, 2))} · 1 笔',
     );

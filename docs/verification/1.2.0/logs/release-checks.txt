@@ -1,0 +1,23 @@
+PASS Verified source, test, platform and resource inputs unchanged during build: 128; differences: []
+PASS Previous 1.1.0 porcelain release unchanged
+PASS Same signing certificate as 1.1.0 local build
+PASS Version 1.2.0 (5) and package identifier
+PASS Only added Android permission: INTERNET for optional HTTPS WebDAV
+PASS App-specific file sharing authority compiled
+PASS No work manager, boot, overlay or background job registration
+PASS Blue adaptive icon is selected by manifest
+PASS Android legacy densities and v26 adaptive resources
+PASS All five app assets (catalog, two fonts, two licenses) identical to source and 1.1.0
+PASS Same list of 12 Flutter files; only generated notices and Material icons changed
+PASS No raw ledger, key or database files in archive
+PASS All five packaged legacy images match the approved B artwork on light and dark
+PASS 16 KiB zip alignment
+PASS Archived APK exactly matches verified release
+shunshou-ledger-1.2.0.apk 56107250 bytes SHA-256 df507bef492b54ed52008292019309c0c6edc2c5e7fc7b1ec8648609dbe22851
+PASS isolated build: all 66 selected build inputs identical to checkout; locked dependencies resolved offline
+PASS all original package mappings identical; one local package URI alias for the generated Flutter registrant
+PASS Flutter Dart and Android Java plugin registrants byte-identical to direct build
+PASS APK: 84 entries, app AOT libraries rebuilt, JNI libraries identical except for GNU build IDs, all other entries byte-identical to direct build
+PASS notices identical to direct build and include the project license
+PASS all three ABIs reference the generated plugin registrant by package URI instead of an absolute Windows file URI
+PASS all APK entries scanned: no checkout or home paths, Windows file URIs or checked synthetic credential markers

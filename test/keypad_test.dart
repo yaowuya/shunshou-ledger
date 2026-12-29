@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shunshou_ledger/keypad.dart';
+import 'package:shunshou_ledger/presentation/entry/keypad.dart';
 
 void main() {
   test('保留零作为算式首项，不把负结果翻为正金额', () {

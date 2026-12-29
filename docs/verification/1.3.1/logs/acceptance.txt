@@ -1,0 +1,50 @@
+Flutter 测试共 1134 条　通过 1134　失败 0　未验证 0
+开始 2026-12-28T15:18:33+08:00　结束 True　成功 True　退出码 0
+输入指纹 1c20939dc10d42d30448fe2ade475471e1e9acba91785bceb5ac0346fcf6d68b
+命令 flutter test --no-pub --machine --concurrency=3 test docs/用户体验验收/04-自动化验收脚本/bills_test.dart docs/用户体验验收/04-自动化验收脚本/books_test.dart docs/用户体验验收/04-自动化验收脚本/boundary_test.dart docs/用户体验验收/04-自动化验收脚本/catalog_test.dart docs/用户体验验收/04-自动化验收脚本/experience_test.dart docs/用户体验验收/04-自动化验收脚本/files_test.dart docs/用户体验验收/04-自动化验收脚本/home_test.dart docs/用户体验验收/04-自动化验收脚本/record_test.dart docs/用户体验验收/04-自动化验收脚本/stats_test.dart
+
+分文件计数：
+analytics_test.dart          9
+app_test.dart                3
+appearance_test.dart         3
+backup_actions_test.dart     3
+backup_controller_test.dart  12
+backup_page_test.dart        16
+backup_test.dart             27
+baidu_api_test.dart          24
+baidu_auth_test.dart         10
+baidu_backup_test.dart       15
+baidu_integration_test.dart  1
+baidu_native_test.dart       9
+bills_filters_test.dart      8
+bills_test.dart              155
+books_test.dart              61
+boundary_test.dart           5
+catalog_test.dart            114
+categories_test.dart         1
+daily_backup_test.dart       11
+dates_test.dart              3
+entry_components_test.dart   12
+entry_input_test.dart        9
+entry_layout_test.dart       8
+entry_test.dart              1
+experience_edges_test.dart   6
+experience_test.dart         7
+files_test.dart              87
+filter_test.dart             2
+first_launch_test.dart       7
+home_test.dart               92
+journey_test.dart            10
+keypad_test.dart             5
+large_book_test.dart         1
+layers_test.dart             1
+ledger_test.dart             9
+overview_test.dart           3
+query_reuse_test.dart        8
+receipt_safety_test.dart     3
+record_test.dart             161
+report_test.dart             4
+settings_test.dart           5
+stats_test.dart              182
+theme_test.dart              9
+webdav_test.dart             12

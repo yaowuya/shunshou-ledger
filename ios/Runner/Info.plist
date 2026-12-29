@@ -6,6 +6,12 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>BaiduRedirectHost</key>
+	<string>$(BAIDU_REDIRECT_HOST)</string>
+	<key>BaiduEntitlementsSuffix</key>
+	<string>$(BAIDU_ENTITLEMENTS_SUFFIX)</string>
 	<key>CFBundleDisplayName</key>
 	<string>顺手记</string>
 	<key>CFBundleExecutable</key>

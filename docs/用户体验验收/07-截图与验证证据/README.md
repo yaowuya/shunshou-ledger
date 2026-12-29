@@ -1,6 +1,16 @@
-# Android 现场证据
+# 截图与验证证据
 
-全部使用独立验收包和合成数据。每次 `shot` 在对应动作日志中都有同名 PNG 的 SHA-256。操作成功仅说明命令已执行，判定还要核对画面、数据和断言。
+## Android 1.4.0 应用截图
+
+[当前应用介绍](../../../README.md)使用独立 Android 17 模拟器和 37 笔示例流水。[操作记录和原图](../../verification/1.4.0/README.md) · [13 张截图的 SHA-256](../../verification/1.4.0/screenshots.sha256)。
+
+## Flutter 本地渲染
+
+[四款交互主题：原型、旧版与本次实装对比](StudioNative/README.md) · [点开四个首页](StudioNative/interaction.png)。使用合成账本，独立于下方 Android 现场记录，不作为真机签收。
+
+## Android 现场证据
+
+以下 Android 记录使用独立验收包和合成数据。每次 `shot` 在对应动作日志中都有同名 PNG 的 SHA-256。操作成功仅说明命令已执行，判定还要核对画面、数据和断言。
 
 ## P1 修复复验
 
@@ -13,6 +23,17 @@
 
 - [Android 安装记录](Android/install.txt) · [动作日志](Android/actions.txt) · [下载副本校验](Android/exports.txt) — 1.0.2+3，包名后缀 `uat1226`。主走查，四笔家庭账本与独立 Trip。JSON 和 CSV 另存至模拟器公共下载目录 `Shunshou`，校验仅针对当轮两个确切文件名，未导出真账。
 - [Focus 安装记录](Focus/install.txt) · [动作日志](Focus/actions.txt) — 同版本、包名后缀 `uatfocus26`。验收中工作区出现 Android 启动焦点改动，按最新源码重新构建并补测首个输入框和中断。第二次走查没有重复第一轮所有步骤。两次构建均是 Android 15 x86_64，1080×1920、480 dpi，约 360×640 逻辑像素。构建时只在副本里更换 applicationId 和桌面名称。
+
+## 1.3.1 与 1.3.2 的独立验收包
+
+- [Brand131 安装记录](Brand131/install.txt) · [动作日志](Brand131/actions.txt) · [概览](Brand131/01-launch.png) · [六种外观](Brand131/themes.png) — 1.3.1，包名后缀 `uatbrand131`。记账入口与账本标识换成桌面图标同款的蓝瓷手账。428 步，93 张截图。
+- [Brand132 安装记录](Brand132/install.txt) · [动作日志](Brand132/actions.txt) — 1.3.2，包名后缀 `uatbrand132`。默认预选早餐、分类块收小、数字键盘加高。63 步，16 张截图。
+- [空账本首屏](Brand132/01-empty-top.png) → [上滑后](Brand132/02-empty-scrolled.png) | 两张逐字节相同，引导无需滚动。
+- [记账页](Brand132/03-entry-default.png) → [键入 8 元](Brand132/04-amount.png) → [已记回执](Brand132/05-receipt.png) | 早餐默认带勾，十二格常用与四排按键同屏。
+- [概览](Brand132/06-overview.png) → [明细](Brand132/07-detail.png) → [设置](Brand132/08-settings.png) | 1 笔、¥8.00、记录 1 天。
+- [重启后](Brand132/09-after-restart.png) → [草稿 12](Brand132/10-draft-12.png) → [重启后](Brand132/11-restart-draft-12.png) → [重进记账页](Brand132/12-entry-queue-empty.png) | 未保存的 12 元不入账，回执为空。
+- [草稿 20](Brand132/13-draft-20.png) → [重启后](Brand132/14-restart-draft-20.png) | 未保存的 20 元不入账。
+- [待删除](Brand132/15-pending-delete.png) → [重启后](Brand132/16-kept.png) | 停在确认框结束进程，早餐仍在。
 
 ## 按任务读图
 
