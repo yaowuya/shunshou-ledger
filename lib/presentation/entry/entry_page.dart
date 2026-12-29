@@ -6,29 +6,47 @@ import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../application/ledger_store.dart';
+import '../../domain/ledger.dart';
+import '../bills/studio_bills.dart' show confirmStudioBillDelete;
 import '../shared/dates.dart';
+import '../shared/studio.dart';
+import '../shared/ui.dart';
 import 'category_search.dart';
 import 'entry_receipt.dart';
 import 'keypad.dart';
-import '../../domain/ledger.dart';
-import '../../application/ledger_store.dart';
-import '../shared/ui.dart';
+import 'studio_entry.dart';
 
+/// 打开独立的记账页。[initialDate] 只用于新建草稿，编辑和再记一笔沿用各自的日期规则。
 Future<void> openEntry(
   BuildContext context,
   LedgerStore store, {
   Tx? edit,
   Tx? repeat,
+  DateTime? initialDate,
 }) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => EntryPage(store: store, edit: edit, repeat: repeat),
+    builder: (_) => EntryPage(
+      store: store,
+      edit: edit,
+      repeat: repeat,
+      initialDate: initialDate,
+    ),
   ),
 );
 
+/// 一次连续录入固定到打开时的账本。回执只收录本次已保存的流水，编辑不另建编号。
 class EntryPage extends StatefulWidget {
-  const EntryPage({super.key, required this.store, this.edit, this.repeat});
+  const EntryPage({
+    super.key,
+    required this.store,
+    this.edit,
+    this.repeat,
+    this.initialDate,
+  });
   final LedgerStore store;
   final Tx? edit, repeat;
+  final DateTime? initialDate;
   @override
   State<EntryPage> createState() => _EntryPageState();
 }
@@ -89,6 +107,10 @@ class _EntryPageState extends State<EntryPage> {
       load(tx, repeat: widget.repeat != null);
       _revealSelection();
     } else {
+      final initialDate = widget.initialDate;
+      if (initialDate != null && day(initialDate) != daysAgo(0)) {
+        pickedDate = day(initialDate);
+      }
       final meal = book.defaultMeal();
       // 常用已排满时只替换末格，不打乱前面常点的分类。
       if (meal != null && !common.contains(meal)) common.last = meal;
@@ -105,12 +127,22 @@ class _EntryPageState extends State<EntryPage> {
     super.dispose();
   }
 
-  void changeType(bool value) {
-    income = value;
-    selected = value
-        ? book.leaves.where((e) => e.income).firstOrNull
-        : common.firstOrNull;
-    group = value ? selected?.parentId : null;
+  void _selectType(int index) {
+    if (busy || income == (index == 1)) return;
+    setState(() {
+      income = index == 1;
+      selected = income
+          ? book.leaves.where((e) => e.income).firstOrNull
+          : common.firstOrNull;
+      group = income ? selected?.parentId : null;
+    });
+    _revealSelection();
+  }
+
+  void _showSelectedGroup() {
+    if (busy || selected == null) return;
+    setState(() => group = selected!.parentId);
+    _revealSelection();
   }
 
   void load(Tx tx, {bool repeat = false}) {
@@ -142,10 +174,21 @@ class _EntryPageState extends State<EntryPage> {
     _revealSelection();
   }
 
+  void _cancelEdit() {
+    if (busy) return;
+    if (draft == null &&
+        context.palette.isStudio &&
+        Navigator.canPop(context)) {
+      Navigator.maybePop(context);
+    } else {
+      setState(clear);
+    }
+  }
+
   Future<void> _editReceipt(Tx tx) async {
     if (busy) return;
     if (editing?.id == tx.id) {
-      setState(clear);
+      _cancelEdit();
       return;
     }
     if (editing != null &&
@@ -315,6 +358,8 @@ class _EntryPageState extends State<EntryPage> {
       note: note,
     );
     final action = editing == null ? '已记下' : '已保存';
+    final backToSource =
+        context.palette.isStudio && editing != null && draft == null;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => saving = true);
     try {
@@ -335,8 +380,13 @@ class _EntryPageState extends State<EntryPage> {
       });
       toast(
         context,
-        '$action「${c.name} ${money(tx.cents, signed: tx.income)}」',
+        '$action「${c.name} ${context.displayMoney(tx.cents, signed: tx.income)}」',
       );
+      if (backToSource &&
+          ModalRoute.isCurrentOf(context) == true &&
+          Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
     } catch (e) {
       if (mounted) toast(context, errorText(e));
     } finally {
@@ -345,11 +395,10 @@ class _EntryPageState extends State<EntryPage> {
   }
 
   Future<void> remove(Tx tx) async {
-    if (!await confirmDeleteBill(context, book, tx, canUndo: true) ||
-        !mounted ||
-        busy) {
-      return;
-    }
+    final confirmed = context.palette.isStudio
+        ? await confirmStudioBillDelete(context, book, tx)
+        : await confirmDeleteBill(context, book, tx, canUndo: true);
+    if (!confirmed || !mounted || busy) return;
     setState(() => changingReceipt = true);
     try {
       await widget.store.delete(tx.id, bookId: bookId, expected: tx);
@@ -392,8 +441,10 @@ class _EntryPageState extends State<EntryPage> {
         (note.isNotEmpty && note != (editing ?? widget.repeat)?.note) ||
         (draft != null &&
             (draft!.note.isNotEmpty || draft!.amount.text.isNotEmpty));
+    // 原版和卡通版允许保存后先返回；交互主题需等写入结果再从编辑页返回。
+    final waiting = context.palette.isStudio && busy;
     return PopScope(
-      canPop: !changingReceipt && !changedNote,
+      canPop: !changingReceipt && !waiting && !changedNote,
       onPopInvokedWithResult: (popped, _) async {
         if (popped || !changedNote || busy) return;
         final discard = await confirm(
@@ -405,7 +456,7 @@ class _EntryPageState extends State<EntryPage> {
         );
         if (discard && context.mounted) Navigator.pop(context);
       },
-      child: _page(context),
+      child: AbsorbPointer(absorbing: waiting, child: _page(context)),
     );
   }
 
@@ -415,7 +466,12 @@ class _EntryPageState extends State<EntryPage> {
       child: LayoutBuilder(
         builder: (context, box) {
           final colors = context.palette;
-          final showQueue = queue.isNotEmpty && !keyboard;
+          final showQueue =
+              !keyboard &&
+              (queue.isNotEmpty || (colors.isStudio && editing != null));
+          final layout = colors.isStudio
+              ? StudioEntryLayout(box, withReceipt: showQueue)
+              : null;
           final compact = box.maxHeight < (showQueue ? 810 : 710);
           final short = box.maxHeight < 610;
           final tight = showQueue && box.maxHeight < 582;
@@ -426,10 +482,13 @@ class _EntryPageState extends State<EntryPage> {
               : compact
               ? 6.0
               : 10.0;
-          // 放大字号时允许整页滚动，给分类网格至少留出一行操作空间。
-          final largeText = MediaQuery.textScalerOf(context).scale(12) > 16;
+          // 原型回执始终只有一行，双倍字号时仍可让键盘留在屏内、分类单独滚动。
+          final scaledLabel = MediaQuery.textScalerOf(context).scale(12);
+          final largeText = scaledLabel > 16;
           final minH = keyboard
               ? (largeText ? 430.0 : 300.0)
+              : layout != null && scaledLabel <= 24
+              ? (showQueue ? 528.0 : 488.0)
               : largeText
               ? (showQueue ? 764.0 : 640.0)
               : (showQueue ? 554.0 : 520.0);
@@ -442,58 +501,64 @@ class _EntryPageState extends State<EntryPage> {
             child: SizedBox(
               height: h,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  tight
-                      ? 3
-                      : compact
-                      ? 6
-                      : 12,
-                  16,
-                  tight
-                      ? 4
-                      : compact
-                      ? 7
-                      : 12,
-                ),
-                child: Column(
-                  spacing: spacing,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const RoundBack(),
-                        Segments(
-                          const ['支出', '收入'],
-                          income ? 1 : 0,
-                          (i) {
-                            if (!busy && income != (i == 1)) {
-                              setState(() => changeType(i == 1));
-                              _revealSelection();
-                            }
-                          },
-                          horizontal: largeText ? 9 : 20,
-                          height: 32,
-                        ),
-                        if (removed == null)
-                          const SizedBox(width: 38)
-                        else
-                          Tooltip(
-                            message: '撤销最近一次删除',
-                            child: Pill(
-                              '撤销',
-                              height: 38,
-                              horizontal: 8,
-                              fg: colors.accent,
-                              bg: colors.mist,
-                              onTap: busy ? null : _undo,
-                            ),
-                          ),
-                      ],
+                padding:
+                    layout?.padding ??
+                    EdgeInsets.fromLTRB(
+                      16,
+                      tight
+                          ? 3
+                          : compact
+                          ? 6
+                          : 12,
+                      16,
+                      tight
+                          ? 4
+                          : compact
+                          ? 7
+                          : 12,
                     ),
+                child: Column(
+                  spacing: layout?.spacing ?? spacing,
+                  children: [
+                    if (layout != null)
+                      StudioEntryHeader(
+                        layout: layout,
+                        income: income,
+                        onSelect: _selectType,
+                        onUndo: removed == null ? null : _undo,
+                      )
+                    else
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const RoundBack(),
+                          Segments(
+                            const ['支出', '收入'],
+                            income ? 1 : 0,
+                            _selectType,
+                            horizontal: largeText ? 9 : 20,
+                            height: 32,
+                          ),
+                          if (removed == null)
+                            const SizedBox(width: 38)
+                          else
+                            Tooltip(
+                              message: '撤销最近一次删除',
+                              child: Pill(
+                                '撤销',
+                                height: 38,
+                                horizontal: 8,
+                                fg: colors.accent,
+                                bg: colors.mist,
+                                onTap: busy ? null : _undo,
+                              ),
+                            ),
+                        ],
+                      ),
                     _amount(
                       colors,
                       compact,
+                      layout: layout,
                       hidePrompt: compact && (showQueue || short),
                     ),
                     if (showQueue)
@@ -506,21 +571,24 @@ class _EntryPageState extends State<EntryPage> {
                           editingId: editing?.id,
                           height: h,
                           onEdit: _editReceipt,
+                          onCancelEdit: _cancelEdit,
                           onMore: _more,
                         ),
                       ),
-                    Expanded(child: _categories(colors, compact)),
-                    AbsorbPointer(absorbing: busy, child: _details()),
+                    Expanded(child: _categories(colors, compact, layout)),
+                    AbsorbPointer(absorbing: busy, child: _details(layout)),
                     if (!keyboard)
                       TextFieldTapRegion(
                         child: _keypad(
                           colors,
-                          keyHeight,
-                          tight
-                              ? 4
-                              : compact
-                              ? 5
-                              : 6,
+                          layout?.keyHeight ?? keyHeight,
+                          layout?.keyGap ??
+                              (tight
+                                  ? 4
+                                  : compact
+                                  ? 5
+                                  : 6),
+                          layout,
                         ),
                       ),
                   ],
@@ -545,16 +613,21 @@ class _EntryPageState extends State<EntryPage> {
           textScaler: MediaQuery.textScalerOf(ctx),
         )..layout();
         final scale = math.min(
-          1.0,
+          colors.isStudio ? math.min(1.0, box.maxHeight / sample.height) : 1.0,
           (box.maxWidth - 4) / math.max(1.0, sample.width),
         );
-        final current = math.max(16.0, size * scale);
+        final current = math.max(colors.isStudio ? 12.0 : 16.0, size * scale);
         if (current != size) {
           sample.text = TextSpan(text: text, style: colors.figure(current));
           sample.layout();
         }
         final fieldWidth = math.max(box.maxWidth, sample.width + 4);
         sample.dispose();
+        final replacing =
+            colors.isStudio &&
+            keypad.text.isNotEmpty &&
+            keypad.selection.start == 0 &&
+            keypad.selection.end == keypad.text.length;
         final field = TextField(
           key: const ValueKey('entry-amount'),
           controller: keypad,
@@ -570,7 +643,11 @@ class _EntryPageState extends State<EntryPage> {
           inputFormatters: [Keypad.formatter],
           enabled: !busy,
           cursorColor: colors.accent,
-          style: colors.figure(current),
+          style: replacing
+              ? colors
+                    .figure(current, colors.accent)
+                    .copyWith(backgroundColor: colors.surface)
+              : colors.figure(current),
           textAlignVertical: TextAlignVertical.center,
           decoration: InputDecoration(
             isCollapsed: true,
@@ -580,7 +657,10 @@ class _EntryPageState extends State<EntryPage> {
             focusedBorder: InputBorder.none,
             disabledBorder: InputBorder.none,
             hintText: '0.00',
-            hintStyle: colors.figure(current, colors.muted),
+            hintStyle: colors.figure(
+              current,
+              colors.isStudio ? colors.ink : colors.muted,
+            ),
           ),
           onTapOutside: (_) => amountFocus.unfocus(),
         );
@@ -596,12 +676,41 @@ class _EntryPageState extends State<EntryPage> {
     ),
   );
 
+  String _entryTip(Category? c) {
+    if (editing != null) return '修改后保存，不会新增一笔';
+    if (note.isNotEmpty) return note;
+    if (c == null) return '请选择二级分类';
+    if (c.name == '晚餐') return prompts['晚餐']!;
+    final d = date;
+    final dateLabel = d == daysAgo(0)
+        ? '今天'
+        : d == daysAgo(1)
+        ? '昨天'
+        : '${d.month}月${d.day}日';
+    return '${book.cat(c.parentId!).name} · $dateLabel';
+  }
+
   Widget _amount(
     LedgerPalette colors,
     bool compact, {
+    required StudioEntryLayout? layout,
     required bool hidePrompt,
   }) {
     final c = selected;
+    Widget field(double size) => ListenableBuilder(
+      listenable: keypad,
+      builder: (_, _) => _amountField(size),
+    );
+    if (layout != null) {
+      return StudioEntryAmount(
+        layout: layout,
+        amount: field(layout.compact ? 29 : 32),
+        category: c,
+        tip: _entryTip(c),
+        onFocus: amountFocus.requestFocus,
+        onCategory: _showSelectedGroup,
+      );
+    }
     return Panel(
       radius: 26,
       hero: true,
@@ -632,12 +741,7 @@ class _EntryPageState extends State<EntryPage> {
                       ),
                     ),
                     gap(6),
-                    Expanded(
-                      child: ListenableBuilder(
-                        listenable: keypad,
-                        builder: (_, _) => _amountField(compact ? 30 : 35),
-                      ),
-                    ),
+                    Expanded(child: field(compact ? 30 : 35)),
                   ],
                 ),
                 if (!hidePrompt) ...[
@@ -701,40 +805,54 @@ class _EntryPageState extends State<EntryPage> {
     );
   }
 
-  Widget _categories(LedgerPalette colors, bool compact) {
+  Widget _categories(
+    LedgerPalette colors,
+    bool compact,
+    StudioEntryLayout? layout,
+  ) {
     final items = options;
-    return Panel(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 12,
-        vertical: compact ? 5 : 12,
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Strip([
-                  if (!income)
-                    Pill(
-                      '常用 · ${common.length}',
-                      key: group == null ? activeGroup : null,
-                      active: group == null,
-                      bg: group == null ? colors.action : colors.pale,
-                      horizontal: 9,
-                      onTap: busy ? null : () => setState(() => group = null),
-                    ),
-                  for (final p in book.groups(income))
-                    Pill(
-                      '${p.name} · ${book.children(p.id).length}',
-                      key: group == p.id ? activeGroup : null,
-                      active: group == p.id,
-                      bg: group == p.id ? colors.action : colors.pale,
-                      horizontal: 9,
-                      onTap: busy ? null : () => setState(() => group = p.id),
-                    ),
-                ]),
-              ),
-              gap(6),
+    Widget tab(String? id, String name, int count) {
+      final active = group == id;
+      return Pill(
+        '$name · $count',
+        key: active ? activeGroup : null,
+        active: active,
+        bg: active
+            ? colors.action
+            : layout == null
+            ? colors.pale
+            : colors.canvas,
+        horizontal: layout == null ? 9 : 13,
+        height: layout?.groupHeight ?? 32,
+        size: layout == null || layout.narrow ? 12 : 13,
+        onTap: busy ? null : () => setState(() => group = id),
+      );
+    }
+
+    final content = Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Strip([
+                if (!income) tab(null, '常用', common.length),
+                for (final p in book.groups(income))
+                  tab(p.id, p.name, book.children(p.id).length),
+              ]),
+            ),
+            gap(6),
+            if (layout != null)
+              SizedBox.square(
+                dimension: layout.groupHeight,
+                child: IconButton(
+                  tooltip: '搜索分类',
+                  onPressed: busy ? null : _search,
+                  padding: EdgeInsets.zero,
+                  style: IconButton.styleFrom(backgroundColor: colors.mist),
+                  icon: StudioIcon('search', color: colors.accent),
+                ),
+              )
+            else
               Tooltip(
                 message: '搜索分类',
                 child: Pill(
@@ -746,53 +864,99 @@ class _EntryPageState extends State<EntryPage> {
                   onTap: busy ? null : _search,
                 ),
               ),
-            ],
-          ),
+          ],
+        ),
+        if (layout != null)
+          gap(layout.groupGap)
+        else
           Divider(height: compact ? 8 : 18),
-          Expanded(
-            child: items.isEmpty
-                ? Center(child: Text('请先在分类管理中添加二级分类', style: colors.small))
-                : LayoutBuilder(
-                    builder: (context, box) {
-                      final columns = box.maxWidth < 250 ? 3 : 4;
-                      if (revealPending &&
-                          MediaQuery.viewInsetsOf(context).bottom == 0) {
-                        _scheduleReveal(columns);
-                      }
-                      final gutter = !compact
-                          ? 8.0
-                          : box.maxHeight >= 154
-                          ? 6.0
-                          : box.maxHeight >= 144
-                          ? 5.0
-                          : 4.0;
-                      // 留足格间距与行高，只在极短屏缓步收紧，避免分类块压扁。
-                      final cellHeight = ((box.maxHeight - 2 * gutter) / 3)
-                          .clamp(42.0, 82.0);
-                      return GridView.builder(
-                        key: ValueKey(group),
-                        controller: gridScroll,
-                        padding: EdgeInsets.zero,
-                        itemCount: items.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          mainAxisExtent: cellHeight,
-                          mainAxisSpacing: gutter,
-                          crossAxisSpacing: gutter,
-                        ),
-                        itemBuilder: (ctx, index) =>
-                            _category(ctx.palette, items[index], cellHeight),
-                      );
-                    },
-                  ),
-          ),
-        ],
+        Expanded(
+          child: items.isEmpty
+              ? Center(child: Text('请先在分类管理中添加二级分类', style: colors.small))
+              : LayoutBuilder(
+                  builder: (context, box) {
+                    final columns = box.maxWidth < 250 ? 3 : 4;
+                    if (revealPending &&
+                        MediaQuery.viewInsetsOf(context).bottom == 0) {
+                      _scheduleReveal(columns);
+                    }
+                    final gutter = layout != null
+                        ? (layout.short ? 4.0 : 6.0)
+                        : !compact
+                        ? 8.0
+                        : box.maxHeight >= 154
+                        ? 6.0
+                        : box.maxHeight >= 144
+                        ? 5.0
+                        : 4.0;
+                    // 短屏优先保留三行。大字号下允许滚动，避免挤掉分类文字。
+                    final rowHeight = (box.maxHeight - 2 * gutter) / 3;
+                    final cellHeight = layout == null
+                        ? rowHeight.clamp(42.0, 82.0)
+                        : math.max(
+                            rowHeight,
+                            layout.minCellHeight(
+                              MediaQuery.textScalerOf(context),
+                            ),
+                          );
+                    return GridView.builder(
+                      key: ValueKey(group),
+                      controller: gridScroll,
+                      padding: EdgeInsets.zero,
+                      itemCount: items.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisExtent: cellHeight,
+                        mainAxisSpacing: gutter,
+                        crossAxisSpacing: gutter,
+                      ),
+                      itemBuilder: (ctx, index) => _category(
+                        ctx.palette,
+                        items[index],
+                        cellHeight,
+                        layout,
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+    if (layout != null) {
+      return Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(colors.cardRadius),
+        child: Padding(
+          padding: EdgeInsets.all(layout.gridPadding),
+          child: content,
+        ),
+      );
+    }
+    return Panel(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 12,
+        vertical: compact ? 5 : 12,
       ),
+      child: content,
     );
   }
 
-  Widget _category(LedgerPalette colors, Category c, double height) {
+  Widget _category(
+    LedgerPalette colors,
+    Category c,
+    double height,
+    StudioEntryLayout? layout,
+  ) {
     final active = c.id == selected?.id;
+    void select() => setState(() => selected = c);
+    if (layout != null) {
+      return StudioEntryCategory(
+        category: c,
+        active: active,
+        layout: layout,
+        onTap: busy ? null : select,
+      );
+    }
     final selectedFill = c.income ? colors.mist : colors.selectedTile;
     final selectedColor = c.income ? colors.accent : colors.selectedBorder;
     final iconSize = (height * .48).clamp(23.0, 34.0);
@@ -807,7 +971,7 @@ class _EntryPageState extends State<EntryPage> {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         color: active ? selectedFill : colors.canvas,
         border: active ? selectedColor : Colors.transparent,
-        onTap: busy ? null : () => setState(() => selected = c),
+        onTap: busy ? null : select,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -920,23 +1084,27 @@ class _EntryPageState extends State<EntryPage> {
     if (mounted && result != null) setState(() => note = result);
   }
 
-  Widget _details() => Panel(
-    padding: const EdgeInsets.all(4),
-    radius: 22,
-    child: LayoutBuilder(
+  Widget _details(StudioEntryLayout? layout) {
+    final content = LayoutBuilder(
       builder: (ctx, box) {
         final colors = ctx.palette;
         final showIcons =
-            box.maxWidth >= 300 && MediaQuery.textScalerOf(ctx).scale(12) < 15;
+            layout != null ||
+            (box.maxWidth >= 300 &&
+                MediaQuery.textScalerOf(ctx).scale(12) < 15);
         Widget action(
           String label,
           VoidCallback onTap, {
           bool active = false,
-          IconData? icon,
+          Widget Function(Color)? icon,
           Color? color,
           int flex = 3,
         }) {
-          final foreground = active ? colors.onAction : color ?? colors.muted;
+          final foreground = active
+              ? colors.onAction
+              : layout != null
+              ? colors.ink
+              : color ?? colors.muted;
           return Expanded(
             flex: flex,
             child: Semantics(
@@ -945,15 +1113,21 @@ class _EntryPageState extends State<EntryPage> {
               child: Material(
                 color: active
                     ? colors.action
-                    : color != null
+                    : color != null && layout == null
                     ? colors.mist
                     : colors.surface,
-                shape: const StadiumBorder(),
+                shape: layout == null
+                    ? const StadiumBorder()
+                    : RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          colors == weekendReceipt ? 8 : 14,
+                        ),
+                      ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: onTap,
                   child: SizedBox(
-                    height: 34,
+                    height: layout?.shortcutHeight ?? 34,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: FittedBox(
@@ -962,15 +1136,19 @@ class _EntryPageState extends State<EntryPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (showIcons && icon != null) ...[
-                              Icon(icon, size: 16, color: foreground),
-                              gap(3),
+                              icon(foreground),
+                              gap(layout?.narrow == true ? 2 : 3),
                             ],
                             Text(
                               label,
                               style: TextStyle(
                                 color: foreground,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                                fontSize: layout?.narrow == true ? 12 : 13,
+                                fontWeight: layout == null
+                                    ? FontWeight.w600
+                                    : active
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                               ),
                             ),
                           ],
@@ -984,6 +1162,8 @@ class _EntryPageState extends State<EntryPage> {
           );
         }
 
+        final shortcuts = [for (var i = 0; i < 3; i++) daysAgo(i)];
+        final iconSize = layout?.narrow == true ? 13.0 : 15.0;
         return Row(
           spacing: 2,
           children: [
@@ -991,7 +1171,8 @@ class _EntryPageState extends State<EntryPage> {
               action(
                 ['今天', '昨天', '前天'][i],
                 () => setState(() => pickedDate = i == 0 ? null : daysAgo(i)),
-                active: date == daysAgo(i),
+                active: date == shortcuts[i],
+                flex: layout == null ? 3 : 20,
               ),
             action(
               '${two(date.month)}/${two(date.day)}',
@@ -999,28 +1180,47 @@ class _EntryPageState extends State<EntryPage> {
                 final v = await chooseDay(context, date);
                 if (mounted && v != null) setState(() => pickedDate = v);
               },
-              icon: Icons.calendar_month_outlined,
+              icon: (fg) => layout == null
+                  ? Icon(Icons.calendar_month_outlined, size: 16, color: fg)
+                  : StudioIcon('date', size: iconSize, color: fg),
+              active: layout != null && !shortcuts.contains(date),
               color: colors.accent,
-              flex: 5,
+              flex: layout == null ? 5 : 28,
             ),
-            SizedBox(
-              height: 18,
-              child: VerticalDivider(color: colors.divider, width: 8),
-            ),
+            if (layout == null)
+              SizedBox(
+                height: 18,
+                child: VerticalDivider(color: colors.divider, width: 8),
+              ),
             action(
               note.isEmpty ? '备注' : '已备注',
               _editNote,
-              icon: Icons.edit_note_rounded,
+              icon: (fg) => layout == null
+                  ? Icon(Icons.edit_note_rounded, size: 16, color: fg)
+                  : StudioIcon('edit', size: iconSize, color: fg),
               color: note.isEmpty ? null : colors.accent,
-              flex: 4,
+              flex: layout == null ? 4 : 25,
             ),
           ],
         );
       },
-    ),
-  );
+    );
+    if (layout != null) {
+      return Material(
+        color: context.palette.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(padding: const EdgeInsets.all(2), child: content),
+      );
+    }
+    return Panel(padding: const EdgeInsets.all(4), radius: 22, child: content);
+  }
 
-  Widget _keypad(LedgerPalette colors, double h, double gutter) {
+  Widget _keypad(
+    LedgerPalette colors,
+    double h,
+    double gutter,
+    StudioEntryLayout? layout,
+  ) {
     Widget button(
       String k, {
       Color? utilityColor,
@@ -1029,33 +1229,47 @@ class _EntryPageState extends State<EntryPage> {
       double? radius,
       Color? bg,
       Color? fg,
-    }) => Panel(
-      onTap: busy ? null : action ?? () => press(k),
-      radius: radius ?? 11,
-      padding: EdgeInsets.zero,
-      color: bg ?? utilityColor ?? colors.surface,
-      border: bg ?? colors.line,
-      child: SizedBox(
-        height: height ?? h,
-        child: Center(
-          child: k == 'back'
-              ? Icon(
-                  Icons.backspace_outlined,
-                  semanticLabel: '退格',
-                  size: 20,
-                  color: fg ?? colors.ink,
-                )
-              : Text(
-                  k,
-                  style:
-                      (k.length == 1
-                              ? colors.figure((h * .40).clamp(17.0, 20.0))
-                              : colors.strong)
-                          .copyWith(color: fg ?? colors.ink),
-                ),
+    }) {
+      final onTap = busy ? null : action ?? () => press(k);
+      if (layout != null) {
+        return StudioEntryKey(
+          k,
+          layout: layout,
+          primary: bg != null,
+          main: height != null,
+          soft: utilityColor != null && k != 'back',
+          onTap: onTap,
+        );
+      }
+      return Panel(
+        onTap: onTap,
+        radius: radius ?? 11,
+        padding: EdgeInsets.zero,
+        color: bg ?? utilityColor ?? colors.surface,
+        border: bg ?? colors.line,
+        child: SizedBox(
+          height: height ?? h,
+          child: Center(
+            child: k == 'back'
+                ? Icon(
+                    Icons.backspace_outlined,
+                    semanticLabel: '退格',
+                    size: 20,
+                    color: fg ?? colors.ink,
+                  )
+                : Text(
+                    k,
+                    style:
+                        (k.length == 1
+                                ? colors.figure((h * .40).clamp(17.0, 20.0))
+                                : colors.strong)
+                            .copyWith(color: fg ?? colors.ink),
+                  ),
+          ),
         ),
-      ),
-    );
+      );
+    }
+
     return AbsorbPointer(
       absorbing: busy,
       child: Row(
@@ -1068,6 +1282,7 @@ class _EntryPageState extends State<EntryPage> {
             ['3', '6', '9', 'back'],
           ])
             Expanded(
+              flex: 100,
               child: Column(
                 spacing: gutter,
                 children: [
@@ -1077,18 +1292,23 @@ class _EntryPageState extends State<EntryPage> {
               ),
             ),
           Expanded(
+            flex: layout == null
+                ? 100
+                : layout.narrow
+                ? 132
+                : 116,
             child: Column(
               spacing: gutter,
               children: [
-                editing == null
+                editing == null || layout != null
                     ? button('清零', utilityColor: colors.clearKey)
                     : button(
                         '取消',
                         utilityColor: colors.pale,
-                        action: () => setState(clear),
+                        action: _cancelEdit,
                       ),
                 Row(
-                  spacing: 4,
+                  spacing: layout != null && !layout.short ? 5 : 4,
                   children: [
                     Expanded(
                       child: button(

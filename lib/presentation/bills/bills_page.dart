@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../shared/dates.dart';
-import '../entry/entry_page.dart';
+import '../../application/ledger_store.dart';
 import '../../domain/filter.dart';
 import '../../domain/ledger.dart';
-import '../../application/ledger_store.dart';
+import '../entry/entry_page.dart';
+import '../shared/dates.dart';
+import '../shared/studio.dart';
 import '../shared/ui.dart';
+import 'studio_bills.dart';
+import 'studio_detail.dart';
 
+/// 从入口查询初始化明细。相对期间随本地日期更新，自定义日期保持不变。
 class BillsPage extends StatefulWidget {
   const BillsPage({
     super.key,
@@ -29,6 +33,7 @@ enum _Period {
   yesterday('昨天', '仅昨天'),
   week('近7天', '近 7 天'),
   month('本月', '本月至今'),
+  year('本年', '本年至今'),
   custom('自定义日期', '指定日期');
 
   const _Period(this.title, this.tag);
@@ -44,17 +49,59 @@ class _BillsPageState extends State<BillsPage> {
       : custom == null
       ? _Period.all
       : _Period.custom;
-  DateSpan? get range {
-    final today = widget.clock();
+  DateSpan? rangeFor(_Period option, DateTime today) {
     DateTime ago(int n) => DateTime(today.year, today.month, today.day - n);
-    return switch (period) {
+    return switch (option) {
       _Period.all => null,
       _Period.today => DateSpan(today, today),
       _Period.yesterday => DateSpan(ago(1), ago(1)),
       _Period.week => DateSpan(ago(6), today),
       _Period.month => monthToDate(today),
+      _Period.year => DateSpan(DateTime(today.year), today),
       _Period.custom => custom,
     };
+  }
+
+  String _rangeLabel(_Period option, DateSpan? dates, DateTime today) {
+    if (dates == null) return '全部日期';
+    if (option == _Period.month) return '${today.month} 月';
+    if (option == _Period.year) return '${today.year} 年';
+    return studioDateRange(dates, today);
+  }
+
+  Future<void> choosePeriod() async {
+    FocusScope.of(context).unfocus();
+    final today = widget.clock();
+    final choice = await showDialog<_Period>(
+      context: context,
+      builder: (ctx) => StudioBillDialog(
+        '选择范围',
+        children: [
+          for (final option in const [
+            _Period.today,
+            _Period.week,
+            _Period.month,
+            _Period.year,
+            _Period.yesterday,
+            _Period.all,
+            _Period.custom,
+          ])
+            StudioRangeChoice(
+              title: switch (option) {
+                _Period.week => '近 7 天',
+                _Period.all => '全部日期',
+                _ => option.title,
+              },
+              subtitle: option == _Period.all || option == _Period.custom
+                  ? ''
+                  : _rangeLabel(option, rangeFor(option, today), today),
+              selected: period == option,
+              onTap: () => Navigator.pop(ctx, option),
+            ),
+        ],
+      ),
+    );
+    if (mounted && choice != null) await pick(choice);
   }
 
   late Set<String>? parents = widget.initial.parents;
@@ -83,7 +130,7 @@ class _BillsPageState extends State<BillsPage> {
   void reset() {
     setState(() {
       resetCategory();
-      period = _Period.all;
+      period = context.palette.isStudio ? _Period.month : _Period.all;
       custom = null;
       income = null;
       amount = false;
@@ -93,7 +140,10 @@ class _BillsPageState extends State<BillsPage> {
 
   Future<void> pick(_Period option) async {
     if (option == _Period.custom) {
-      final next = await chooseSpan(context, initial: range);
+      final next = await chooseSpan(
+        context,
+        initial: rangeFor(period, widget.clock()),
+      );
       if (!mounted || next == null) return;
       custom = next;
     }
@@ -104,7 +154,8 @@ class _BillsPageState extends State<BillsPage> {
   Widget build(BuildContext context) {
     final colors = context.palette;
     final book = widget.store.book;
-    final activeRange = range;
+    final today = widget.clock();
+    final activeRange = rangeFor(period, today);
     final result = _results.resolve(
       book,
       BillsQuery(
@@ -147,12 +198,26 @@ class _BillsPageState extends State<BillsPage> {
         : '仅支出';
     final ambiguous =
         selectedCategory == period.tag || selectedCategory == direction;
-    final hasFilter =
-        activeRange != null ||
-        income != null ||
-        selectedCategory != null ||
-        search.text.isNotEmpty;
+    final narrowed =
+        income != null || selectedCategory != null || search.text.isNotEmpty;
+    final hasFilter = activeRange != null || narrowed;
     final blank = book.rows.isEmpty && !hasFilter;
+    final directionIndex = income == null
+        ? 0
+        : income!
+        ? 2
+        : 1;
+
+    void changeDirection(int i) => setState(() {
+      income = [null, false, true][i];
+      // 同向或切回“全部”时保留已有分类。反向分类才需要清除。
+      if (income != null &&
+          ((child != null && book.cat(child!).income != income) ||
+              (parents != null &&
+                  !parents!.any((id) => book.cat(id).income == income)))) {
+        resetCategory();
+      }
+    });
 
     Widget tag(String text, String tooltip, VoidCallback onRemove) => Tooltip(
       message: tooltip,
@@ -168,6 +233,122 @@ class _BillsPageState extends State<BillsPage> {
       ),
     );
 
+    late final categories = Strip(
+      [
+        if (activeRange != null)
+          tag(period.tag, '移除日期筛选', () => pick(_Period.all)),
+        if (direction != null)
+          tag(direction, '移除收支筛选', () => changeDirection(0)),
+        if (selectedCategory != null)
+          tag(
+            ambiguous ? '分类 · $selectedCategory' : selectedCategory,
+            '移除分类筛选',
+            () => setState(resetCategory),
+          ),
+        Pill(
+          '全部分类',
+          active: selectedCategory == null,
+          onTap: () => setState(resetCategory),
+        ),
+        for (final g in groups)
+          if (g.id != groupId)
+            Pill(
+              g.name,
+              onTap: () => setState(() {
+                resetCategory();
+                parents = {g.id};
+              }),
+            ),
+      ],
+      // 改选或收起时回到开头，横滑浏览也不会把当前条件留在屏外。
+      key: ValueKey((filtersOpen, period, income, groupId, child, label)),
+    );
+    final sort = Pill(
+      amount ? '按金额 ↓' : '按时间 ↓',
+      horizontal: 6,
+      bg: colors.isStudio ? colors.mist : colors.pale,
+      fg: colors.accent,
+      onTap: () => setState(() => amount = !amount),
+    );
+
+    if (colors.isStudio) {
+      final fromMonthTotal =
+          period == _Period.month &&
+          widget.initial.currentMonth &&
+          widget.initial.income == income &&
+          income != null &&
+          selectedCategory == null;
+      // 仅默认的本月至今范围不应遮住新账本的首笔入口。
+      final defaultRange = !narrowed && period == _Period.month;
+      final firstEntry = blank || (book.rows.isEmpty && defaultRange);
+      return BillList._studio(
+        store: widget.store,
+        result: result,
+        today: today,
+        showDailyTotals: filtersOpen,
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StudioHeader('账单明细', onBack: widget.onBack),
+            StudioBillSearch(
+              controller: search,
+              onChanged: (_) => setState(() {}),
+              expanded: filtersOpen,
+              toggle: toggleFilters,
+            ),
+            StudioBillFilters(
+              date: fromMonthTotal
+                  ? (income! ? '本月收入' : '本月支出')
+                  : _rangeLabel(period, activeRange, today),
+              onDate: choosePeriod,
+              direction: directionIndex,
+              onDirection: changeDirection,
+            ),
+            if (filtersOpen) ...[
+              categories,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  sort,
+                  if (filtered.isNotEmpty && (!defaultRange || amount))
+                    TextButton(onPressed: reset, child: const Text('重置筛选')),
+                ],
+              ),
+              gap(8),
+            ] else if (selectedCategory != null || amount) ...[
+              Strip([
+                if (selectedCategory != null)
+                  tag(
+                    selectedCategory,
+                    '移除分类筛选',
+                    () => setState(resetCategory),
+                  ),
+                if (amount) sort,
+              ]),
+              gap(8),
+            ],
+            StudioBillSummary(result: result, income: income),
+            if (filtered.isEmpty) ...[
+              gap(12),
+              StudioBillEmpty(
+                emptyBook: firstEntry,
+                action: firstEntry
+                    ? '记录第一笔'
+                    : defaultRange
+                    ? '查看全部日期'
+                    : '重置筛选',
+                onTap: firstEntry
+                    ? () => openEntry(context, widget.store)
+                    : defaultRange
+                    ? () => pick(_Period.all)
+                    : reset,
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
     return BillList(
       store: widget.store,
       result: result,
@@ -179,23 +360,8 @@ class _BillsPageState extends State<BillsPage> {
             onBack: widget.onBack,
             trailing: Segments(
               const ['全部', '支出', '收入'],
-              income == null
-                  ? 0
-                  : income!
-                  ? 2
-                  : 1,
-              (i) => setState(() {
-                income = [null, false, true][i];
-                // 同向或切回“全部”时保留已有分类。反向分类才需要清除。
-                if (income != null &&
-                    ((child != null && book.cat(child!).income != income) ||
-                        (parents != null &&
-                            !parents!.any(
-                              (id) => book.cat(id).income == income,
-                            )))) {
-                  resetCategory();
-                }
-              }),
+              directionIndex,
+              changeDirection,
               horizontal: 10,
             ),
           ),
@@ -213,49 +379,7 @@ class _BillsPageState extends State<BillsPage> {
           gap(8),
           Row(
             children: [
-              Expanded(
-                child: Strip(
-                  [
-                    if (activeRange != null)
-                      tag(period.tag, '移除日期筛选', () => pick(_Period.all)),
-                    if (direction != null)
-                      tag(
-                        direction,
-                        '移除收支筛选',
-                        () => setState(() => income = null),
-                      ),
-                    if (selectedCategory != null)
-                      tag(
-                        ambiguous ? '分类 · $selectedCategory' : selectedCategory,
-                        '移除分类筛选',
-                        () => setState(resetCategory),
-                      ),
-                    Pill(
-                      '全部分类',
-                      active: selectedCategory == null,
-                      onTap: () => setState(resetCategory),
-                    ),
-                    for (final g in groups)
-                      if (g.id != groupId)
-                        Pill(
-                          g.name,
-                          onTap: () => setState(() {
-                            resetCategory();
-                            parents = {g.id};
-                          }),
-                        ),
-                  ],
-                  // 改选或收起时回到开头，横滑浏览也不会把当前条件留在屏外。
-                  key: ValueKey((
-                    filtersOpen,
-                    period,
-                    income,
-                    groupId,
-                    child,
-                    label,
-                  )),
-                ),
-              ),
+              Expanded(child: categories),
               gap(6),
               Semantics(
                 expanded: filtersOpen,
@@ -279,7 +403,9 @@ class _BillsPageState extends State<BillsPage> {
           if (filtersOpen) ...[
             gap(8),
             Strip([
-              for (final option in _Period.values)
+              for (final option in _Period.values.where(
+                (p) => p != _Period.year,
+              ))
                 Pill(
                   option.title,
                   height: 32,
@@ -339,13 +465,7 @@ class _BillsPageState extends State<BillsPage> {
                     ),
                   ),
                 ),
-                Pill(
-                  amount ? '按金额 ↓' : '按时间 ↓',
-                  horizontal: 6,
-                  bg: colors.pale,
-                  fg: colors.accent,
-                  onTap: () => setState(() => amount = !amount),
-                ),
+                sort,
               ],
             ),
           ),
@@ -395,6 +515,7 @@ class _BillsPageState extends State<BillsPage> {
   }
 }
 
+/// 按筛选结果延迟构建流水；时间排序按日分组，金额排序在行内标日期。
 class BillList extends StatefulWidget {
   const BillList({
     super.key,
@@ -402,7 +523,17 @@ class BillList extends StatefulWidget {
     required this.result,
     required this.header,
     this.footer,
-  });
+  }) : _today = null,
+       _showDailyTotals = false;
+  const BillList._studio({
+    required this.store,
+    required this.result,
+    required this.header,
+    required this._today,
+    required this._showDailyTotals,
+  }) : footer = null;
+  final DateTime? _today;
+  final bool _showDailyTotals;
   final LedgerStore store;
   final BillResult result;
   List<Tx> get rows => result.rows;
@@ -418,15 +549,17 @@ class _BillListState extends State<BillList> {
   @override
   Widget build(BuildContext context) {
     final rows = widget.rows;
+    final colors = context.palette;
+    final inset = studioInset(context);
     return ListView.builder(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: screenPadding,
+      padding: colors.isStudio
+          ? EdgeInsets.fromLTRB(inset, 0, inset, 16)
+          : screenPadding,
       itemCount: rows.length + 2,
       itemBuilder: (context, i) {
         if (i == 0) return widget.header;
         if (i > rows.length) return widget.footer ?? const SizedBox.shrink();
-        final colors = context.palette;
-        final edge = BorderSide(color: colors.line);
         final tx = rows[i - 1];
         final d = tx.date;
         final first =
@@ -434,12 +567,58 @@ class _BillListState extends State<BillList> {
         final last =
             i == rows.length ||
             !widget.amount && dayKey(rows[i].date) != dayKey(d);
-        final (out, inc) = widget.result.totalsOn(d);
-        const radius = Radius.circular(22);
+        final bill = StudioBillRow(
+          store: widget.store,
+          tx: tx,
+          showDate: widget.amount,
+          isOpen: open == tx.id,
+          onChange: (v) => setState(() => open = v ? tx.id : null),
+        );
+        final radius = Radius.circular(
+          colors.isStudio ? colors.cardRadius : 22,
+        );
         final shape = BorderRadius.vertical(
           top: first ? radius : Radius.zero,
           bottom: last ? radius : Radius.zero,
         );
+        if (colors.isStudio) {
+          final inset = colors == midnightBeat ? 3.0 : 15.0;
+          return Column(
+            key: ValueKey(tx.id),
+            children: [
+              if (first && !widget.amount) ...[
+                StudioBillDay(date: d, today: widget._today ?? DateTime.now()),
+                if (widget._showDailyTotals) ...[
+                  StudioBillTotals.daily(widget.result.totalsOn(d)),
+                  gap(8),
+                ],
+              ],
+              if (first && widget.amount) gap(12),
+              ClipRRect(
+                borderRadius: shape,
+                child: ColoredBox(
+                  color: colors == midnightBeat
+                      ? Colors.transparent
+                      : colors.surface,
+                  child: Column(
+                    children: [
+                      if (!first)
+                        Divider(
+                          height: 1,
+                          indent: inset,
+                          endIndent: inset,
+                          color: colors.line,
+                        ),
+                      bill,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+        final (out, inc) = widget.result.totalsOn(d);
+        final edge = BorderSide(color: colors.line);
         return Column(
           key: ValueKey(tx.id),
           children: [
@@ -509,13 +688,7 @@ class _BillListState extends State<BillList> {
                     : BoxDecoration(
                         border: Border(top: BorderSide(color: colors.divider)),
                       ),
-                child: _SwipeBill(
-                  store: widget.store,
-                  tx: tx,
-                  showDate: widget.amount,
-                  isOpen: open == tx.id,
-                  onChange: (v) => setState(() => open = v ? tx.id : null),
-                ),
+                child: bill,
               ),
             ),
           ],
@@ -527,11 +700,14 @@ class _BillListState extends State<BillList> {
 
 Future<bool> _delete(BuildContext context, LedgerStore store, Tx tx) async {
   final book = store.book;
-  if (!await confirmDeleteBill(context, book, tx)) {
-    return false;
-  }
+  final studio = context.palette.isStudio;
+  final confirmed = studio
+      ? await confirmStudioBillDelete(context, book, tx)
+      : await confirmDeleteBill(context, book, tx);
+  if (!confirmed) return false;
   try {
-    await store.delete(tx.id, bookId: book.id);
+    await store.delete(tx.id, bookId: book.id, expected: studio ? tx : null);
+    if (studio && context.mounted) toast(context, '账单已删除');
     return true;
   } catch (e) {
     if (context.mounted) toast(context, errorText(e));
@@ -539,11 +715,13 @@ Future<bool> _delete(BuildContext context, LedgerStore store, Tx tx) async {
   }
 }
 
-class _SwipeBill extends StatelessWidget {
-  const _SwipeBill({
+/// 概览和明细共用左滑、长按及详情操作，分组与圆角由列表负责。
+class StudioBillRow extends StatelessWidget {
+  const StudioBillRow({
+    super.key,
     required this.store,
     required this.tx,
-    required this.showDate,
+    this.showDate = false,
     required this.isOpen,
     required this.onChange,
   });
@@ -554,13 +732,6 @@ class _SwipeBill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
-    final c = store.book.cat(tx.categoryId);
-    final line2 = [
-      if (showDate) isoDay(tx.date),
-      clock(tx.date),
-      store.book.parent(tx).name,
-      if (!showDate && tx.note.isNotEmpty) tx.note,
-    ].join(' · ');
     double distance = 0;
     return GestureDetector(
       onHorizontalDragStart: (_) => distance = 0,
@@ -611,7 +782,9 @@ class _SwipeBill extends StatelessWidget {
             curve: Curves.easeOut,
             transform: Matrix4.translationValues(isOpen ? -128 : 0, 0, 0),
             child: Material(
-              color: colors.surface,
+              color: colors == midnightBeat
+                  ? Colors.transparent
+                  : colors.surface,
               child: InkWell(
                 onTap: () {
                   if (isOpen) {
@@ -627,59 +800,76 @@ class _SwipeBill extends StatelessWidget {
                   );
                 },
                 onLongPress: () => onChange(!isOpen),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                    vertical: 13,
-                  ),
-                  child: Row(
-                    children: [
-                      CatIcon(c.icon),
-                      gap(11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              c.name,
-                              style: colors.strong,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            gap(3),
-                            Text(
-                              line2,
-                              style: colors.small,
-                              maxLines: showDate || tx.note.isNotEmpty ? 2 : 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            if (showDate && tx.note.isNotEmpty)
-                              Text(
-                                tx.note,
-                                style: colors.small,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                          ],
+                child: colors.isStudio
+                    ? Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: colors == midnightBeat ? 3 : 15,
                         ),
-                      ),
-                      gap(8),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * .34,
+                        child: StudioTransaction(
+                          book: store.book,
+                          tx: tx,
+                          showDate: showDate,
                         ),
-                        child: fit(
-                          money(tx.cents, signed: tx.income),
-                          colors.figure(
-                            15,
-                            tx.income ? colors.income : colors.ink,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                      )
+                    : _originalRow(context),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _originalRow(BuildContext context) {
+    final colors = context.palette;
+    final c = store.book.cat(tx.categoryId);
+    final line2 = [
+      if (showDate) isoDay(tx.date),
+      clock(tx.date),
+      store.book.parent(tx).name,
+      if (!showDate && tx.note.isNotEmpty) tx.note,
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+      child: Row(
+        children: [
+          CatIcon(c.icon),
+          gap(11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  c.name,
+                  style: colors.strong,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                gap(3),
+                Text(
+                  line2,
+                  style: colors.small,
+                  maxLines: showDate || tx.note.isNotEmpty ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (showDate && tx.note.isNotEmpty)
+                  Text(
+                    tx.note,
+                    style: colors.small,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+          ),
+          gap(8),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * .34,
+            ),
+            child: fit(
+              money(tx.cents, signed: tx.income),
+              colors.figure(15, tx.income ? colors.income : colors.ink),
             ),
           ),
         ],
@@ -688,16 +878,44 @@ class _SwipeBill extends StatelessWidget {
   }
 }
 
-class DetailPage extends StatelessWidget {
+/// 按流水编号展示最新内容。删除完成前锁定当前页，避免异步返回关闭其他路由。
+class DetailPage extends StatefulWidget {
   const DetailPage({super.key, required this.store, required this.id});
   final LedgerStore store;
   final String id;
+
   @override
-  Widget build(BuildContext context) => PageFrame(
+  State<DetailPage> createState() => _DetailPageState();
+}
+
+class _DetailPageState extends State<DetailPage> {
+  bool deleting = false;
+  LedgerStore get store => widget.store;
+
+  Future<void> _remove(Tx tx) async {
+    if (deleting) return;
+    setState(() => deleting = true);
+    try {
+      final deleted = await _delete(context, store, tx);
+      if (deleted && mounted && ModalRoute.isCurrentOf(context) == true) {
+        Navigator.pop(context);
+      }
+    } finally {
+      if (mounted) setState(() => deleting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !deleting,
+    child: AbsorbPointer(absorbing: deleting, child: _detail(context)),
+  );
+
+  Widget _detail(BuildContext context) => PageFrame(
     child: ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final tx = store.book.rows.where((r) => r.id == id).firstOrNull;
+        final tx = store.book.rows.where((r) => r.id == widget.id).firstOrNull;
         if (tx == null) {
           return Column(
             children: [const RoundBack(), gap(28), const Text('这笔账单已删除')],
@@ -705,6 +923,24 @@ class DetailPage extends StatelessWidget {
         }
         final colors = context.palette;
         final c = store.book.cat(tx.categoryId);
+        void remove() => _remove(tx);
+        void edit() {
+          if (!deleting) openEntry(context, store, edit: tx);
+        }
+
+        void repeat() {
+          if (!deleting) openEntry(context, store, repeat: tx);
+        }
+
+        if (colors.isStudio) {
+          return StudioBillDetail(
+            book: store.book,
+            tx: tx,
+            onEdit: edit,
+            onRepeat: repeat,
+            onDelete: remove,
+          );
+        }
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -713,11 +949,7 @@ class DetailPage extends StatelessWidget {
               children: [
                 const RoundBack(),
                 Text('账单详情', style: colors.strong.copyWith(fontSize: 16)),
-                Pill(
-                  '再记一笔',
-                  fg: colors.ink,
-                  onTap: () => openEntry(context, store, repeat: tx),
-                ),
+                Pill('再记一笔', fg: colors.ink, onTap: repeat),
               ],
             ),
             gap(20),
@@ -789,12 +1021,7 @@ class DetailPage extends StatelessWidget {
                     height: 46,
                     size: 14,
                     fg: colors.expense,
-                    onTap: () async {
-                      if (await _delete(context, store, tx) &&
-                          context.mounted) {
-                        Navigator.pop(context);
-                      }
-                    },
+                    onTap: remove,
                   ),
                 ),
                 Expanded(
@@ -803,7 +1030,7 @@ class DetailPage extends StatelessWidget {
                     active: true,
                     height: 46,
                     size: 14,
-                    onTap: () => openEntry(context, store, edit: tx),
+                    onTap: edit,
                   ),
                 ),
               ],

@@ -359,12 +359,15 @@ class SearchBox extends StatelessWidget {
   );
 }
 
+/// 限制单栏页面宽度。启用 [extendBottom] 时，子布局负责避开底部手势区。
 class PageFrame extends StatelessWidget {
-  const PageFrame({super.key, required this.child});
+  const PageFrame({super.key, required this.child, this.extendBottom = false});
   final Widget child;
+  final bool extendBottom;
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
+      bottom: !extendBottom,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -458,7 +461,7 @@ Future<T?> ledgerDialog<T>(
                         minimumSize: const Size.square(34),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      onPressed: () => Navigator.pop(ctx),
+                      onPressed: () => Navigator.maybePop(ctx),
                       icon: const Icon(Icons.close_rounded),
                     ),
                   ],

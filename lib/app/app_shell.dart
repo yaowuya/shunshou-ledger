@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../presentation/analytics/analytics_page.dart';
+import '../presentation/analytics/studio_report.dart';
+import '../presentation/shared/studio.dart';
+import '../presentation/shared/studio_dock.dart';
 import '../application/backup_controller.dart';
 import '../application/baidu_backup.dart';
 import '../presentation/bills/bills_page.dart';
@@ -26,6 +29,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int index = 0, lens = 0, period = 0;
   BillsQuery? drilldown;
+  bool detailedStats = false;
   Timer? midnight;
   late DateTime _lastRefresh;
   BackupController? _backups;
@@ -112,6 +116,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       // 点回来源标签时只关闭明细，保留从概览带入的统计视角和期间。
       if (next == index) return;
       index = next;
+      detailedStats = false;
       lens = initialLens;
       period = initialPeriod;
     });
@@ -122,6 +127,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void goBack() {
     if (drilldown != null) {
       setState(() => drilldown = null);
+    } else if (index == 3 && detailedStats) {
+      setState(() => detailedStats = false);
     } else {
       nav(0);
     }
@@ -131,6 +138,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final store = widget.store;
     final colors = context.palette;
+    final studio = colors.isStudio;
     final activeIndex = drilldown == null ? index : 1;
     // Scaffold 调整正文高度后会移除内部键盘边距，在外层判断底栏是否可见。
     final showNavigation = MediaQuery.viewInsetsOf(context).bottom == 0;
@@ -140,12 +148,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         if (!popped) goBack();
       },
       child: PageFrame(
+        extendBottom: studio && showNavigation,
         child: ListenableBuilder(
           listenable: store,
           builder: (context, _) => Stack(
             children: [
               Positioned.fill(
-                bottom: showNavigation ? 78 : 0,
+                bottom: !showNavigation
+                    ? 0
+                    : studio
+                    ? StudioDock.height(context)
+                    : 78,
                 child: KeyedSubtree(
                   key: ValueKey(store.book.id),
                   child: Stack(
@@ -156,7 +169,30 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         child: switch (index) {
                           1 => BillsPage(
                             store: store,
-                            initial: const BillsQuery(),
+                            initial: BillsQuery(currentMonth: studio),
+                            onBack: studio ? goBack : null,
+                          ),
+                          3 when studio => Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Offstage(
+                                offstage: detailedStats,
+                                child: StudioReport(
+                                  book: store.book,
+                                  onBills: bills,
+                                  onBack: goBack,
+                                  onBudget: () => showBudget(context, store),
+                                  onMore: () =>
+                                      setState(() => detailedStats = true),
+                                ),
+                              ),
+                              if (detailedStats)
+                                AnalyticsPage(
+                                  book: store.book,
+                                  onBills: bills,
+                                  onBack: goBack,
+                                ),
+                            ],
                           ),
                           3 => AnalyticsPage(
                             book: store.book,
@@ -190,7 +226,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              if (showNavigation)
+              if (showNavigation && studio)
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: StudioDock(index: activeIndex, onTap: nav),
+                )
+              else if (showNavigation)
                 Positioned(
                   bottom: 16,
                   left: 10,

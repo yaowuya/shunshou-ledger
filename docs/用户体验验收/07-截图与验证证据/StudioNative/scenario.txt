@@ -1,0 +1,14 @@
+Flutter / LedgerApp · 合成账本，390 × 826。每组依次为试记前、18 + 5 保存后、从回执修改成 21 并保存后。
+薄荷留白 today=¥52.50 month=¥3,511.80 count=36
+薄荷留白 today=¥75.50 month=¥3,534.80 count=37
+薄荷留白 today=¥73.50 month=¥3,532.80 count=37
+午夜节拍 today=¥52.50 month=¥3,511.80 count=36
+午夜节拍 today=¥75.50 month=¥3,534.80 count=37
+午夜节拍 today=¥73.50 month=¥3,532.80 count=37
+蓝调海岸 today=¥52.50 month=¥3,511.80 count=36
+蓝调海岸 today=¥75.50 month=¥3,534.80 count=37
+蓝调海岸 today=¥73.50 month=¥3,532.80 count=37
+周末小票 today=¥52.50 month=¥3,511.80 count=36
+周末小票 today=¥75.50 month=¥3,534.80 count=37
+周末小票 today=¥73.50 month=¥3,532.80 count=37
+00:20 +4: All tests passed!

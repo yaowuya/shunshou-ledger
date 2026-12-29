@@ -43,4 +43,4 @@ G 是设计验收视角的任务和观察点。G02–G08 的阈值是本轮建�
 | G37 | 逐项解除限制 | 明细中同时有方向、分类、日期和关键词 | 从无结果退格恢复，按金额排序，收起并单独移除条件 | 其他条件、关键词与排序保持，合计随条件变化 | bills_filters_test.dart#直接搜索 & bills_filters_test.dart#收起后逐项移除 |
 | G38 | 检查短期筛选 | 320 宽，今天与昨天都有记录 | 比较今天昨天，横滑选末尾分类，回到一日三餐 | 日期可以单独移除，三项条件可见并可更改 | bills_filters_test.dart#切换昨天与今天 & bills_filters_test.dart#窄屏横滑选末尾 |
 | G39 | 保留下钻范围 | 从统计或概览进入明细 | 移除父子分类或组合分类 | 只清除该组限制，日期与返回入口有效 | bills_filters_test.dart#统计子类先移除 & bills_filters_test.dart#概览组合分类 |
-| G40 | 检查四个固定外观 | 320×568 设置页 | 逐项选择薄荷留白、午夜节拍、蓝调海岸、周末小票，再切换系统明暗并重新打开 | 固定主题的颜色、亮度、选中项与重启读回的偏好一致 | theme_test.dart#可选四款固定配色 & appearance_test.dart#四款新配色以独立名称 |
+| G40 | 检查四款交互主题 | 320×568 设置页及有流水账本 | 逐项切换外观、系统明暗，重启核对选项；检查薄荷收支、午夜选日、海岸预算、小票明细 | 固定亮度与重启读回的偏好一致，四款概览各自响应真实账本操作，切回原版保留环图 | theme_test.dart#可选四款交互主题 & appearance_test.dart#四款新配色以独立名称 & studio_overview_test.dart#薄荷将本月收支 & studio_overview_test.dart#午夜七日柱 & studio_overview_test.dart#海岸按含今天 & studio_overview_test.dart#周末小票只合计 & studio_overview_test.dart#原版保持原来的概览 |

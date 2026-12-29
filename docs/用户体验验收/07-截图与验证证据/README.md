@@ -1,6 +1,16 @@
-# Android 现场证据
+# 截图与验证证据
 
-全部使用独立验收包和合成数据。每次 `shot` 在对应动作日志中都有同名 PNG 的 SHA-256。操作成功仅说明命令已执行，判定还要核对画面、数据和断言。
+## Android 1.4.0 应用截图
+
+[当前应用介绍](../../../README.md)使用独立 Android 17 模拟器和 37 笔示例流水。[操作记录和原图](../../verification/1.4.0/README.md) · [13 张截图的 SHA-256](../../verification/1.4.0/screenshots.sha256)。
+
+## Flutter 本地渲染
+
+[四款交互主题：原型、旧版与本次实装对比](StudioNative/README.md) · [点开四个首页](StudioNative/interaction.png)。使用合成账本，独立于下方 Android 现场记录，不作为真机签收。
+
+## Android 现场证据
+
+以下 Android 记录使用独立验收包和合成数据。每次 `shot` 在对应动作日志中都有同名 PNG 的 SHA-256。操作成功仅说明命令已执行，判定还要核对画面、数据和断言。
 
 ## P1 修复复验
 

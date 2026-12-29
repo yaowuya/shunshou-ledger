@@ -9,6 +9,7 @@ import '../application/appearance.dart';
 import '../application/backup_controller.dart';
 import '../domain/ledger.dart';
 import '../application/ledger_store.dart';
+import '../presentation/shared/studio.dart';
 import '../presentation/shared/ui.dart';
 import 'app_shell.dart';
 
@@ -111,7 +112,7 @@ class _ThemedApp extends StatelessWidget {
                 statusBarColor: Colors.transparent,
                 systemNavigationBarColor: Colors.transparent,
               ),
-          child: content!,
+          child: AmountPrivacy(child: content!),
         );
       },
       home: child,

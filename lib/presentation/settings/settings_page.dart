@@ -6,9 +6,11 @@ import '../../application/backup_controller.dart';
 import '../../application/ledger_store.dart';
 import '../../domain/ledger.dart';
 import '../categories/categories_page.dart';
+import '../shared/studio.dart';
 import '../shared/ui.dart';
 import 'backup_page.dart';
 import 'book_controls.dart';
+import 'studio_settings.dart';
 
 /// 账本设置、手动导出和恢复确认。文件读写由应用层协调。
 class SettingsPage extends StatefulWidget {
@@ -217,7 +219,8 @@ class _SettingsState extends State<SettingsPage> {
     final warnLegacyCsv =
         !plan.includesSettings &&
         plan.replaced.rows.every((row) => row.conflictOf == null);
-    String budget(int cents) => cents == 0 ? '未设置' : money(cents, whole: true);
+    String budget(int cents) =>
+        cents == 0 ? '未设置' : context.displayMoney(cents, whole: true);
     final replaceInfo = plan.includesSettings
         ? '将替换全部流水、分类和图标。月预算：${budget(expected.budget)} → ${budget(plan.replaced.budget)}。'
         : '将替换全部流水，保留现有预算和分类，并补充缺少的分类。';
@@ -297,6 +300,56 @@ class _SettingsState extends State<SettingsPage> {
     }
   }
 
+  Widget _backupLink(BackupController backups) => ListenableBuilder(
+    listenable: backups,
+    builder: (context, _) {
+      final colors = context.palette;
+      final status = backups.status(book);
+      final baidu = backups.baidu?.status(book);
+      final problem =
+          status.localError ??
+          (baidu?.expired == true ? '百度网盘授权已失效，请重新绑定' : baidu?.error) ??
+          status.remoteError;
+      final detail =
+          problem ??
+          (backups.baidu == null
+              ? '每日自动备份 · WebDAV · 文件分享'
+              : '每日自动备份 · 百度网盘 · WebDAV');
+      if (colors.isStudio) {
+        return StudioSetting(
+          '备份与网盘',
+          detail: detail,
+          warning: problem != null,
+          onTap: () => openBackups(backups),
+        );
+      }
+      return Panel(
+        onTap: () => openBackups(backups),
+        child: Row(
+          children: [
+            const BadgeIcon(Icons.cloud_upload_outlined, size: 34),
+            gap(10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('备份与网盘', style: colors.strong),
+                  Text(
+                    detail,
+                    style: colors.small.copyWith(
+                      color: problem == null ? colors.muted : colors.expense,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, size: 18, color: colors.muted),
+          ],
+        ),
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
@@ -362,219 +415,232 @@ class _SettingsState extends State<SettingsPage> {
       ('子分类数', '$leaves 项'),
       ('快照数', '${history.length} 份'),
     ];
-    return AbsorbPointer(
-      absorbing: busy,
-      child: ListView(
-        padding: screenPadding,
-        children: [
-          Heading(
-            '账本与设置',
-            onBack: widget.onHome,
-            trailing: Pill(
-              '本地存储',
-              fg: colors.income,
-              bg: colors.mint,
-              icon: Icons.lock_outline_rounded,
-              height: 27,
+    void books() => sheet<void>(context, '切换或管理账本', BookPicker(store));
+    final studio = colors.isStudio;
+    final inset = studioInset(context);
+    final sections = studio
+        ? [
+            StudioHeader('账本与设置', onBack: widget.onHome),
+            if (MediaQuery.sizeOf(context).height > 700) gap(5),
+            StudioCurrentBook(book, age, books),
+            gap(12),
+            StudioSettingsGroup([
+              StudioSetting(
+                '月度支出预算',
+                value: book.budget == 0
+                    ? '未设置'
+                    : context.displayMoney(book.budget),
+                onTap: () => showBudget(context, store),
+              ),
+              StudioSetting(
+                '隐藏金额',
+                value: context.amountsHidden ? '已开启' : '已关闭',
+                toggled: context.amountsHidden,
+                arrow: false,
+                onTap: context.toggleAmounts,
+              ),
+              _AppearancePanel(store.appearance),
+              StudioSetting('分类与图标管理', onTap: categories),
+            ]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(1, 18, 1, 12),
+              child: Text('备份与恢复', style: colors.strong.copyWith(fontSize: 16)),
             ),
-          ),
-          gap(16),
-          Panel(
-            hero: true,
-            radius: 26,
-            onTap: () => sheet<void>(context, '切换或管理账本', BookPicker(store)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('当前账本 · 点击切换或新建 ›', style: colors.small),
-                          gap(4),
-                          Text(
-                            book.name,
-                            style: colors.strong.copyWith(fontSize: 20),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    gap(4),
-                    Pill('$age 天', active: true, height: 26),
-                  ],
-                ),
-                gap(15),
-                Row(
-                  spacing: 8,
-                  children: [
-                    for (final (i, s) in summaries.indexed)
-                      Expanded(
-                        child: Panel(
-                          padding: const EdgeInsets.all(10),
-                          radius: 15,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(s.$1, style: colors.small),
-                              gap(4),
-                              fit(
-                                s.$2,
-                                colors.mono(
-                                  i == 2 ? colors.income : colors.ink,
-                                  14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+            StudioSettingsGroup([
+              StudioSetting(
+                '生成本地备份',
+                value: 'JSON 或 CSV',
+                onTap: () => run(backup),
+              ),
+              StudioSetting('从本地文件导入', value: '选择文件', onTap: () => run(pick)),
+              if (widget.backups case final backups?) _backupLink(backups),
+            ]),
+          ]
+        : [
+            Heading(
+              '账本与设置',
+              onBack: widget.onHome,
+              trailing: Pill(
+                '本地存储',
+                fg: colors.income,
+                bg: colors.mint,
+                icon: Icons.lock_outline_rounded,
+                height: 27,
+              ),
             ),
-          ),
-          gap(14),
-          Row(spacing: 12, children: [tile(true), tile(false)]),
-          gap(14),
-          Panel(
-            onTap: () => showBudget(context, store),
-            child: Row(
-              children: [
-                BadgeIcon(
-                  Icons.pie_chart_outline_rounded,
-                  color: colors.expense,
-                  bg: colors.peach,
-                  size: 34,
-                ),
-                gap(9),
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            gap(16),
+            Panel(
+              hero: true,
+              radius: 26,
+              onTap: books,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Text('月度支出预算', style: colors.strong),
-                      Text('首页实时追踪预算剩余', style: colors.small),
-                    ],
-                  ),
-                ),
-                gap(6),
-                Flexible(
-                  flex: 2,
-                  child: fit(
-                    book.budget == 0
-                        ? '未设置 ›'
-                        : '${money(book.budget, whole: true)} ›',
-                    colors.figure(14, colors.accent),
-                    alignment: Alignment.centerRight,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          gap(14),
-          Panel(
-            onTap: categories,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const BadgeIcon(Icons.grid_view_rounded, size: 34),
-                    gap(10),
-                    Expanded(child: Text('分类与图标管理', style: colors.strong)),
-                    Pill(
-                      '管理 ›',
-                      fg: colors.accent,
-                      bg: colors.mist,
-                      height: 27,
-                    ),
-                  ],
-                ),
-                gap(8),
-                Text('一二级分类增删改与排序，实时同步记一笔', style: colors.small),
-                gap(12),
-                Strip([
-                  for (final p in expenseGroups.take(3))
-                    Pill(
-                      p.name,
-                      bg: colors.pale,
-                      horizontal: 8,
-                      height: 27,
-                      fg: colors.ink,
-                    ),
-                  if (expenseGroups.length > 3)
-                    Pill(
-                      '+${expenseGroups.length - 3}',
-                      height: 27,
-                      bg: colors.mist,
-                      fg: colors.accent,
-                      horizontal: 8,
-                    ),
-                ]),
-              ],
-            ),
-          ),
-          gap(14),
-          _AppearancePanel(store.appearance),
-          if (widget.backups case final backups?) ...[
-            gap(14),
-            ListenableBuilder(
-              listenable: backups,
-              builder: (context, _) {
-                final status = backups.status(book);
-                final baidu = backups.baidu?.status(book);
-                final problem =
-                    status.localError ??
-                    (baidu?.expired == true
-                        ? '百度网盘授权已失效，请重新绑定'
-                        : baidu?.error) ??
-                    status.remoteError;
-                return Panel(
-                  onTap: () => openBackups(backups),
-                  child: Row(
-                    children: [
-                      const BadgeIcon(Icons.cloud_upload_outlined, size: 34),
-                      gap(10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('备份与网盘', style: colors.strong),
+                            Text('当前账本 · 点击切换或新建 ›', style: colors.small),
+                            gap(4),
                             Text(
-                              problem ??
-                                  (backups.baidu == null
-                                      ? '每日自动备份 · WebDAV · 文件分享'
-                                      : '每日自动备份 · 百度网盘 · WebDAV'),
-                              style: colors.small.copyWith(
-                                color: problem == null
-                                    ? colors.muted
-                                    : colors.expense,
-                              ),
+                              book.name,
+                              style: colors.strong.copyWith(fontSize: 20),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
-                        color: colors.muted,
+                      gap(4),
+                      Pill('$age 天', active: true, height: 26),
+                    ],
+                  ),
+                  gap(15),
+                  Row(
+                    spacing: 8,
+                    children: [
+                      for (final (i, s) in summaries.indexed)
+                        Expanded(
+                          child: Panel(
+                            padding: const EdgeInsets.all(10),
+                            radius: 15,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(s.$1, style: colors.small),
+                                gap(4),
+                                fit(
+                                  s.$2,
+                                  colors.mono(
+                                    i == 2 ? colors.income : colors.ink,
+                                    14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            gap(14),
+            Row(spacing: 12, children: [tile(true), tile(false)]),
+            gap(14),
+            Panel(
+              onTap: () => showBudget(context, store),
+              child: Row(
+                children: [
+                  BadgeIcon(
+                    Icons.pie_chart_outline_rounded,
+                    color: colors.expense,
+                    bg: colors.peach,
+                    size: 34,
+                  ),
+                  gap(9),
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('月度支出预算', style: colors.strong),
+                        Text('首页实时追踪预算剩余', style: colors.small),
+                      ],
+                    ),
+                  ),
+                  gap(6),
+                  Flexible(
+                    flex: 2,
+                    child: fit(
+                      book.budget == 0
+                          ? '未设置 ›'
+                          : '${money(book.budget, whole: true)} ›',
+                      colors.figure(14, colors.accent),
+                      alignment: Alignment.centerRight,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            gap(14),
+            Panel(
+              onTap: categories,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const BadgeIcon(Icons.grid_view_rounded, size: 34),
+                      gap(10),
+                      Expanded(child: Text('分类与图标管理', style: colors.strong)),
+                      Pill(
+                        '管理 ›',
+                        fg: colors.accent,
+                        bg: colors.mist,
+                        height: 27,
                       ),
                     ],
                   ),
-                );
-              },
+                  gap(8),
+                  Text('一二级分类增删改与排序，实时同步记一笔', style: colors.small),
+                  gap(12),
+                  Strip([
+                    for (final p in expenseGroups.take(3))
+                      Pill(
+                        p.name,
+                        bg: colors.pale,
+                        horizontal: 8,
+                        height: 27,
+                        fg: colors.ink,
+                      ),
+                    if (expenseGroups.length > 3)
+                      Pill(
+                        '+${expenseGroups.length - 3}',
+                        height: 27,
+                        bg: colors.mist,
+                        fg: colors.accent,
+                        horizontal: 8,
+                      ),
+                  ]),
+                ],
+              ),
             ),
-          ],
+            gap(14),
+            _AppearancePanel(store.appearance),
+            if (widget.backups case final backups?) ...[
+              gap(14),
+              _backupLink(backups),
+            ],
+          ];
+    return AbsorbPointer(
+      absorbing: busy,
+      child: ListView(
+        // 切换布局时不沿用原版较长页面的滚动偏移。
+        key: studio ? ValueKey(colors) : null,
+        padding: studio
+            ? EdgeInsets.fromLTRB(inset, 0, inset, 16)
+            : screenPadding,
+        children: [
+          ...sections,
           gap(14),
           Panel(
+            radius: studio ? colors.cardRadius : 22,
+            border: studio ? colors.surface : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('最近本地快照', style: colors.strong),
+                if (studio)
+                  Row(
+                    children: [
+                      Expanded(child: Text('最近本地快照', style: colors.strong)),
+                      Text('${history.length} 份', style: colors.small),
+                    ],
+                  )
+                else
+                  Text('最近本地快照', style: colors.strong),
                 gap(6),
                 Text(
                   historyError ??
@@ -616,6 +682,14 @@ class _SettingsState extends State<SettingsPage> {
               ],
             ),
           ),
+          if (studio)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 5),
+              child: Text(
+                '账本保存在本机，卸载前请另存快照。隐藏金额只影响屏幕显示，备份文件仍包含完整金额。',
+                style: colors.small.copyWith(fontSize: 13, height: 1.8),
+              ),
+            ),
         ],
       ),
     );
@@ -627,9 +701,10 @@ class _AppearancePanel extends StatelessWidget {
   final AppearancePreference preference;
 
   Future<void> _choose(BuildContext context) async {
-    final choice = await ledgerDialog<Appearance>(
+    final studio = context.palette.isStudio;
+    final choice = await settingsDialog<Appearance>(
       context,
-      title: '主题外观',
+      title: studio ? '选择设计方案' : '主题外观',
       icon: const BadgeIcon(Icons.palette_outlined, size: 34),
       body: (ctx) {
         void pick(Appearance option) {
@@ -638,7 +713,7 @@ class _AppearancePanel extends StatelessWidget {
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
+          spacing: studio ? 0 : 8,
           children: [
             for (final option in Appearance.values)
               _option(ctx, option, () => pick(option)),
@@ -670,37 +745,41 @@ class _AppearancePanel extends StatelessWidget {
           : palette.brightness == Brightness.dark
           ? '固定深色'
           : '固定浅色',
-      child: Panel(
-        onTap: onTap,
-        color: active ? colors.mist : colors.surface,
-        border: active ? colors.accent : colors.line,
-        radius: 16,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-        child: Row(
-          children: [
-            Icon(
-              active
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked,
-              color: active ? colors.accent : colors.muted,
-              size: 20,
-            ),
-            gap(10),
-            Expanded(child: Text(option.label, style: colors.strong)),
-            for (final color in swatches) ...[
-              gap(4),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colors.ink.withValues(alpha: .14)),
-                ),
-                child: const SizedBox.square(dimension: 17),
+      child: colors.isStudio
+          ? StudioAppearanceChoice(option, active, onTap)
+          : Panel(
+              onTap: onTap,
+              color: active ? colors.mist : colors.surface,
+              border: active ? colors.accent : colors.line,
+              radius: 16,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+              child: Row(
+                children: [
+                  Icon(
+                    active
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked,
+                    color: active ? colors.accent : colors.muted,
+                    size: 20,
+                  ),
+                  gap(10),
+                  Expanded(child: Text(option.label, style: colors.strong)),
+                  for (final color in swatches) ...[
+                    gap(4),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colors.ink.withValues(alpha: .14),
+                        ),
+                      ),
+                      child: const SizedBox.square(dimension: 17),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ],
-        ),
-      ),
+            ),
     );
   }
 
@@ -709,6 +788,14 @@ class _AppearancePanel extends StatelessWidget {
     valueListenable: preference,
     builder: (context, mode, _) {
       final colors = context.palette;
+      if (colors.isStudio) {
+        return StudioSetting(
+          '主题外观',
+          value: '${mode.label} ›',
+          arrow: false,
+          onTap: () => _choose(context),
+        );
+      }
       return Panel(
         onTap: () => _choose(context),
         child: Row(

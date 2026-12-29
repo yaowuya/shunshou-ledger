@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/ledger.dart';
 import '../shared/dates.dart';
+import '../shared/studio.dart';
 import '../shared/ui.dart';
 
 /// 在短屏保留一行，笔数入口展开完整列表，避免挤掉常用分类或键盘。
@@ -15,6 +16,7 @@ class EntryReceipt extends StatelessWidget {
     required this.editingId,
     required this.height,
     required this.onEdit,
+    required this.onCancelEdit,
     required this.onMore,
   });
   final Book book;
@@ -22,6 +24,7 @@ class EntryReceipt extends StatelessWidget {
   final String? editingId;
   final double height;
   final ValueChanged<Tx> onEdit, onMore;
+  final VoidCallback onCancelEdit;
 
   Future<void> _showAll(BuildContext context) async {
     final snapshot = List<Tx>.unmodifiable(rows);
@@ -62,9 +65,97 @@ class EntryReceipt extends StatelessWidget {
     }
   }
 
+  Widget _studioRow(BuildContext context) {
+    final colors = context.palette;
+    final text = colors.strong.copyWith(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+    );
+    final action = text.copyWith(color: colors.accent);
+    final actionHeight = height < 550 ? 36.0 : 44.0;
+    Widget button(Widget child, VoidCallback onTap) => InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: actionHeight,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Center(child: child),
+        ),
+      ),
+    );
+    final count = Tooltip(
+      message: '查看本次全部记录',
+      child: button(
+        fit('本次已记 ${rows.length} 笔', text),
+        () => _showAll(context),
+      ),
+    );
+    if (editingId != null) {
+      return Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: fit('编辑这笔', text),
+            ),
+          ),
+          if (rows.isNotEmpty) Expanded(flex: 2, child: count),
+          Expanded(child: button(fit('取消修改', action), onCancelEdit)),
+        ],
+      );
+    }
+    final tx = rows.first;
+    final name = book.cat(tx.categoryId).name;
+    final price = context.displayMoney(tx.cents, signed: tx.income);
+    return Row(
+      children: [
+        Flexible(flex: 2, child: count),
+        Expanded(
+          flex: 3,
+          child: button(
+            Row(
+              spacing: 5,
+              children: [
+                Expanded(
+                  child: Row(
+                    spacing: 4,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          name,
+                          style: action,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Flexible(flex: 2, child: fit(price, action)),
+                    ],
+                  ),
+                ),
+                StudioIcon('edit', size: 15, color: colors.accent),
+                fit('修改', action),
+              ],
+            ),
+            () => onEdit(tx),
+          ),
+        ),
+        SizedBox.square(
+          dimension: actionHeight,
+          child: IconButton(
+            tooltip: '更多操作，$name',
+            onPressed: () => onMore(tx),
+            icon: Icon(Icons.more_horiz, size: 20, color: colors.muted),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
+    if (colors.isStudio) return _studioRow(context);
     final largeText = MediaQuery.textScalerOf(context).scale(12) > 16;
     final compact = height < 810 && !largeText;
     final limit = compact || largeText
@@ -141,12 +232,12 @@ class _Totals extends StatelessWidget {
       children: [
         if (expense > 0)
           Text(
-            '支出 ${money(expense)}',
+            '支出 ${context.displayMoney(expense)}',
             style: colors.small.copyWith(color: colors.ink),
           ),
         if (income > 0)
           Text(
-            '收入 ${money(income, signed: true)}',
+            '收入 ${context.displayMoney(income, signed: true)}',
             style: colors.small.copyWith(color: colors.income),
           ),
       ],
@@ -175,7 +266,7 @@ class _ReceiptLine extends StatelessWidget {
     final date = day(tx.date) == daysAgo(0)
         ? ''
         : '${tx.date.month}/${tx.date.day}·';
-    final price = money(tx.cents, signed: tx.income);
+    final price = context.displayMoney(tx.cents, signed: tx.income);
     final title = '$date${c.name}';
     return Panel(
       radius: 14,
@@ -184,7 +275,13 @@ class _ReceiptLine extends StatelessWidget {
       padding: EdgeInsets.only(left: compact ? 8 : 10),
       child: Row(
         children: [
-          if (!compact) ...[CatIcon(c.icon, size: 30), gap(7)],
+          if (!compact) ...[
+            if (colors.isStudio)
+              StudioCategoryIcon(c.icon)
+            else
+              CatIcon(c.icon, size: 30),
+            gap(7),
+          ],
           Expanded(
             child: InkWell(
               onTap: active ? null : onEdit,
@@ -281,6 +378,7 @@ class _ReceiptLine extends StatelessWidget {
 
 enum ReceiptAction { edit, repeat, delete }
 
+/// 仅返回选中的回执操作；关闭时返回 null，删除仍需由调用方二次确认。
 Future<ReceiptAction?> receiptActions(BuildContext context, Book book, Tx tx) {
   final c = book.cat(tx.categoryId);
   final colors = context.palette;
@@ -298,7 +396,7 @@ Future<ReceiptAction?> receiptActions(BuildContext context, Book book, Tx tx) {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${book.parent(tx).name} / ${c.name}  ${money(tx.cents, signed: tx.income)}',
+                  '${book.parent(tx).name} / ${c.name}  ${ctx.displayMoney(tx.cents, signed: tx.income)}',
                   style: colors.strong,
                 ),
                 Text(

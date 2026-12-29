@@ -1,0 +1,42 @@
+Supplemental checks run outside the main suite.
+Host: Windows, Flutter test engine, isolated synthetic books.
+
+Static analysis:
+No issues found! (ran in 176.7s)
+
+Screenshots (4 x 3), sizes (9), demo flow (4)
+薄荷留白 today=¥52.50 month=¥3,511.80 count=36
+薄荷留白 today=¥75.50 month=¥3,534.80 count=37
+薄荷留白 today=¥73.50 month=¥3,532.80 count=37
+午夜节拍 today=¥52.50 month=¥3,511.80 count=36
+午夜节拍 today=¥75.50 month=¥3,534.80 count=37
+午夜节拍 today=¥73.50 month=¥3,532.80 count=37
+蓝调海岸 today=¥52.50 month=¥3,511.80 count=36
+蓝调海岸 today=¥75.50 month=¥3,534.80 count=37
+蓝调海岸 today=¥73.50 month=¥3,532.80 count=37
+周末小票 today=¥52.50 month=¥3,511.80 count=36
+周末小票 today=¥75.50 month=¥3,534.80 count=37
+周末小票 today=¥73.50 month=¥3,532.80 count=37
+00:55 +25: All tests passed!
+
+Home interactions (4)
+00:00 +0: (setUpAll)
+00:00 +0: mint-390
+00:06 +1: midnight-390
+00:07 +2: coast-390
+00:09 +3: receipt-390
+00:11 +4: (tearDownAll)
+00:11 +4: All tests passed!
+
+Disk books re-opened after widget tree rebuild (4)
+00:00 +0: (setUpAll)
+00:00 +0: 薄荷留白 · 写入独立磁盘账本，重建应用后读回外观、预算与一笔早餐
+00:09 +1: 午夜节拍 · 写入独立磁盘账本，重建应用后读回外观、预算与一笔早餐
+00:12 +2: 蓝调海岸 · 写入独立磁盘账本，重建应用后读回外观、预算与一笔早餐
+00:14 +3: 周末小票 · 写入独立磁盘账本，重建应用后读回外观、预算与一笔早餐
+00:17 +4: (tearDownAll)
+00:17 +4: All tests passed!
+
+108/108 rendered states matched the prior Studio UI run (pixel comparison, not vs HTML).
+4/4 drilldown screenshots matched the archived interaction panels.
+Baidu UI: 2 x 6 additional offline checks in baidu-switch.txt.

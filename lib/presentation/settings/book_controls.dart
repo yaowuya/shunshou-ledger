@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../application/ledger_store.dart';
 import '../../domain/ledger.dart';
+import '../shared/studio.dart';
 import '../shared/ui.dart';
+import 'studio_settings.dart';
 
 /// 概览与设置共用同一个预算编辑弹窗。
 Future<void> showBudget(BuildContext context, LedgerStore store) =>
-    ledgerDialog<void>(
+    settingsDialog<void>(
       context,
       title: '设置月度支出预算',
       icon: const BadgeIcon(Icons.pie_chart_outline_rounded, size: 34),
@@ -69,45 +71,118 @@ class _BudgetState extends State<_Budget> {
     }
   }
 
+  void preset(int cents) => setState(() {
+    field.text = '${cents ~/ 100}';
+    error = null;
+  });
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      TextField(
-        controller: field,
-        enabled: !saving,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        onSubmitted: (_) => save(),
-        decoration: InputDecoration(
-          labelText: '每月预算金额（元）',
-          prefixText: '¥ ',
-          errorText: error,
-        ),
-      ),
-      gap(14),
-      Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final v in [600000, 1000000, 1500000])
-            Pill(
-              money(v, whole: true),
-              bg: context.palette.mist,
-              fg: context.palette.accent,
-              horizontal: 10,
-              onTap: saving
-                  ? null
-                  : () => setState(() {
-                      field.text = '${v ~/ 100}';
-                      error = null;
-                    }),
+  Widget build(BuildContext context) {
+    final colors = context.palette;
+    final studio = colors.isStudio;
+    const label = '每月预算金额（元）';
+    Widget button(
+      String text,
+      VoidCallback? tap, {
+      bool primary = false,
+      bool quick = false,
+    }) {
+      final foreground = primary
+          ? colors.onAction
+          : quick
+          ? colors.accent
+          : colors.ink;
+      return Expanded(
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: primary ? colors.action : colors.mist,
+            foregroundColor: foreground,
+            minimumSize: Size(0, quick ? 42 : 48),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(quick ? 12 : 14),
             ),
+          ),
+          onPressed: tap,
+          child: fit(
+            text,
+            TextStyle(fontSize: quick ? 13 : 14, fontWeight: FontWeight.w600),
+          ),
+        ),
+      );
+    }
+
+    return PopScope(
+      canPop: !saving,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (studio) ...[
+            Text(label, style: colors.strong.copyWith(fontSize: 13)),
+            gap(9),
+          ],
+          TextField(
+            controller: field,
+            enabled: !saving,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onSubmitted: (_) => save(),
+            decoration: InputDecoration(
+              labelText: studio ? null : label,
+              hintText: studio ? '至少 100 元' : null,
+              prefixText: studio ? null : '¥ ',
+              errorText: error,
+              errorMaxLines: studio ? 3 : null,
+            ),
+          ),
+          if (studio) ...[
+            gap(12),
+            Row(
+              spacing: 4,
+              children: [
+                for (final v in [300000, 500000, 600000])
+                  button(
+                    money(v, whole: true),
+                    saving ? null : () => preset(v),
+                    quick: true,
+                  ),
+              ],
+            ),
+            gap(16),
+            Row(
+              spacing: 10,
+              children: [
+                button('取消', saving ? null : () => Navigator.maybePop(context)),
+                button('保存预算', saving ? null : save, primary: true),
+              ],
+            ),
+          ] else ...[
+            gap(14),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final v in [600000, 1000000, 1500000])
+                  Pill(
+                    money(v, whole: true),
+                    bg: colors.mist,
+                    fg: colors.accent,
+                    horizontal: 10,
+                    onTap: saving ? null : () => preset(v),
+                  ),
+              ],
+            ),
+            gap(24),
+            DialogActions(
+              '保存预算',
+              saving ? null : save,
+              onSecondary: () => Navigator.maybePop(context),
+            ),
+          ],
         ],
       ),
-      gap(24),
-      DialogActions('保存预算', saving ? null : save),
-    ],
-  );
+    );
+  }
 }
 
 /// 在当前设备上新建账本或切换到已有账本。
@@ -153,7 +228,10 @@ class _BookPickerState extends State<BookPicker> {
           border: b.id == widget.store.book.id
               ? context.palette.accent
               : context.palette.line,
-          radius: 16,
+          color: context.palette.isStudio && b.id == widget.store.book.id
+              ? context.palette.mist
+              : null,
+          radius: context.palette.isStudio ? context.palette.cardRadius : 16,
           onTap: () => pick(b),
           child: Row(
             children: [

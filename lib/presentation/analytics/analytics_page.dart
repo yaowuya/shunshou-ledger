@@ -4,6 +4,7 @@ import '../../domain/filter.dart';
 import '../../domain/ledger.dart';
 import '../../domain/report.dart';
 import '../shared/dates.dart';
+import '../shared/studio.dart';
 import '../shared/ui.dart';
 
 /// 默认打开本月至今的支出结构；来自概览的明确期间和视角优先。
@@ -14,8 +15,10 @@ class AnalyticsPage extends StatefulWidget {
     required this.onBills,
     this.initialLens = 0,
     this.initialPeriod = 0,
+    this.onBack,
   });
 
+  final VoidCallback? onBack;
   final Book book;
   final ValueChanged<BillsQuery> onBills;
   final int initialLens, initialPeriod;
@@ -114,7 +117,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       key: ValueKey(widget.book.id),
       padding: screenPadding,
       children: [
-        Heading('统计分析', subtitle: '${range.label} · ${data.rows.length} 笔'),
+        if (colors.isStudio) ...[
+          StudioHeader('详细统计', onBack: widget.onBack),
+          Text('${range.label} · ${data.rows.length} 笔', style: colors.small),
+        ] else
+          Heading('统计分析', subtitle: '${range.label} · ${data.rows.length} 笔'),
         gap(16),
         _tabs(
           colors,
@@ -130,7 +137,14 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           _choosePeriod,
         ),
         gap(16),
-        if (empty != null)
+        if (context.amountsHidden)
+          Center(
+            child: TextButton(
+              onPressed: context.toggleAmounts,
+              child: const Text('显示金额和图表'),
+            ),
+          )
+        else if (empty != null)
           Panel(
             hero: true,
             radius: 26,

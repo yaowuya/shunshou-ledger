@@ -10,6 +10,7 @@ import 'package:shunshou_ledger/presentation/entry/entry_page.dart';
 import 'package:shunshou_ledger/domain/ledger.dart';
 import 'package:shunshou_ledger/main.dart';
 import 'package:shunshou_ledger/application/ledger_store.dart';
+import 'package:shunshou_ledger/presentation/shared/studio.dart';
 import 'package:shunshou_ledger/presentation/shared/ui.dart';
 
 void main() {
@@ -250,12 +251,12 @@ void main() {
     expect(theme(t).scaffoldBackgroundColor, canvas);
   });
 
-  testWidgets('320×568 可选四款固定配色，系统明暗变化后仍保持选中与文字对比度', (t) async {
+  testWidgets('320×568 可选四款交互主题，系统明暗变化后仍保持选中与文字对比度', (t) async {
     const presets = [
-      ('薄荷留白', 0xfff2f8f5, 0xff026c4b, Brightness.light),
-      ('午夜节拍', 0xff101110, 0xffc1f968, Brightness.dark),
-      ('蓝调海岸', 0xffedf5ff, 0xff004fbe, Brightness.light),
-      ('周末小票', 0xffebe9e2, 0xffb5321d, Brightness.light),
+      ('薄荷留白', 0xfff4f9f6, 0xff06694a, Brightness.light),
+      ('午夜节拍', 0xff101110, 0xffc1f963, Brightness.dark),
+      ('蓝调海岸', 0xfff0f6fc, 0xff0655bd, Brightness.light),
+      ('周末小票', 0xffe9e8e3, 0xffae331f, Brightness.light),
     ];
     await launch(t, size: const Size(320, 568));
     await tap(t, '设置');
@@ -282,7 +283,14 @@ void main() {
         );
       }
       final colors = theme(t).extension<LedgerPalette>()!;
-      checkEntry(t, colors.action, colors.onAction);
+      final entry = find.byKey(const ValueKey('studio-nav-2'));
+      expect(t.widget<Material>(entry).color, colors.action);
+      expect(t.widget<Text>(find.text('记一笔')).style?.color, colors.onAction);
+      final icon = find.descendant(
+        of: entry,
+        matching: find.byType(StudioIcon),
+      );
+      expect(t.widget<StudioIcon>(icon).name, 'add');
       for (final (fg, bg) in [
         (colors.ink, colors.surface),
         (colors.ink, colors.mist),

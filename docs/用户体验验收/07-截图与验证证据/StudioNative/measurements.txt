@@ -1,0 +1,20 @@
+Flutter · 午夜节拍，设备像素比 1，顶部安全区 24 dp，底部 0。
+M 屏宽 可用高度 empty=首次/saved=连记 后跟：网格高、格高、可点文字数量、末格底相对网格底偏移、末行标题底相对网格底偏移、按键高、按键底部留白（dp）。
+M 320 544 empty grid=137.0 cell=43.00 textVisible=12 boxClip=0.00 labelClip=-2.50 key=44.00 bottom=3.00
+M 320 544 saved grid=145.0 cell=45.67 textVisible=12 boxClip=0.00 labelClip=-3.83 key=36.00 bottom=3.00
+M 360 568 empty grid=161.0 cell=51.00 textVisible=12 boxClip=0.00 labelClip=-6.50 key=44.00 bottom=3.00
+M 360 568 saved grid=149.0 cell=47.00 textVisible=12 boxClip=0.00 labelClip=-4.50 key=39.00 bottom=3.00
+M 360 610 empty grid=203.0 cell=65.00 textVisible=12 boxClip=0.00 labelClip=-13.50 key=44.00 bottom=3.00
+M 360 610 saved grid=154.0 cell=48.67 textVisible=12 boxClip=0.00 labelClip=-5.33 key=44.00 bottom=3.00
+M 360 616 empty grid=160.0 cell=49.33 textVisible=12 boxClip=0.00 labelClip=-2.67 key=44.00 bottom=7.00
+M 360 616 saved grid=160.0 cell=50.67 textVisible=12 boxClip=0.00 labelClip=-6.33 key=44.00 bottom=3.00
+M 360 656 empty grid=200.0 cell=62.67 textVisible=12 boxClip=0.00 labelClip=-9.33 key=44.00 bottom=7.00
+M 360 656 saved grid=200.0 cell=64.00 textVisible=12 boxClip=0.00 labelClip=-13.00 key=44.00 bottom=3.00
+M 360 660 empty grid=203.0 cell=63.67 textVisible=12 boxClip=0.00 labelClip=-9.83 key=44.25 bottom=7.00
+M 360 660 saved grid=203.0 cell=65.00 textVisible=12 boxClip=0.00 labelClip=-13.50 key=44.25 bottom=3.00
+M 375 696 empty grid=230.0 cell=72.67 textVisible=12 boxClip=0.00 labelClip=-14.33 key=46.50 bottom=7.00
+M 375 696 saved grid=180.0 cell=56.00 textVisible=12 boxClip=0.00 labelClip=-6.00 key=46.50 bottom=7.00
+M 390 802 empty grid=257.5 cell=81.83 textVisible=12 boxClip=-0.00 labelClip=-16.92 key=53.13 bottom=7.00
+M 390 802 saved grid=203.5 cell=63.83 textVisible=12 boxClip=0.00 labelClip=-7.92 key=53.13 bottom=7.00
+M 412 868 empty grid=312.0 cell=100.00 textVisible=12 boxClip=0.00 labelClip=-26.00 key=56.00 bottom=7.00
+M 412 868 saved grid=258.0 cell=82.00 textVisible=12 boxClip=0.00 labelClip=-17.00 key=56.00 bottom=7.00

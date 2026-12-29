@@ -1,5 +1,9 @@
 # 顺手记 · 用户体验验收
 
+[1.4.0 构建、回归与 Android 截图](../verification/1.4.0/README.md) · [应用介绍](../../README.md)。应用截图取自独立验收包，不计入待人工验收项。
+
+[四款交互主题验证记录](05-验收执行记录/studio-native-final/README.md) · [原型与 Flutter 实装](07-截图与验证证据/StudioNative/compare-demo.png) · [首页点击结果](07-截图与验证证据/StudioNative/interaction.png)。本次为开发版的合成账本检查，不代表已发布的 1.3.3 安装包。
+
 [1.3.2 记一笔默认餐别与版面回归](05-验收执行记录/brand-132/README.md) · [本轮离线索引](05-验收执行记录/brand-132/验收索引.html) · [MuMu 实拍](07-截图与验证证据/Brand132/03-entry-default.png)。这是 1.3.2 的验证记录。
 
 [1.3.1 记账入口与账本标识回归](05-验收执行记录/brand-131/README.md) · [本轮离线索引](05-验收执行记录/brand-131/验收索引.html) · [MuMu 实拍](07-截图与验证证据/Brand131/overview.png)。这是 1.3.1 的验证记录，和下方历史交付包的验收记录分开保存。

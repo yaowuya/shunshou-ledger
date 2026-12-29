@@ -9,9 +9,10 @@ import '../../domain/ledger.dart';
 import '../../domain/overview_summary.dart';
 import '../../application/ledger_store.dart';
 import '../shared/ui.dart';
+import '../shared/studio.dart';
+import 'studio_overview.dart';
 
-const _labels = ['生活开支', '一日三餐', '金融家庭', '医疗其他'];
-
+/// 按当前账本和日历日缓存汇总；主题只决定怎样展示和打开明细。
 class Overview extends StatefulWidget {
   const Overview({
     super.key,
@@ -89,6 +90,16 @@ class _OverviewState extends State<Overview> {
       _summary = OverviewSummary(book, now);
     }
     final summary = _summary!;
+    if (colors.isStudio) {
+      return StudioOverview(
+        summary: summary,
+        store: store,
+        onBills: widget.onBills,
+        onStats: () => widget.onAnalytics(0, 0),
+        onSettings: widget.onSettings,
+        onBudget: widget.onBudget,
+      );
+    }
     final month = summary.month;
     final spent = summary.monthExpense;
     final remain = book.budget - spent;
@@ -134,17 +145,8 @@ class _OverviewState extends State<Overview> {
     );
     Widget legend(int position) {
       final i = summary.bucketOrder[position];
-      final parents = summary.parentsFor(i);
       return InkWell(
-        onTap: () => onBills(
-          BillsQuery(
-            income: false,
-            range: month,
-            currentMonth: true,
-            parents: parents,
-            label: i == 0 && parents.length > 1 ? '生活＋购物' : _labels[i],
-          ),
-        ),
+        onTap: () => onBills(summary.bucketQuery(i)),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: Row(
@@ -153,7 +155,7 @@ class _OverviewState extends State<Overview> {
               gap(4),
               Expanded(
                 child: fit(
-                  _labels[i],
+                  OverviewSummary.bucketLabels[i],
                   colors.small.copyWith(color: colors.ink),
                 ),
               ),

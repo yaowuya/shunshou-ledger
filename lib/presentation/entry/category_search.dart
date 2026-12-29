@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/ledger.dart';
+import '../shared/studio.dart';
 import '../shared/ui.dart';
 
 /// 搜索用独立的输入连接，关闭面板时保留页面的金额和选区。
@@ -123,7 +124,9 @@ class _CategorySearchState extends State<_CategorySearch> {
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 8,
                               ),
-                              leading: CatIcon(c.icon, size: 34),
+                              leading: colors.isStudio
+                                  ? StudioCategoryIcon(c.icon)
+                                  : CatIcon(c.icon, size: 34),
                               title: Text(c.name, style: colors.strong),
                               subtitle: Text(
                                 widget.book.cat(c.parentId!).name,
