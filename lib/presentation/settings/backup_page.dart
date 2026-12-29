@@ -7,9 +7,8 @@ import '../../application/ledger_store.dart';
 import '../../domain/ledger.dart';
 import '../../domain/webdav_account.dart';
 import '../shared/ui.dart';
-import 'baidu_panel.dart';
 
-/// 只显示当前账本的备份和授权状态，不直接读写文件或创建网络请求。
+/// 当前账本的本地快照、WebDAV 与系统分享。读写和上传由应用层协调。
 class BackupPage extends StatefulWidget {
   const BackupPage({
     super.key,
@@ -180,12 +179,6 @@ class _BackupPageState extends State<BackupPage> {
               Text('账本已切换，请返回设置重新打开。', style: colors.small)
             else ...[
               _local(state),
-              gap(14),
-              BaiduPanel(
-                backups: controller.baidu,
-                book: book,
-                current: () => _current,
-              ),
               gap(14),
               _remote(state),
               gap(14),

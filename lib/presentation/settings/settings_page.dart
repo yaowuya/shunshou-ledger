@@ -305,16 +305,8 @@ class _SettingsState extends State<SettingsPage> {
     builder: (context, _) {
       final colors = context.palette;
       final status = backups.status(book);
-      final baidu = backups.baidu?.status(book);
-      final problem =
-          status.localError ??
-          (baidu?.expired == true ? '百度网盘授权已失效，请重新登录' : baidu?.error) ??
-          status.remoteError;
-      final detail =
-          problem ??
-          (backups.baidu == null
-              ? '每日自动备份 · WebDAV · 文件分享'
-              : '每日自动备份 · 百度网盘 · WebDAV');
+      final problem = status.localError ?? status.remoteError;
+      final detail = problem ?? '每日自动备份 · WebDAV · 文件分享';
       if (colors.isStudio) {
         return StudioSetting(
           '备份与网盘',

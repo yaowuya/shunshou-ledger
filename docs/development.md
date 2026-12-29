@@ -12,9 +12,9 @@
 |---|---|---|
 | `app/` | 组装应用、主题、路由及前台生命周期 | [启动](../lib/app/ledger_app.dart)、[导航](../lib/app/app_shell.dart) |
 | `presentation/` | 以功能组织页面、输入控制和通用控件 | [概览](../lib/presentation/overview/overview_page.dart)、[统计](../lib/presentation/analytics/analytics_page.dart)、[设置](../lib/presentation/settings/settings_page.dart) |
-| `application/` | 串行提交、手动备份与恢复、前台备份和授权管理 | [账本](../lib/application/ledger_store.dart)、[恢复](../lib/application/backup_actions.dart)、[自动备份](../lib/application/backup_controller.dart)、[百度绑定与上传](../lib/application/baidu_backup.dart) |
+| `application/` | 串行提交、手动备份与恢复、前台备份调度 | [账本](../lib/application/ledger_store.dart)、[恢复](../lib/application/backup_actions.dart)、[自动备份](../lib/application/backup_controller.dart) |
 | `domain/` | 纯 Dart 账本校验、查询、统计和导入规则 | [账本](../lib/domain/ledger.dart)、[统计](../lib/domain/report.dart)、[备份格式](../lib/domain/backup.dart) |
-| `data/` | 读写设备文件、系统分享、安全存储和直传协议 | [持久化](../lib/data/local/ledger_file.dart)、[每日快照](../lib/data/local/daily_backup.dart)、[分享](../lib/data/platform/backup_transfer.dart)、[百度授权](../lib/data/platform/baidu_auth.dart)、[百度网盘](../lib/data/remote/baidu_api.dart)、[WebDAV](../lib/data/remote/webdav.dart) |
+| `data/` | 读写设备文件、系统分享、安全存储和 WebDAV | [持久化](../lib/data/local/ledger_file.dart)、[每日快照](../lib/data/local/daily_backup.dart)、[分享](../lib/data/platform/backup_transfer.dart)、[WebDAV](../lib/data/remote/webdav.dart) |
 
 [分层测试](../test/layers_test.dart)检查依赖方向、循环引用和未接入的源码。表现层只使用应用层和领域层，应用层组合数据层和领域层，数据层不引用页面或应用控制器。无需 Flutter 运行时即可在命令行核对领域计算。
 
@@ -50,14 +50,6 @@ flutter test --no-pub -r expanded tool/ledger_benchmark_test.dart
 dart --packages=.dart_tool/package_config.json tool/check_ledger_sample.dart
 ```
 
-**百度登录版**：先按[接入指南](网盘直传接入.md#纯-app-构建配置开发者一次性完成)完成平台登记、域名关联，在仓库根目录准备不入库的 `baidu-public.local.json`。设置 `ANDROID_HOME` 并安装 Android SDK Command-line Tools（latest）。使用[专用打包命令](../tool/build_baidu_apk.dart)，配置缺失、填入文档示例或 APK 没有预期回调时命令失败，不得发布。
-
-```powershell
-dart run tool/build_baidu_apk.dart
-```
-
-**离线版**：以下普通构建不会读取上述文件，不启用百度网盘登录。
-
 ```powershell
 flutter build apk --release --no-pub
 ```
@@ -70,8 +62,9 @@ APK 输出在 `build/app/outputs/flutter-apk/`。本地验收使用 Flutter 模�
 
 ## 版本验证
 
+- [1.4.2：取消百度网盘对接与本地 Android 安装包](verification/1.4.2/README.md)
 - [1.4.1：明细筛选、网盘改动与本地 Android 安装包](verification/1.4.1/README.md)
 - [1.4.0：交互主题、应用截图与 Android 安装包](verification/1.4.0/README.md) · [交互测试和用例索引](用户体验验收/05-验收执行记录/studio-native-final/README.md) · [设计对照](用户体验验收/07-截图与验证证据/StudioNative/README.md)
 - [1.3.3：录入与 WebDAV](verification/1.3.3/README.md) · [1.3.2：默认餐别与布局](verification/1.3.2/README.md) · [1.3.1：记账入口与标识](verification/1.3.1/README.md) · [1.3.0：组件与主题](verification/1.3.0/README.md)
 - [1.2.0：分层、统计与备份](verification/1.2.0/README.md) · [1.1.0：主题与性能](verification/1.1.0/README.md) · [1.0.2](verification/1.0.2/README.md) · [1.0.1](verification/1.0.1/README.md) · [1.0.0](verification/README.md)
-- [Stitch 设计归档](stitch/README.md) · [五款设计试用](theme-demo/studio/README.md) · [网盘直传接入](网盘直传接入.md)
+- [Stitch 设计归档](stitch/README.md) · [五款设计试用](theme-demo/studio/README.md) · [网盘直传接入（已取消）](网盘直传接入.md)

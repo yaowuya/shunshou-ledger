@@ -61,6 +61,18 @@ class _ReceiptVault extends WebDavVault {
   }
 }
 
+class _DelayedVault extends WebDavVault {
+  final started = Completer<void>();
+  final pending = Completer<WebDavConnection?>();
+
+  @override
+  Future<WebDavConnection?> read(String bookId) {
+    if (started.isCompleted) return super.read(bookId);
+    started.complete();
+    return pending.future;
+  }
+}
+
 class _HoldDaily implements DailyBackup {
   final started = Completer<void>();
   final resume = Completer<File>();
@@ -386,6 +398,55 @@ void main() {
     expect(controller.status(book).localError, isNull);
     await controller.onOpen([book], now);
     expect(await DailyBackup(dir).history(book), hasLength(1));
+  });
+
+  test('旧上传尚未结束时先生成新快照，结束后不漏掉新一天的 WebDAV 上传', () async {
+    final book = store.books.first;
+    dav.firstUpload = Completer<void>();
+    await controller.connect(book, account);
+    await controller.setAutomatic(book, true);
+    final old = controller.onOpen([book], now);
+    await dav.started.future;
+    controller.suspend();
+    final nextDay = now.add(const Duration(days: 1));
+    await store.select(book.id);
+    await store.setBudget(62300);
+    final updated = store.book;
+    final local = Completer<void>();
+    controller.addListener(() {
+      if (!local.isCompleted && controller.status(book).files.length == 2) {
+        local.complete();
+      }
+    });
+    final resumed = controller.onOpen([updated], nextDay);
+    try {
+      await local.future.timeout(const Duration(seconds: 2));
+      expect(dav.uploads, hasLength(1));
+    } finally {
+      dav.firstUpload!.complete();
+      await old;
+      await resumed;
+    }
+    expect(dav.uploads, hasLength(2));
+    expect(dav.uploads.first, Backup.encode(book, csv: false));
+    expect(dav.uploads.last, Backup.encode(updated, csv: false));
+    expect(controller.status(book).lastUpload, startsWith(isoDay(nextDay)));
+  });
+
+  test('失焦前挂起的 WebDAV 凭据读取不会阻塞新批次，也不应用过期结果', () async {
+    final book = store.books.first;
+    final vault = _DelayedVault();
+    final reopened = BackupController(dir, dav: dav, vault: vault);
+    addTearDown(reopened.dispose);
+    final old = reopened.onOpen([book], now);
+    await vault.started.future;
+    reopened.suspend();
+    vault.pending.complete(WebDavConnection(account, automatic: true));
+    await old;
+    expect(reopened.status(book).account, isNull);
+    await reopened.resumeInterrupted();
+    expect(reopened.status(book).account, isNull);
+    expect(dav.uploads, isEmpty);
   });
 
   test('退到后台后，尚未完成的检查不再触发云端请求或下一本', () async {

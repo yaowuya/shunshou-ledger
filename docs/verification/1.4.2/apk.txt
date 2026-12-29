@@ -1,0 +1,26 @@
+2026-12-29T19:00:20+08:00
+APK shunshou-ledger-1.4.2.apk  57715800 bytes
+SHA-256 9ca5464f3736b23a5d475e2755aa515c2258949c20c2bcd3e1dac02282d786b3
+PASS archive integrity, Flutter code for three ABIs, local SVG catalog
+package: name='com.shunshou.shunshou_ledger' versionCode='12' versionName='1.4.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='com.shunshou.shunshou_ledger.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'顺手记'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+PASS APK verification
+Signing certificate SHA-256: eea69711a6b4d4b0e1e14b399840a81414330813a46717c8c4c1e5ec18dbb8b5
+PASS 16 KiB ZIP alignment; 8 bundled resources match source bytes
+PASS 16 KiB PT_LOAD alignment for all 6 64-bit native libraries
+PASS signing certificate and permissions match v1.4.0 and v1.4.1; historical APKs unchanged
+PASS Android manifest, DEX and all three ABIs contain no Baidu login, callback or Quark entries
+Build: flutter build apk --release --no-pub; no device installation

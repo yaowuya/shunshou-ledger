@@ -9,7 +9,6 @@ import '../data/remote/webdav_vault.dart';
 import '../domain/ledger.dart';
 import '../domain/webdav_account.dart';
 import 'backup_payload.dart';
-import 'baidu_backup.dart';
 
 /// 设置页和前台检查共享的单账本状态，不参与账本的持久化、导入或导出。
 class BackupStatus {
@@ -20,8 +19,8 @@ class BackupStatus {
   int _authorization = 0;
   WebDavConnection? _connection;
   WebDavTransfer? _automaticTransfer;
-  // 跨前台会话只等同一账本、同一网盘上轮传输和回执收尾。
-  Future<void>? _davCheck, _baiduCheck;
+  // 跨前台会话只等同一账本上轮 WebDAV 传输和回执收尾。
+  Future<void>? _davCheck;
 
   bool get busy => checking || uploading || _changing;
   WebDavAccount? get account => _connection?.account;
@@ -44,24 +43,20 @@ class BackupStatus {
 class _Opening {
   _Opening(this.now, this.permissions);
   final DateTime now;
-  final Map<Book, ({int dav, int? baidu})> permissions;
+  final Map<Book, int> permissions;
   final local = <Book, File?>{};
-  final davDone = <Book>{}, baiduDone = <Book>{};
+  final davDone = <Book>{};
 }
 
-/// 按前台会话串行检查本地备份，并按各账本独立的授权协调上传。
+/// 按前台会话串行检查本地备份，并按各账本独立的许可协调 WebDAV 上传。
 class BackupController extends ChangeNotifier {
   BackupController(
     this.directory, {
     this._dav,
     DailyBackup? daily,
     this._vault = const WebDavVault(),
-    this.baidu,
-  }) : _daily = daily ?? DailyBackup(directory) {
-    baidu?.addListener(_notify);
-  }
+  }) : _daily = daily ?? DailyBackup(directory);
 
-  final BaiduBackups? baidu;
   final WebDavVault _vault;
 
   final Directory directory;
@@ -91,7 +86,6 @@ class BackupController extends ChangeNotifier {
     _session++;
     // 新一轮先做本地快照，不等待旧会话的授权读取或网盘回执。
     _checks = Future.value();
-    baidu?.suspend();
     for (final state in _states.values) {
       state.checking = false;
       state._automaticTransfer?.cancel();
@@ -102,7 +96,6 @@ class BackupController extends ChangeNotifier {
   void dispose() {
     suspend();
     _disposed = true;
-    baidu?.dispose();
     super.dispose();
   }
 
@@ -111,11 +104,7 @@ class BackupController extends ChangeNotifier {
   /// 唯一的自动入口，打开或返回前台时按设备当天日期检查。
   Future<void> onOpen(List<Book> books, DateTime now) => _schedule(
     _Opening(now, {
-      for (final book in books)
-        book: (
-          dav: status(book)._authorization,
-          baidu: baidu?.status(book).revision,
-        ),
+      for (final book in books) book: status(book)._authorization,
     }),
   );
 
@@ -142,12 +131,7 @@ class BackupController extends ChangeNotifier {
       final snapshot = await _checkLocal(book, opening.now, session);
       if (_active(session)) opening.local[book] = snapshot;
     }
-    if (!_active(session)) return;
-    // 两个网盘各自串行。百度等待回执不能阻塞其他账本的 WebDAV，反之亦然。
-    await Future.wait([
-      _checkDavBatch(opening, session),
-      if (baidu case final pan?) _checkBaiduBatch(pan, opening, session),
-    ]);
+    if (_active(session)) await _checkDavBatch(opening, session);
   }
 
   Future<void> _checkDavBatch(_Opening opening, int session) async {
@@ -158,7 +142,7 @@ class BackupController extends ChangeNotifier {
       final state = status(book);
       if (state.busy) await state._davCheck;
       if (!_active(session)) return;
-      if (state._authorization != entry.value.dav) continue;
+      if (state._authorization != entry.value) continue;
       state._davCheck = _checkRemote(
         book,
         opening.local[book],
@@ -167,33 +151,6 @@ class BackupController extends ChangeNotifier {
       );
       await state._davCheck;
       if (_active(session)) opening.davDone.add(book);
-    }
-  }
-
-  Future<void> _checkBaiduBatch(
-    BaiduBackups pan,
-    _Opening opening,
-    int session,
-  ) async {
-    for (final book in opening.permissions.keys) {
-      if (!_active(session)) return;
-      await pan.load(book);
-    }
-    for (final entry in opening.permissions.entries) {
-      if (!_active(session)) return;
-      final book = entry.key;
-      if (opening.baiduDone.contains(book)) continue;
-      final state = status(book);
-      await state._baiduCheck;
-      if (!_active(session)) return;
-      state._baiduCheck = pan.check(
-        book,
-        opening.local[book],
-        opening.now,
-        entry.value.baidu!,
-      );
-      await state._baiduCheck;
-      if (_active(session)) opening.baiduDone.add(book);
     }
   }
 

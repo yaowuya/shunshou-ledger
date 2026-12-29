@@ -14,11 +14,6 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    FlutterMethodChannel(
-      name: "shunshou/baidu", binaryMessenger: engineBridge.applicationRegistrar.messenger()
-    ).setMethodCallHandler { call, result in
-      BaiduLogin.shared.handle(call, result: result)
-    }
     let channel = FlutterMethodChannel(
       name: "shunshou/backup", binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
