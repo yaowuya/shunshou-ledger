@@ -533,7 +533,21 @@ void main() {
     _gone('地铁');
     await t.steps(['设置', _family, '旅行', '统计']);
     t.selected('支出结构');
-    t.summary('期间总支出', '¥25.00');
+    _see('期间总支出');
+    expect(
+      find
+          .descendant(
+            of: find
+                .ancestor(
+                  of: find.text('期间总支出'),
+                  matching: find.byType(InkWell),
+                )
+                .first,
+            matching: find.text('¥25.00'),
+          )
+          .hitTestable(),
+      findsOneWidget,
+    );
     _see('休闲娱乐');
     _gone('一日三餐');
     await t.tapLabel('二级分类统计');

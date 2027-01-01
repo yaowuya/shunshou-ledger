@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../domain/filter.dart';
@@ -6,6 +8,7 @@ import '../../domain/report.dart';
 import '../shared/dates.dart';
 import '../shared/studio.dart';
 import '../shared/ui.dart';
+import 'analytics_charts.dart';
 
 /// 默认打开本月至今的支出结构；来自概览的明确期间和视角优先。
 class AnalyticsPage extends StatefulWidget {
@@ -33,6 +36,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
   DateSpan? _custom;
   AnalyticsReport? _report;
   bool _secondary = false;
+  bool _excludeBig = false;
   Set<String>? _expanded;
   String? _parent;
 
@@ -42,10 +46,21 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     SpendingNature? nature,
     Category? category,
     DateSpan? range,
+    int? minExpenseCents,
+    int? maxExpenseCents,
+    Set<int>? weekdays,
   }) {
+    final effectiveIncome = category?.income ?? income;
+    final effectiveMax = effectiveIncome == true
+        ? null
+        : maxExpenseCents == null
+        ? (_excludeBig ? largeExpenseThresholdCents : null)
+        : (_excludeBig
+              ? math.min(maxExpenseCents, largeExpenseThresholdCents)
+              : maxExpenseCents);
     widget.onBills(
       BillsQuery(
-        income: category?.income ?? income,
+        income: effectiveIncome,
         range: range ?? data.range,
         parents: nature != null
             ? {
@@ -56,6 +71,9 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             ? null
             : {category.parentId ?? category.id},
         childId: category != null && !category.primary ? category.id : null,
+        minExpenseCents: effectiveIncome == true ? null : minExpenseCents,
+        maxExpenseCents: effectiveMax,
+        weekdays: weekdays,
         label: nature?.label ?? category?.name,
       ),
     );
@@ -72,6 +90,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
   void didUpdateWidget(AnalyticsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     final switched = oldWidget.book.id != widget.book.id;
+    if (switched) _excludeBig = false;
     if (switched || oldWidget.initialLens != widget.initialLens) {
       _lens = widget.initialLens;
     }
@@ -101,25 +120,42 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         ? ReportPeriod.values[_period]
         : ReportPeriod.year;
     final range = period.rangeFor(widget.book, daysAgo(0), custom: _custom);
-    // 四个视角复用统计结果。即使账本编号不变，快照更新或跨日改变范围也要重算。
+    final maxExpense = _excludeBig ? largeExpenseThresholdCents : null;
+    // 四个视角复用统计结果。即使账本编号不变，快照更新、跨日或切换大额过滤都要重算。
     if (_report?.book != widget.book ||
         _report?.range.start != range.start ||
-        _report?.range.end != range.end) {
-      _report = AnalyticsReport(widget.book, range);
+        _report?.range.end != range.end ||
+        _report?.maxExpenseCents != maxExpense) {
+      _report = AnalyticsReport(
+        widget.book,
+        range,
+        maxExpenseCents: maxExpense,
+      );
     }
     final data = _report!;
+    final showExcludeToggle = data.hasLargeExpense || _excludeBig;
     final empty = switch (_lens) {
       1 => data.rows.isEmpty ? '收支记录' : null,
       2 => data.income == 0 ? '收入' : null,
       _ => data.expense == 0 ? '支出' : null,
     };
+    final excludedAllExpenses =
+        _excludeBig &&
+        _lens != 2 &&
+        empty != null &&
+        data.allRows.any((r) => !r.income);
     return ListView(
       key: ValueKey(widget.book.id),
       padding: screenPadding,
       children: [
         if (colors.isStudio) ...[
           StudioHeader('详细统计', onBack: widget.onBack),
-          Text('${range.label} · ${data.rows.length} 笔', style: colors.small),
+          Text(
+            context.amountsHidden
+                ? '${range.label} · ${data.allRows.length} 笔'
+                : '${range.label} · ${data.rows.length} 笔',
+            style: colors.small,
+          ),
         ] else
           Heading('统计分析', subtitle: '${range.label} · ${data.rows.length} 笔'),
         gap(16),
@@ -136,6 +172,32 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           _period,
           _choosePeriod,
         ),
+        if (showExcludeToggle && !context.amountsHidden) ...[
+          gap(10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Pill(
+                '排除≥¥1,000',
+                active: _excludeBig,
+                accent: true,
+                height: 30,
+                onTap: () => setState(() {
+                  _excludeBig = !_excludeBig;
+                  _expanded = null;
+                  _parent = null;
+                }),
+              ),
+              if (_excludeBig)
+                Text(
+                  '已排除 ${data.excludedExpenseCount} 笔大额支出',
+                  style: colors.small,
+                ),
+            ],
+          ),
+        ],
         gap(16),
         if (context.amountsHidden)
           Center(
@@ -153,13 +215,29 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               children: [
                 const BadgeIcon(Icons.bar_chart_rounded, size: 46),
                 gap(12),
-                Text('这段时间还没有$empty', style: colors.strong),
-                gap(6),
                 Text(
-                  '换个时间范围，或记一笔再来看看。',
-                  style: colors.small,
+                  excludedAllExpenses
+                      ? '排除单笔 ≥ ¥1,000 后暂无$empty'
+                      : '这段时间还没有$empty',
+                  style: colors.strong,
                   textAlign: TextAlign.center,
                 ),
+                gap(6),
+                if (excludedAllExpenses)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _excludeBig = false;
+                      _expanded = null;
+                      _parent = null;
+                    }),
+                    child: const Text('恢复全部支出'),
+                  )
+                else
+                  Text(
+                    '换个时间范围，或记一笔再来看看。',
+                    style: colors.small,
+                    textAlign: TextAlign.center,
+                  ),
               ],
             ),
           )
@@ -172,6 +250,14 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         else ...[
           _structure(data),
           ..._categories(data),
+          if (data.budgetPace != null && (_period == 0 || _period == 4)) ...[
+            gap(16),
+            BudgetPaceCard(
+              pace: data.budgetPace!,
+              monthLabel: '${data.range.start.month}月',
+              excludeBig: _excludeBig,
+            ),
+          ],
         ],
       ],
     );
@@ -271,6 +357,33 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       ]),
       gap(8),
       Text('点一笔支出，查看当天的同类明细。', style: colors.small),
+      gap(16),
+      DailyHeatmapCard(
+        report: data,
+        onOpenDay: (d) => _open(data, income: false, range: DateSpan(d, d)),
+      ),
+      gap(16),
+      WeekdayChartCard(
+        report: data,
+        onOpenWeekday: (w) => _open(data, income: false, weekdays: {w}),
+      ),
+      gap(16),
+      AmountBucketsCard(
+        report: data,
+        onOpenBucket: (b) => _open(
+          data,
+          income: false,
+          minExpenseCents: b.minCents == 0 ? null : b.minCents,
+          maxExpenseCents: b.maxCents,
+        ),
+      ),
+      if (data.pareto.isNotEmpty) ...[
+        gap(16),
+        ParetoCard(
+          report: data,
+          onOpenCategory: (c) => _open(data, category: c),
+        ),
+      ],
     ];
   }
 
@@ -572,6 +685,27 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             ),
         ]),
         gap(10),
+        SecondaryBarChart(
+          items: children,
+          totalExpense: data.expense,
+          parentName: parent == null ? null : data.book.cat(parent).name,
+          barColor: parent == null
+              ? colors.chart[0]
+              : SpendingNature.of(parent).color(colors),
+          onOpenCategory: (c) => _open(data, category: c),
+        ),
+        if (parent != null) ...[
+          gap(4),
+          Align(
+            alignment: Alignment.centerRight,
+            child: _link(
+              colors,
+              '看大类全部明细',
+              () => _open(data, category: data.book.cat(parent)),
+            ),
+          ),
+        ],
+        gap(10),
         _list(colors, [
           for (final g in children)
             _categoryRow(
@@ -693,8 +827,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               Flexible(
                 child: _link(
                   colors,
-                  '看大类明细',
-                  () => _open(data, category: category),
+                  '看二级分析',
+                  () => setState(() {
+                    _secondary = true;
+                    _parent = category.id;
+                  }),
                 ),
               ),
             ],

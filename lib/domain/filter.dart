@@ -7,6 +7,9 @@ class BillsQuery {
     this.parents,
     this.childId,
     this.label,
+    this.minExpenseCents,
+    this.maxExpenseCents,
+    this.weekdays,
     this.currentMonth = false,
   });
 
@@ -16,6 +19,12 @@ class BillsQuery {
   final DateSpan? range;
   final Set<String>? parents;
   final String? childId, label;
+
+  /// 支出金额区间：下界含，上界不含（单位分）。只约束支出，收入不受影响。
+  final int? minExpenseCents, maxExpenseCents;
+
+  /// 按设备本地星期筛选，取值 1..7（周一..周日）。
+  final Set<int>? weekdays;
 
   static final _amountText = RegExp(r'^[¥0-9,.]+$');
 
@@ -27,7 +36,10 @@ class BillsQuery {
         income == null &&
         range == null &&
         parents == null &&
-        childId == null) {
+        childId == null &&
+        minExpenseCents == null &&
+        maxExpenseCents == null &&
+        weekdays == null) {
       return book.rowsByTime;
     }
     final names = q.isEmpty
@@ -44,6 +56,13 @@ class BillsQuery {
       if (parents != null && !parents!.contains(book.parent(r).id)) {
         return false;
       }
+      if (!r.income) {
+        if (minExpenseCents != null && r.cents < minExpenseCents!) return false;
+        if (maxExpenseCents != null && r.cents >= maxExpenseCents!) {
+          return false;
+        }
+      }
+      if (weekdays != null && !weekdays!.contains(r.date.weekday)) return false;
       return q.isEmpty ||
           (names.isNotEmpty &&
               (names.contains(r.categoryId) ||
@@ -68,6 +87,7 @@ class BillQueryCache {
   BillResult? _result;
   Record? _lastKey;
   Set<String>? _parents;
+  Set<int>? _weekdays;
 
   BillResult resolve(
     Book book,
@@ -81,6 +101,8 @@ class BillQueryCache {
       query.range?.start,
       query.range?.end,
       query.childId,
+      query.minExpenseCents,
+      query.maxExpenseCents,
       search,
       amount,
     );
@@ -88,13 +110,19 @@ class BillQueryCache {
     final sameParents = parents == null
         ? _parents == null
         : parents.length == _parents?.length && parents.containsAll(_parents!);
-    if (_lastKey != key || !sameParents) {
+    final weekdays = query.weekdays;
+    final sameWeekdays = weekdays == null
+        ? _weekdays == null
+        : weekdays.length == _weekdays?.length &&
+              weekdays.containsAll(_weekdays!);
+    if (_lastKey != key || !sameParents || !sameWeekdays) {
       _result = BillResult(
         query.apply(book, search: search, amount: amount),
         amount: amount,
       );
       _lastKey = key;
       _parents = parents?.toSet();
+      _weekdays = weekdays?.toSet();
     }
     return _result!;
   }

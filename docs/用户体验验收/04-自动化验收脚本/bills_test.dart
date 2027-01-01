@@ -148,6 +148,17 @@ extension BillActions on WidgetTester {
   }
 
   Future<void> click(Finder f) async {
+    if (f.evaluate().isEmpty) {
+      final vertical = find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .hitTestable();
+      if (vertical.evaluate().isNotEmpty) {
+        await scrollUntilVisible(f, 250, scrollable: vertical.last);
+        await pumpAndSettle();
+      }
+    }
     if (f.hitTestable().evaluate().isEmpty) {
       await ensureVisible(f);
       await pumpAndSettle();
@@ -2494,8 +2505,8 @@ void navigation() {
       ],
     );
     await t.steps(['统计', '本月', '一日三餐']);
-    final link = find.text('看大类明细').last;
-    await t.click(link);
+    await t.click(find.text('看二级分析').last);
+    await t.click(find.text('看大类全部明细'));
     t.onlyCategory('一日三餐');
     t.rows(meals, ordered: false);
     expectMonthCount(4);

@@ -103,6 +103,9 @@ class _BillsPageState extends State<BillsPage> {
   late Set<String>? parents = widget.initial.parents;
   late String? child = widget.initial.childId;
   late String? label = widget.initial.label;
+  late int? minExpenseCents = widget.initial.minExpenseCents;
+  late int? maxExpenseCents = widget.initial.maxExpenseCents;
+  late Set<int>? weekdays = widget.initial.weekdays?.toSet();
   bool amount = false, filtersOpen = false;
   final _results = BillQueryCache();
 
@@ -129,6 +132,9 @@ class _BillsPageState extends State<BillsPage> {
       period = context.palette.isStudio ? _Period.month : _Period.all;
       custom = null;
       income = null;
+      minExpenseCents = null;
+      maxExpenseCents = null;
+      weekdays = null;
       amount = false;
       search.clear();
     });
@@ -159,6 +165,9 @@ class _BillsPageState extends State<BillsPage> {
         range: activeRange,
         parents: parents,
         childId: child,
+        minExpenseCents: minExpenseCents,
+        maxExpenseCents: maxExpenseCents,
+        weekdays: weekdays,
       ),
       search: search.text,
       amount: amount,
@@ -178,6 +187,8 @@ class _BillsPageState extends State<BillsPage> {
         : parents == null
         ? null
         : label ?? '组合分类';
+    final amountTag = _amountTag(minExpenseCents, maxExpenseCents);
+    final weekdayTag = _weekdayTag(weekdays);
     final compact =
         MediaQuery.sizeOf(context).width < 360 &&
         activeRange != null &&
@@ -191,7 +202,11 @@ class _BillsPageState extends State<BillsPage> {
     final ambiguous =
         selectedCategory == period.tag || selectedCategory == direction;
     final narrowed =
-        income != null || selectedCategory != null || search.text.isNotEmpty;
+        income != null ||
+        selectedCategory != null ||
+        amountTag != null ||
+        weekdayTag != null ||
+        search.text.isNotEmpty;
     final hasFilter = activeRange != null || narrowed;
     final blank = book.rows.isEmpty && !hasFilter;
     final directionIndex = income == null
@@ -202,6 +217,10 @@ class _BillsPageState extends State<BillsPage> {
 
     void changeDirection(int i) => setState(() {
       income = [null, false, true][i];
+      if (income == true) {
+        minExpenseCents = null;
+        maxExpenseCents = null;
+      }
       // 同向或切回“全部”时保留已有分类。反向分类才需要清除。
       if (income != null &&
           ((child != null && book.cat(child!).income != income) ||
@@ -236,8 +255,22 @@ class _BillsPageState extends State<BillsPage> {
           '移除分类筛选',
           () => setState(resetCategory),
         ),
+      if (amountTag != null)
+        tag(
+          amountTag,
+          '移除金额筛选',
+          () => setState(() {
+            minExpenseCents = null;
+            maxExpenseCents = null;
+          }),
+        ),
+      if (weekdayTag != null)
+        tag(weekdayTag, '移除星期筛选', () => setState(() => weekdays = null)),
     ];
     // 改选或收起时回到开头，横滑浏览也不会把当前条件留在屏外。
+    final weekdayKey = weekdays == null
+        ? null
+        : (weekdays!.toList()..sort()).join(',');
     final stripKey = ValueKey((
       filtersOpen,
       period,
@@ -245,6 +278,9 @@ class _BillsPageState extends State<BillsPage> {
       groupId,
       child,
       label,
+      minExpenseCents,
+      maxExpenseCents,
+      weekdayKey,
     ));
     late final categories = Strip([
       ...tags,
@@ -279,7 +315,9 @@ class _BillsPageState extends State<BillsPage> {
         widget.initial.currentMonth &&
         widget.initial.income == income &&
         income != null &&
-        selectedCategory == null;
+        selectedCategory == null &&
+        amountTag == null &&
+        weekdayTag == null;
     // 新布局只共用筛选控件，保留原版的全账范围和交互主题的本月至今。
     final defaultRange = studio
         ? !narrowed && period == _Period.month
@@ -960,4 +998,27 @@ class _DetailPageState extends State<DetailPage> {
       },
     ),
   );
+}
+
+String _threshold(int cents) => money(cents, whole: cents % 100 == 0);
+
+String? _amountTag(int? minCents, int? maxCents) {
+  if (minCents == null && maxCents == null) return null;
+  if ((minCents == null || minCents == 0) && maxCents != null) {
+    return '支出 < ${_threshold(maxCents)}';
+  }
+  if (minCents != null && maxCents == null) {
+    return '支出 ≥ ${_threshold(minCents)}';
+  }
+  return '支出 ${_threshold(minCents!)}–${_threshold(maxCents!).replaceFirst('¥', '')}';
+}
+
+String? _weekdayTag(Set<int>? weekdays) {
+  if (weekdays == null) return null;
+  const names = ['一', '二', '三', '四', '五', '六', '日'];
+  final sorted = weekdays.where((d) => d >= 1 && d <= 7).toList()..sort();
+  if (sorted.isEmpty) return '无匹配星期';
+  return sorted.length == 1
+      ? '周${names[sorted.single - 1]}'
+      : '周${sorted.map((d) => names[d - 1]).join('、')}';
 }

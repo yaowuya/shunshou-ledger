@@ -62,6 +62,7 @@ APK 输出在 `build/app/outputs/flutter-apk/`。本地验收使用 Flutter 模�
 
 ## 版本验证
 
+- [1.4.3：升级二级柱状图下钻与多维统计分析及本地 Android 安装包](verification/1.4.3/README.md)
 - [1.4.2：取消百度网盘对接与本地 Android 安装包](verification/1.4.2/README.md)
 - [1.4.1：明细筛选、网盘改动与本地 Android 安装包](verification/1.4.1/README.md)
 - [1.4.0：交互主题、应用截图与 Android 安装包](verification/1.4.0/README.md) · [交互测试和用例索引](用户体验验收/05-验收执行记录/studio-native-final/README.md) · [设计对照](用户体验验收/07-截图与验证证据/StudioNative/README.md)

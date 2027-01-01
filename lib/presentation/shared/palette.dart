@@ -181,7 +181,7 @@ const blueCoast = LedgerPalette._(
   gradientEnd: Color(0xffd5ebfd),
   chart: [
     Color(0xff257de0),
-    Color(0xfff47230),
+    Color(0xffe05818),
     Color(0xff00b894),
     Color(0xfff2a600),
   ],
@@ -209,7 +209,7 @@ const weekendReceipt = LedgerPalette._(
   gradientEnd: Color(0xfff5f1e6),
   chart: [
     Color(0xff257de0),
-    Color(0xfff47230),
+    Color(0xffe05818),
     Color(0xff00b894),
     Color(0xfff2a600),
   ],

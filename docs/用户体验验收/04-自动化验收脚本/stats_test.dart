@@ -1133,7 +1133,7 @@ void _structure() {
     stat('中餐', '¥10.00');
     stat('晚餐', '¥8.00');
     stat('早餐', '¥6.00');
-    present('看大类明细');
+    present('看二级分析');
     absent('宵夜');
     absent('零食');
   });
@@ -1145,7 +1145,9 @@ void _structure() {
     ]);
     await s.go(['本月', '一日三餐']);
     absent('宵夜');
-    await s.tap(find.text('看大类明细').last);
+    await s.tap(find.text('看二级分析').last);
+    active('一日三餐');
+    await s.tap('看大类全部明细');
     s.bills([0, 1, 2, 3], '支出 ¥4.00', category: '一日三餐', from: monthStart);
     present('宵夜');
   });
@@ -1162,16 +1164,16 @@ void _structure() {
     present('早餐');
     present('零食');
     absent('电影');
-    expect(find.text('看大类明细'), findsNWidgets(2));
+    expect(find.text('看二级分析'), findsNWidgets(2));
     await s.tap('全部展开');
     present('全部收起');
-    expect(find.text('看大类明细'), findsNWidgets(3));
+    expect(find.text('看二级分析'), findsNWidgets(3));
     for (final x in ['早餐', '零食', '电影']) {
       present(x);
     }
     await s.tap('全部收起');
     present('全部展开');
-    for (final x in ['早餐', '零食', '电影', '看大类明细']) {
+    for (final x in ['早餐', '零食', '电影', '看二级分析']) {
       absent(x);
     }
     stat('一日三餐', '¥8.00');
@@ -1181,13 +1183,13 @@ void _structure() {
   scenario('D101 唯一大类默认展开且可收起恢复', (s) async {
     await s.open([meal(8)]);
     present('早餐');
-    present('看大类明细');
+    present('看二级分析');
     await s.tap('全部收起');
     absent('早餐');
-    absent('看大类明细');
+    absent('看二级分析');
     await s.tap('全部展开');
     present('早餐');
-    present('看大类明细');
+    present('看二级分析');
   });
   scenario('D104 D106 二级占比仍按全部支出计算，解除筛选恢复排序', (s) async {
     await s.open([meal(6), item('中餐', 14), movie(10)]);
@@ -1231,7 +1233,7 @@ void _structure() {
     ordered(['一日三餐', '早餐', '休闲娱乐']);
     stat('早餐', '¥26.00');
     absent('电影');
-    present('看大类明细');
+    present('看二级分析');
   });
   for (final (title, steps) in [
     ('D109 重复选择本月不重置二级筛选', <Object>['本月']),
@@ -2115,7 +2117,10 @@ void _habits() {
       pay(8000),
     ]);
     await s.tap('消费洞察');
-    await s.t.ensureVisible(find.text('点一笔支出，查看当天的同类明细。'));
+    await Scrollable.ensureVisible(
+      s.t.element(find.text('大额支出')),
+      alignment: 0.05,
+    );
     await s.t.pumpAndSettle();
     expect(largeRows, findsNWidgets(3));
     for (final (i, (category, value, time)) in [
@@ -2292,8 +2297,8 @@ void _returnTrips() {
     await s.t.pumpAndSettle();
     expect(find.text('电影').hitTestable(), findsOneWidget);
     final before = s.t.getRect(find.text('休闲娱乐'));
-    await s.tap(find.text('看大类明细').last);
-    s.bills([7], '支出 ¥1.00', category: '休闲娱乐');
+    await s.tap('电影');
+    s.bills([7], '支出 ¥1.00', category: '电影');
     await s.back();
     expect(s.t.getRect(find.text('休闲娱乐')), before);
     expect(find.text('电影').hitTestable(), findsOneWidget);

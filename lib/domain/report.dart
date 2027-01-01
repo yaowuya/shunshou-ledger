@@ -1,5 +1,8 @@
 import 'ledger.dart';
 
+/// 剔除大额日常视角的默认阈值（¥1,000，上界不含）。
+const largeExpenseThresholdCents = 100000;
+
 /// 支出性质由预置大类编号决定，改名和调序不影响归类。
 enum SpendingNature {
   fixed,
@@ -94,14 +97,117 @@ class ReportFlow {
   int get largest => income > expense ? income : expense;
 }
 
+/// 单日预算消耗累计点，金额以分计。
+class BudgetPacePoint {
+  const BudgetPacePoint({
+    required this.day,
+    required this.dayCents,
+    required this.cumCents,
+  });
+  final int day, dayCents, cumCents;
+}
+
+/// 当月预算消耗节奏与线性月底预测，仅在单月 1 日起算且已设预算时生成。
+class BudgetPace {
+  const BudgetPace({
+    required this.budget,
+    required this.spent,
+    required this.elapsedDays,
+    required this.monthDays,
+    required this.remainingDays,
+    required this.projected,
+    required this.dailyAvailable,
+    required this.points,
+  });
+  final int budget, spent, elapsedDays, monthDays, remainingDays, projected;
+  final int? dailyAvailable;
+  final List<BudgetPacePoint> points;
+  int get remaining => budget - spent;
+  bool get overBudget => spent > budget;
+}
+
+/// 日历热力图中的单个自然日汇总。
+class DayExpense {
+  const DayExpense({
+    required this.date,
+    required this.cents,
+    required this.count,
+    required this.inRange,
+    required this.level,
+  });
+  final DateTime date;
+  final int cents, count, level;
+  final bool inRange;
+}
+
+/// 按设备本地星期（1=周一..7=周日）汇总的支出统计。
+class WeekdayStat {
+  const WeekdayStat({
+    required this.weekday,
+    required this.days,
+    required this.cents,
+    required this.count,
+    required this.average,
+  });
+  final int weekday, days, cents, count, average;
+  bool get isWeekend => weekday >= DateTime.saturday;
+}
+
+/// 支出单笔金额区间分档（含下界不含上界，单位分）。
+class AmountBucket {
+  const AmountBucket({
+    required this.label,
+    required this.minCents,
+    required this.maxCents,
+    required this.cents,
+    required this.count,
+  });
+  final String label;
+  final int minCents, cents, count;
+  final int? maxCents;
+}
+
+/// 二八集中度排行项（按二级分类累计支出）。
+class ParetoItem {
+  const ParetoItem({
+    required this.group,
+    required this.cumulativeCents,
+    required this.reachesEighty,
+    required this.crossedEighty,
+  });
+  final ReportGroup group;
+  final int cumulativeCents;
+  final bool reachesEighty, crossedEighty;
+}
+
+int _roundRatio(int value, int numerator, int denominator) {
+  if (denominator <= 0 || value == 0) return 0;
+  final num = BigInt.from(value) * BigInt.from(numerator);
+  final den = BigInt.from(denominator);
+  return ((num + den ~/ BigInt.two) ~/ den).toInt();
+}
+
 /// 对一个账本快照和含首尾日的范围按需计算并缓存统计结果，金额以分计。
 class AnalyticsReport {
-  AnalyticsReport(this.book, this.range);
+  AnalyticsReport(this.book, this.range, {this.maxExpenseCents});
   final Book book;
   final DateSpan range;
-  late final rows = List<Tx>.unmodifiable(
+
+  /// 若指定（如 [largeExpenseThresholdCents]），则剔除达到该金额的支出，收入不受影响。
+  final int? maxExpenseCents;
+
+  late final allRows = List<Tx>.unmodifiable(
     book.rows.where((r) => range.contains(r.date)),
   );
+  late final hasLargeExpense = allRows.any(
+    (r) => !r.income && r.cents >= largeExpenseThresholdCents,
+  );
+  late final rows = maxExpenseCents == null
+      ? allRows
+      : List<Tx>.unmodifiable(
+          allRows.where((r) => r.income || r.cents < maxExpenseCents!),
+        );
+  late final excludedExpenseCount = allRows.length - rows.length;
   late final expense = rows.total(false);
   late final income = rows.total(true);
   late final incomeCount = sources.fold<int>(0, (sum, g) => sum + g.count);
@@ -224,4 +330,232 @@ class AnalyticsReport {
           .where((g) => SpendingNature.of(g.category.id) == nature)
           .fold<int>(0, (sum, g) => sum + g.cents),
   });
+
+  /// 当月预算消耗节奏。仅在已设预算且范围是某自然月 1 日起至同月内某日时返回。
+  late final BudgetPace? budgetPace = _buildBudgetPace();
+
+  BudgetPace? _buildBudgetPace() {
+    if (book.budget <= 0 ||
+        range.start.day != 1 ||
+        range.start.year != range.end.year ||
+        range.start.month != range.end.month) {
+      return null;
+    }
+    final monthDays = DateTime(range.start.year, range.start.month + 1, 0).day;
+    final elapsed = range.end.day;
+    final remainingDays = monthDays - elapsed + 1;
+    final byDay = <int, int>{};
+    for (final r in rows) {
+      if (!r.income) byDay[r.date.day] = (byDay[r.date.day] ?? 0) + r.cents;
+    }
+    var cum = 0;
+    final points = <BudgetPacePoint>[];
+    for (var d = 1; d <= elapsed; d++) {
+      final dc = byDay[d] ?? 0;
+      cum += dc;
+      points.add(BudgetPacePoint(day: d, dayCents: dc, cumCents: cum));
+    }
+    final remaining = book.budget - expense;
+    return BudgetPace(
+      budget: book.budget,
+      spent: expense,
+      elapsedDays: elapsed,
+      monthDays: monthDays,
+      remainingDays: remainingDays,
+      projected: _roundRatio(expense, monthDays, elapsed),
+      dailyAvailable: remaining >= 0 && remainingDays > 0
+          ? remaining ~/ remainingDays
+          : null,
+      points: List.unmodifiable(points),
+    );
+  }
+
+  /// 当前统计范围覆盖的全部自然月（升序），供日历热力图切换月份。
+  late final List<(int, int)> heatmapMonths = List.unmodifiable([
+    for (
+      var cur = DateTime(range.start.year, range.start.month);
+      !cur.isAfter(DateTime(range.end.year, range.end.month));
+      cur = DateTime(cur.year, cur.month + 1)
+    )
+      (cur.year, cur.month),
+  ]);
+
+  /// 返回指定自然月每天的支出汇总与分位等级（0=无支出，1..6=由浅到深）。
+  List<DayExpense> heatmapFor(int year, int month) {
+    final daysInMonth = DateTime(year, month + 1, 0).day;
+    final sums = <int, int>{};
+    final counts = <int, int>{};
+    for (final r in rows) {
+      if (r.income || r.date.year != year || r.date.month != month) continue;
+      sums[r.date.day] = (sums[r.date.day] ?? 0) + r.cents;
+      counts[r.date.day] = (counts[r.date.day] ?? 0) + 1;
+    }
+    final positives = <int>[
+      for (var d = 1; d <= daysInMonth; d++)
+        if (range.contains(DateTime(year, month, d)) && (sums[d] ?? 0) > 0)
+          sums[d]!,
+    ]..sort();
+    int quantile(double p) =>
+        positives[(p * (positives.length - 1)).floor().clamp(
+          0,
+          positives.length - 1,
+        )];
+    final cuts = positives.isEmpty
+        ? const <int>[]
+        : [
+            quantile(0.18),
+            quantile(0.38),
+            quantile(0.58),
+            quantile(0.78),
+            quantile(0.92),
+          ];
+    int levelOf(int cents) {
+      if (cents <= 0 || positives.isEmpty) return 0;
+      if (positives.length == 1) return 4;
+      var lv = 1;
+      for (final c in cuts) {
+        if (cents > c) lv++;
+      }
+      return lv.clamp(1, 6);
+    }
+
+    return List.unmodifiable([
+      for (var d = 1; d <= daysInMonth; d++)
+        () {
+          final date = DateTime(year, month, d);
+          final inRange = range.contains(date);
+          final c = inRange ? (sums[d] ?? 0) : 0;
+          return DayExpense(
+            date: date,
+            cents: c,
+            count: inRange ? (counts[d] ?? 0) : 0,
+            inRange: inRange,
+            level: inRange ? levelOf(c) : 0,
+          );
+        }(),
+    ]);
+  }
+
+  /// 按周一到周日统计实际出现天数、支出总额、笔数与真实日均。
+  late final List<WeekdayStat> weekdays = _buildWeekdays();
+
+  List<WeekdayStat> _buildWeekdays() {
+    final dayCounts = List.filled(7, 0);
+    final totalDays = range.days;
+    final firstWeekday = DateTime.utc(
+      range.start.year,
+      range.start.month,
+      range.start.day,
+    ).weekday; // 1..7
+    final fullWeeks = totalDays ~/ 7;
+    final rem = totalDays % 7;
+    for (var i = 0; i < 7; i++) {
+      dayCounts[i] = fullWeeks;
+    }
+    for (var i = 0; i < rem; i++) {
+      dayCounts[(firstWeekday - 1 + i) % 7]++;
+    }
+    final sums = List.filled(7, 0);
+    final counts = List.filled(7, 0);
+    for (final r in rows) {
+      if (r.income) continue;
+      final idx = r.date.weekday - 1;
+      sums[idx] += r.cents;
+      counts[idx]++;
+    }
+    return List.unmodifiable([
+      for (var i = 0; i < 7; i++)
+        WeekdayStat(
+          weekday: i + 1,
+          days: dayCounts[i],
+          cents: sums[i],
+          count: counts[i],
+          average: dayCounts[i] == 0
+              ? 0
+              : _roundRatio(sums[i], 1, dayCounts[i]),
+        ),
+    ]);
+  }
+
+  int get weekdayAverage {
+    var sum = 0, days = 0;
+    for (final s in weekdays.take(5)) {
+      sum += s.cents;
+      days += s.days;
+    }
+    return days == 0 ? 0 : _roundRatio(sum, 1, days);
+  }
+
+  int get weekendAverage {
+    var sum = 0, days = 0;
+    for (final s in weekdays.skip(5)) {
+      sum += s.cents;
+      days += s.days;
+    }
+    return days == 0 ? 0 : _roundRatio(sum, 1, days);
+  }
+
+  /// 单笔支出金额分档（含下界不含上界）。
+  static const _bucketSpecs = <(String, int, int?)>[
+    ('<¥20', 0, 2000),
+    ('¥20–50', 2000, 5000),
+    ('¥50–200', 5000, 20000),
+    ('¥200–1k', 20000, 100000),
+    ('≥¥1k', 100000, null),
+  ];
+
+  late final List<AmountBucket> amountBuckets = () {
+    final sums = List.filled(_bucketSpecs.length, 0);
+    final counts = List.filled(_bucketSpecs.length, 0);
+    for (final r in rows) {
+      if (r.income) continue;
+      for (var i = 0; i < _bucketSpecs.length; i++) {
+        final (_, min, max) = _bucketSpecs[i];
+        if (r.cents >= min && (max == null || r.cents < max)) {
+          sums[i] += r.cents;
+          counts[i]++;
+          break;
+        }
+      }
+    }
+    return List<AmountBucket>.unmodifiable([
+      for (var i = 0; i < _bucketSpecs.length; i++)
+        AmountBucket(
+          label: _bucketSpecs[i].$1,
+          minCents: _bucketSpecs[i].$2,
+          maxCents: _bucketSpecs[i].$3,
+          cents: sums[i],
+          count: counts[i],
+        ),
+    ]);
+  }();
+
+  /// 二八集中度：按二级分类总额降序累计，使用精确整数判断达到 80% 的位置。
+  late final List<ParetoItem> pareto = () {
+    if (expense == 0) return const <ParetoItem>[];
+    final threshold = BigInt.from(expense) * BigInt.from(8);
+    var cum = 0;
+    var crossed = false;
+    final items = <ParetoItem>[];
+    for (final g in children) {
+      cum += g.cents;
+      final reaches = BigInt.from(cum) * BigInt.from(10) >= threshold;
+      final justCrossed = !crossed && reaches;
+      if (reaches) crossed = true;
+      items.add(
+        ParetoItem(
+          group: g,
+          cumulativeCents: cum,
+          reachesEighty: reaches,
+          crossedEighty: justCrossed,
+        ),
+      );
+    }
+    return List<ParetoItem>.unmodifiable(items);
+  }();
+
+  int get paretoCount {
+    final idx = pareto.indexWhere((p) => p.crossedEighty);
+    return idx == -1 ? 0 : idx + 1;
+  }
 }

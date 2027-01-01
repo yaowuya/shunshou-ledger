@@ -40,4 +40,80 @@ void main() {
       700,
     ]);
   });
+
+  test('支出金额区间只约束支出且含下界不含上界，星期筛选支持缓存深度比对', () {
+    final mon = DateTime(2026, 12, 7); // 周一
+    final sat = DateTime(2026, 12, 12); // 周六
+    final empty = Book.empty('筛选');
+    final b = empty.copyWith(
+      rows: [
+        Tx(
+          id: 'small',
+          categoryId: 'group0.0',
+          income: false,
+          cents: 1999,
+          date: mon,
+        ),
+        Tx(
+          id: 'mid',
+          categoryId: 'group0.1',
+          income: false,
+          cents: 2000,
+          date: mon,
+        ),
+        Tx(
+          id: 'big',
+          categoryId: 'group4.1',
+          income: false,
+          cents: 100000,
+          date: sat,
+        ),
+        Tx(
+          id: 'pay',
+          categoryId: 'group16.0',
+          income: true,
+          cents: 500000,
+          date: mon,
+        ),
+      ],
+    );
+    expect(
+      const BillsQuery(maxExpenseCents: 100000).apply(b).map((r) => r.id),
+      unorderedEquals(['small', 'mid', 'pay']),
+    );
+    expect(
+      const BillsQuery(
+        income: false,
+        minExpenseCents: 2000,
+        maxExpenseCents: 100000,
+      ).apply(b).map((r) => r.id),
+      ['mid'],
+    );
+    expect(
+      const BillsQuery(weekdays: {DateTime.saturday}).apply(b).map((r) => r.id),
+      ['big'],
+    );
+    final cache = BillQueryCache();
+    final setA = {DateTime.monday};
+    final first = cache.resolve(
+      b,
+      BillsQuery(weekdays: setA),
+      search: '',
+      amount: false,
+    );
+    expect(
+      first.rows.map((r) => r.id),
+      unorderedEquals(['small', 'mid', 'pay']),
+    );
+    setA
+      ..clear()
+      ..add(DateTime.saturday);
+    final second = cache.resolve(
+      b,
+      BillsQuery(weekdays: {DateTime.saturday}),
+      search: '',
+      amount: false,
+    );
+    expect(second.rows.map((r) => r.id), ['big']);
+  });
 }
